@@ -1,119 +1,240 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#101418">
-<title>姿勢カメラ V34</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>姿勢解析アプリ</title>
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: sans-serif; background: #101418; color: #eef2f5; -webkit-user-select: none; user-select: none; }
-  input { -webkit-user-select: text; user-select: text; }
-  main { max-width: 560px; margin: 0 auto; padding: 12px; }
-  h1 { font-size: 20px; margin: 6px 0 10px; }
-  h2 { font-size: 15px; margin: 16px 0 6px; color: #9fb0bd; }
-  .muted { color: #9fb0bd; font-size: 13px; }
-  .err { color: #ff9a9a; font-size: 14px; }
-  button { width: 100%; padding: 10px; margin: 5px 0; font-size: 14px; border-radius: 8px; border: 1px solid #3a4754; background: #232e39; color: #eef2f5; }
-  button.primary { background: #0f6fde; border-color: #0f6fde; color: #fff; font-weight: bold; padding: 14px; font-size: 16px; }
-  button.sub { background: transparent; width: auto; padding: 7px 12px; font-size: 13px; margin: 4px 0; }
-  button.danger { background: #7a2020; border-color: #7a2020; color: #fff; }
-  button:disabled { opacity: .45; }
-  input[type="text"] { width: 100%; padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #3a4754; background: #0d1116; color: #eef2f5; margin: 6px 0; }
-  .fld-label { display: block; font-size: 12px; color: #9fb0bd; margin: 10px 0 0; }
-  .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #2c3844; font-size: 12px; }
-  .set-item { text-align: left; }
-  #cam-wrap { position: fixed; inset: 0; background: #000; z-index: 20; }
-  #cam-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #cam-top { position: absolute; top: 0; left: 0; right: 0; padding: 10px 12px; background: linear-gradient(rgba(0,0,0,.65), transparent); z-index: 2; }
-  #cam-dir { font-size: 22px; font-weight: bold; }
-  #cam-info { font-size: 13px; color: #cfe0ee; margin-top: 2px; }
-  #cam-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px; background: linear-gradient(transparent, rgba(0,0,0,.7)); z-index: 2; }
-  #shutter { width: 76px; height: 76px; border-radius: 50%; background: #fff; border: 5px solid #0f6fde; margin: 0 auto; display: block; }
-  #shutter:active { background: #bcd8ff; }
-  .cam-btns { display: flex; gap: 8px; margin-top: 10px; }
-  .cam-btns button { padding: 10px; font-size: 14px; flex: 1 1 0; }
-  .row-label { font-size: 13px; color: #9fb0bd; margin: 12px 0 2px; }
-  .fixed-block { position: sticky; top: 0; z-index: 6; background: #101418; padding-bottom: 6px; border-bottom: 1px solid #3a4754; }
-  .row-tools { float: right; }
-  .mini-btn { padding: 2px 10px; font-size: 13px; margin: 0 0 0 6px; }
-  .frame-row { display: flex; gap: 6px; margin: 4px 0 8px; }
-  .frame { flex: 1 1 0; aspect-ratio: 3 / 4; padding: 0; margin: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #9fb0bd; position: relative; }
-  .date-stamp { position: absolute; top: 2px; left: 2px; background: rgba(0,0,0,.65); color: #fff; font-size: 10px; padding: 1px 4px; border-radius: 3px; pointer-events: none; z-index: 2; }
-  .frame canvas { width: 100%; height: 100%; display: block; }
-  .frame.sel { border: 2px solid #0f6fde; background: #22374d; color: #fff; }
-  .frame-cols { display: flex; gap: 6px; margin: 4px 0 8px; }
-  .frame-col { flex: 1 1 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .frame-col .frame { flex: 0 0 auto; width: 100%; }
-  .confirm-btn { width: 100%; margin: 0; }
-  .thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .thumbs figure { margin: 0; }
-  .thumbs figcaption { font-size: 12px; color: #9fb0bd; margin-top: 4px; line-height: 1.5; }
-  @media (orientation: landscape) {
-    .thumbs:not(.pair-grid) { grid-template-columns: repeat(4, 1fr); }
-  }
-  #detail-mode-row button.on { background: #2f6fb2; color: #fff; }
-  .set-group-label { font-weight: 700; margin: 14px 0 6px; color: #cfe3f5; }
-  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #0f6fde; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; z-index: 50; display: none; white-space: nowrap; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: #101114; color: #f0f0f2; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  button { font-family: inherit; cursor: pointer; }
+  img { user-select: none; -webkit-user-drag: none; }
+
+  /* ===== 上の帯 ===== */
+  #tophint { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #2b6cb0, #63b3ed); z-index: 46; opacity: .8; }
+  #tapzone { position: fixed; top: 0; left: 0; right: 0; height: 30px; z-index: 45; }
+  #band { position: fixed; top: 0; left: 0; right: 0; z-index: 40; background: rgba(16,17,20,.97); border-bottom: 1px solid #333;
+          transform: translateY(-110%); transition: transform .22s ease; padding: 36px 8px 9px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  body.band-on #band { transform: translateY(0); }
+  .bbtn { background: #26282e; color: #eee; border: 1px solid #454a54; border-radius: 9px; padding: 9px 13px; font-size: 14px; }
+  .bbtn.on { background: #2b6cb0; border-color: #63b3ed; color: #fff; }
+  .bbtn.sub { background: #1d1f24; font-size: 13px; padding: 9px 10px; }
+  .band-sep { width: 1px; align-self: stretch; background: #3a3d44; margin: 2px 2px; }
+
+  main { padding: 16px 10px 30px; max-width: 1100px; margin: 0 auto; }
+  section.screen { display: none; }
+  section.screen.on { display: block; }
+
+  /* ===== 画面1 ===== */
+  .ctlrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { background: #26282e; color: #eee; border: 1px solid #454a54; border-radius: 999px; padding: 8px 14px; font-size: 14px; }
+  .seg button.on { background: #2b6cb0; border-color: #63b3ed; }
+  .seg button.add { border-style: dashed; }
+  .hwrap { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #c9ccd4; }
+  .hwrap input { width: 76px; font-size: 16px; padding: 7px 8px; border-radius: 8px; border: 1px solid #454a54; background: #1b1d21; color: #fff; }
+  #aiStatus { font-size: 12px; color: #9aa0ab; margin-left: auto; }
+  #frames { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-aspect-ratio: 1/1) { #frames { grid-template-columns: repeat(4, 1fr); } }
+  .frame { position: relative; aspect-ratio: 3/4; border: 2px dashed #4a4f59; border-radius: 14px; background: #17181c; overflow: hidden; padding: 0; text-align: center; }
+  .frame.filled { border-style: solid; border-color: #3c414b; }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .frame .fdir { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 4px; font-size: 15px; font-weight: 600; color: #fff;
+                 background: linear-gradient(transparent, rgba(0,0,0,.65)); text-align: center; pointer-events: none; }
+  .frame .fempty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #aeb4bf; font-size: 15px; }
+  .frame .fempty .plus { font-size: 34px; line-height: 1; color: #6b7280; }
+  .frame .fretake { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,.55); color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 999px; pointer-events: none; }
+
+  /* ===== 画面2 ===== */
+  .kindrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .kindrow .lbl { font-size: 13px; color: #9aa0ab; }
+  .grouplbl { font-size: 15px; font-weight: 700; margin: 16px 2px 8px; color: #dfe3ea; }
+  .grow { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-aspect-ratio: 1/1) { .grow { grid-template-columns: repeat(4, 1fr); } }
+  .gitem { position: relative; aspect-ratio: 3/4; border-radius: 12px; overflow: hidden; background: #17181c; border: 1px solid #33363d; padding: 0; }
+  .gitem img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .gitem .gdir { position: absolute; left: 0; right: 0; bottom: 0; padding: 5px 4px; font-size: 13px; color: #fff; text-align: center; background: linear-gradient(transparent, rgba(0,0,0,.65)); pointer-events: none; }
+  .gitem.empty { display: flex; align-items: center; justify-content: center; color: #5f6570; font-size: 13px; border-style: dashed; }
+  .nopics { color: #8a8f99; font-size: 14px; padding: 22px 4px; }
+
+  /* 大きく見る */
+  #bigview { position: fixed; inset: 0; z-index: 55; background: rgba(5,6,8,.96); display: none; flex-direction: column; }
+  #bigview.on { display: flex; }
+  #bigview .bbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 40px 10px 8px; }
+  #bigview .bstage { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px 10px 16px; min-height: 0; }
+  #bigview .bstage figure { margin: 0; height: 100%; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  #bigview .bstage img { max-width: 100%; max-height: calc(100% - 24px); object-fit: contain; border-radius: 8px; }
+  #bigview .bstage figcaption { font-size: 12px; color: #aeb4bf; padding-top: 5px; }
+  .abtn { background: #2b6cb0; color: #fff; border: 1px solid #63b3ed; border-radius: 9px; padding: 9px 14px; font-size: 14px; }
+  .gbtn { background: #26282e; color: #eee; border: 1px solid #454a54; border-radius: 9px; padding: 9px 13px; font-size: 14px; }
+
+  /* ===== 画面3 ===== */
+  #anaCanvasWrap { display: flex; justify-content: center; margin: 8px 0; }
+  #anaCanvas { max-width: 100%; max-height: 58vh; border-radius: 10px; background: #000; touch-action: none; }
+  #metrics { background: #17181c; border: 1px solid #33363d; border-radius: 12px; padding: 12px 14px; font-size: 15px; line-height: 1.75; white-space: pre-wrap; }
+  #metrics .sum { font-weight: 700; color: #bfe0ff; }
+  .anarow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .anarow select { font-size: 15px; padding: 8px; border-radius: 8px; background: #1b1d21; color: #fff; border: 1px solid #454a54; max-width: 100%; }
+
+  /* ===== 画面4 ===== */
+  .ptabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .ptabs button { background: #26282e; color: #eee; border: 1px solid #454a54; border-radius: 999px; padding: 8px 13px; font-size: 13.5px; }
+  .ptabs button.on { background: #2b6cb0; border-color: #63b3ed; }
+  .psel { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; font-size: 14px; }
+  .psel select { font-size: 15px; padding: 7px; border-radius: 8px; background: #1b1d21; color: #fff; border: 1px solid #454a54; }
+  .prow2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 4px; }
+  .pcell { position: relative; aspect-ratio: 3/4; border-radius: 10px; overflow: hidden; background: #17181c; border: 1px solid #33363d; }
+  .pcell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pcell .pl { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px; font-size: 12px; color: #fff; text-align: center; background: linear-gradient(transparent, rgba(0,0,0,.65)); }
+  .pcell.empty { display: flex; align-items: center; justify-content: center; color: #5f6570; font-size: 12px; border-style: dashed; }
+  .prowlbl { font-size: 13px; color: #9aa0ab; margin: 8px 2px 5px; }
+  .pairgrid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-aspect-ratio: 1/1) { .pairgrid { grid-template-columns: 1fr 1fr; } }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .flexrow { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+  .flexrow .pcell { flex: 0 0 44%; }
+  @media (min-aspect-ratio: 1/1) { .flexrow .pcell { flex-basis: 23%; } }
+  #cmpWrap { position: relative; margin: 0 auto; max-width: 560px; aspect-ratio: 3/4; max-height: 72vh; border-radius: 12px; overflow: hidden; background: #000; touch-action: none; }
+  #cmpWrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  #cmpTop { position: absolute; inset: 0; }
+  #cmpLine { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; box-shadow: 0 0 8px rgba(0,0,0,.8); pointer-events: none; }
+  #cmpLine::after { content: "◀ ▶"; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: #fff; color: #111; font-size: 11px; font-weight: 700; padding: 5px 7px; border-radius: 999px; white-space: nowrap; }
+  .cmplbl { position: absolute; top: 8px; font-size: 12px; background: rgba(0,0,0,.55); color: #fff; padding: 3px 9px; border-radius: 999px; pointer-events: none; }
+
+  /* ===== カメラ ===== */
+  #cam { position: fixed; inset: 0; z-index: 60; background: #000; display: none; }
+  #cam.on { display: block; }
+  #camstage { position: absolute; inset: 0; overflow: hidden; }
+  #camVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+  #camGhost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; display: none; }
+  #camGuide { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: rgba(120,220,255,.55); pointer-events: none; }
+  #camDir { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.55); color: #fff; font-size: 15px; padding: 6px 14px; border-radius: 999px; pointer-events: none; white-space: nowrap; }
+  #camClose { position: absolute; top: 10px; left: 10px; width: 42px; height: 42px; border-radius: 50%; border: none; background: rgba(0,0,0,.55); color: #fff; font-size: 19px; }
+  #camShutter { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); width: 74px; height: 74px; border-radius: 50%; background: #fff; border: 5px solid rgba(255,255,255,.45); background-clip: padding-box; padding: 0; }
+  #camShutter:active { background: #cfd6de; }
+  #camOpWrap { position: absolute; left: 14px; bottom: 34px; background: rgba(0,0,0,.5); border-radius: 10px; padding: 8px 10px; color: #fff; font-size: 12px; display: none; }
+  #camOpWrap input { width: 130px; vertical-align: middle; }
+
+  /* ===== 使い方・トースト ===== */
+  #help { position: fixed; inset: 0; z-index: 58; background: rgba(8,9,11,.97); display: none; overflow-y: auto; }
+  #help.on { display: block; }
+  #help .hin { max-width: 640px; margin: 0 auto; padding: 44px 20px 40px; font-size: 15px; line-height: 1.9; }
+  #help h2 { font-size: 19px; margin: 0 0 6px; }
+  #help h3 { font-size: 16px; margin: 20px 0 4px; color: #bfe0ff; }
+  #help p { margin: 4px 0; color: #d7dae0; }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); background: rgba(20,22,26,.95); color: #fff; border: 1px solid #454a54;
+           padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 70; white-space: nowrap; }
+  #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
+<div id="tophint"></div>
+<div id="tapzone" title="帯の表示・非表示"></div>
 
-<main id="page-top">
-  <h1>姿勢カメラ V34</h1>
-  <button id="btn-perms" class="primary">カメラとセンサーの権限を取る</button>
-  <p class="muted">カメラ：<span id="perm-cam">未取得</span>　センサー：<span id="perm-sensor">未取得</span></p>
-  <p id="cam-err" class="err"></p>
-  <h2>患者の登録</h2>
+<header id="band">
+  <button class="bbtn" data-go="1">撮る</button>
+  <button class="bbtn" data-go="2">見る</button>
+  <button class="bbtn" data-go="3">解析</button>
+  <button class="bbtn" data-go="4">再生</button>
+  <span class="band-sep"></span>
+  <button class="bbtn sub" id="btnHelp">使い方</button>
+  <button class="bbtn sub" id="btnDemo">デモ</button>
+</header>
 
-  <button id="btn-ocr" disabled>カルテを撮って読み取る</button>
-  <form id="reg-form">
-  <label class="fld-label" for="reg-name">患者名</label>
-  <input id="reg-name" type="text" autocomplete="off" enterkeyhint="next">
-  <label class="fld-label" for="reg-chart">カルテ番号</label>
-  <input id="reg-chart" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done">
-  </form>
-  <div id="patient-list"></div>
-  <button id="btn-start-before" class="primary" disabled>写真を撮る</button>
-  <div id="shoot-area"></div>
-  <h2>記録</h2>
-  <div id="set-list"></div>
-  <p id="list-empty" class="muted">まだありません</p>
-</main>
-
-<main id="page-detail" hidden>
-  <button id="btn-back-top" class="sub">← 戻る</button>
-  <h1 id="detail-title">記録</h1>
-  <div id="detail-mode-row" hidden>
-    <button id="btn-mode-pair" class="sub">同じ面を並べる</button>
-    <button id="btn-mode-sets" class="sub">4面づつ表示</button>
-  </div>
-  <p id="pitch-note" class="err" hidden></p>
-  <div class="thumbs" id="detail-thumbs"></div>
-  <button id="btn-lm" class="sub">ポイント・ラインを表示</button>
-  <button id="btn-export-json">記録データ（傾き・輪郭）を書き出す</button>
-  <button id="btn-delete-set" class="danger">この記録を削除する</button>
-</main>
-
-<div id="cam-wrap" hidden>
-  <canvas id="cam-canvas"></canvas>
-  <div id="cam-top">
-    <div id="cam-dir">正面</div>
-    <div id="cam-info"></div>
-  </div>
-  <div id="cam-bottom">
-    <button id="shutter" aria-label="撮影"></button>
-    <div class="cam-btns">
-      <button id="btn-cam-cancel" class="sub">やめる</button>
-      <button id="btn-cam-skip" class="sub">撮らない</button>
-      <button id="btn-cam-finish" class="sub">ここまでで保存</button>
-      <button id="btn-cam-flip" class="sub">カメラ切替</button>
-      <button id="btn-cam-grid" class="sub">格子</button>
+<main>
+  <!-- ===== 画面1：4枠・撮影 ===== -->
+  <section class="screen" id="scr1">
+    <div class="ctlrow">
+      <div class="seg" id="setSeg"></div>
+      <label class="hwrap">身長 <input type="number" id="heightIn" inputmode="decimal" placeholder="cm"> cm</label>
+      <span id="aiStatus">姿勢ポイント：準備中…</span>
     </div>
+    <div id="frames"></div>
+  </section>
+
+  <!-- ===== 画面2：写真を見る ===== -->
+  <section class="screen" id="scr2">
+    <div class="kindrow">
+      <span class="lbl">表示：</span>
+      <div class="seg" id="kindSeg">
+        <button data-kind="plain" class="on">素の写真</button>
+        <button data-kind="dotted">点あり</button>
+        <button data-kind="corrected">補正後</button>
+      </div>
+    </div>
+    <div id="gallery"></div>
+  </section>
+
+  <!-- ===== 画面3：解析・補正 ===== -->
+  <section class="screen" id="scr3">
+    <div class="anarow">
+      <select id="anaSel"></select>
+      <label class="hwrap">身長 <input type="number" id="heightIn3" inputmode="decimal" placeholder="cm"> cm</label>
+    </div>
+    <div id="anaCanvasWrap"><canvas id="anaCanvas" width="640" height="800"></canvas></div>
+    <div id="metrics">写真を選んでください。</div>
+    <div class="anarow">
+      <button class="gbtn" id="btnAnaReset">点をもとに戻す</button>
+      <button class="abtn" id="btnAnaSave">補正を保存</button>
+    </div>
+  </section>
+
+  <!-- ===== 画面4：再生 ===== -->
+  <section class="screen" id="scr4">
+    <div class="ptabs" id="playTabs">
+      <button data-pm="1" class="on">① 上下2段</button>
+      <button data-pm="2">② 姿勢ごとに並べる</button>
+      <button data-pm="3">③ 1姿勢の経過</button>
+      <button data-pm="4">④ 比較スライダー</button>
+    </div>
+    <div class="psel" id="playSel"></div>
+    <div id="playStage"></div>
+  </section>
+</main>
+
+<!-- 大きく見る -->
+<div id="bigview">
+  <div class="bbar">
+    <div class="seg" id="bigSeg">
+      <button data-bk="plain" class="on">点なし</button>
+      <button data-bk="dotted">点あり</button>
+      <button data-bk="both">同時表示</button>
+    </div>
+    <span style="flex:1"></span>
+    <button class="abtn" id="btnBigAna">この写真を解析</button>
+    <button class="gbtn" id="btnBigClose">閉じる</button>
+  </div>
+  <div class="bstage" id="bigStage"></div>
+</div>
+
+<!-- カメラ -->
+<div id="cam">
+  <div id="camstage">
+    <video id="camVideo" playsinline muted autoplay></video>
+    <img id="camGhost" alt="">
+    <div id="camGuide"></div>
+  </div>
+  <div id="camDir"></div>
+  <button id="camClose">✕</button>
+  <div id="camOpWrap">前の写真の濃さ<br><input type="range" id="camOp" min="5" max="90" value="50"></div>
+  <button id="camShutter" aria-label="シャッター"></button>
+</div>
+
+<!-- 使い方 -->
+<div id="help">
+  <div class="hin">
+    <h2>使い方</h2>
+    <p>画面のいちばん上をタップすると、画面を切り替える帯が出ます。もう一度タップすると消えます。</p>
+    <h3>撮る</h3>
+    <p>「ビフォー」か「アフター」を選んで、枠をタップするとカメラになります。シャッターを押すと撮れて、枠の画面に戻ります。撮り直したい時は、写真の入った枠をもう一度タップします。</p>
+    <p>カメラの映像は、端末が傾いていても垂直に直って表示されます。2枚目からは前の写真が薄く重なるので、頭と足の位置を合わせて撮ると、大きさがそろいます。重なり具合は左下のつまみで変えられます。</p>
+    <h3>見る</h3>
+    <p>撮った写真が並びます。上の切り替えで「素の写真／点あり／補正後」をページ全体で変えられます。写真をタップすると大きくなり、点のあり・なし・同時表示を選べます。</p>
+    <h3>解析</h3>
+    <p>写真を選ぶと姿勢の点が出ます。点は指でドラッグして正しい位置に直せます。直したら「補正を保存」を押してください。ずれは角度とセンチ（身長を入れると計算します）で出ます。</p>
+    <h3>再生</h3>
+    <p>患者さんに見せる画面です。見せ方は4通りから選べます。④の比較スライダーは、指で左右に動かすとビフォーとアフターが切り替わります。</p>
+    <p style="margin-top:22px"><button class="abtn" id="btnHelpClose">閉じる</button></p>
   </div>
 </div>
 
@@ -121,1547 +242,695 @@
 
 <script>
 "use strict";
-const APP_VERSION = 34;
-const DIRS = ["front", "right", "left", "back"];
-const DIR_JA = { front: "正面", right: "右側面", left: "左側面", back: "背面" };
-/* ===== 4枠で撮る（V22） =====
-   ビフォーの下にアフターの空枠が並び、枠を押すとその面だけを撮る。
-   撮るごとに保存され、写真は人物中心のトリミングで枠に入る。 */
-const FRAME_DIRS = ["left", "front", "right", "back"];
-let group = { started: true, roundId: null, patientObj: null };
-let sel = { key: "round:draft", setId: null, dir: "front", photoId: null };
-function fmtDay(ts) {
-  if (!ts) return "";
-  const d = new Date(ts);
-  return (d.getMonth() + 1) + "/" + d.getDate();
-}
-function samePatient(s, po) {
-  if (!s || !po) return false;
-  if (po.id && s.patientId) return s.patientId === po.id;
-  return (s.patient || "") === (po.name || "") && (s.chartNo || "") === (po.chartNo || "");
-}
-async function patientRounds(po) {
-  const all = await DB.all("sets");
-  return all.filter((s) => samePatient(s, po)).sort((a, b) => a.createdAt - b.createdAt);
-}
-async function selectFrame(el) {
-  const setId = el.dataset.setid || null;
-  const dir = el.dataset.dir;
-  const photoId = el.dataset.photoid || null;
-  sel = { key: el.dataset.row, setId, dir, photoId };
-  if (photoId && setId) {
-    await setChosen(setId, dir, photoId);
-    await renderShoot();
-  } else {
-    normalizeSel();
-  }
-}
-function normalizeSel() {
-  const frames = Array.from(document.querySelectorAll(".frame"));
-  if (!frames.length) return;
-  const same = (el) => el.dataset.row === sel.key && el.dataset.dir === sel.dir && (el.dataset.photoid || null) === (sel.photoId || null);
-  let cur = frames.find(same);
-  if (!cur) {
-    cur = frames.find((el) => el.dataset.photoid) || frames[0];
-    sel = { key: cur.dataset.row, setId: cur.dataset.setid || null, dir: cur.dataset.dir, photoId: cur.dataset.photoid || null };
-  }
-  frames.forEach((el) => el.classList.toggle("sel", el === cur));
-}
-// 患者が変わったら、枠の組もその患者に切り替える（前の患者の記録は履歴に残る）。
-function syncGroupPatient() {
-  const pid = group.patientObj ? group.patientObj.id : null;
-  const cid = currentPatient ? currentPatient.id : null;
-  if (pid === cid) return;
-  group = { started: true, roundId: null, patientObj: currentPatient ? { id: currentPatient.id, name: currentPatient.name, chartNo: currentPatient.chartNo || "" } : null };
-  sel = { key: "round:draft", setId: null, dir: "front", photoId: null };
-  saveGroupRef();
-  renderShoot();
-}
-function curDir() { return S.single ? S.single.dir : DIRS[S.step]; }
-function saveGroupRef() {
-  try {
-    if (group.roundId) localStorage.setItem("pc-round", group.roundId);
-    else localStorage.removeItem("pc-round");
-  } catch (e) {}
-}
-function sameDay(ts, now) {
-  const d = new Date(ts);
-  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
-}
-async function restoreGroup() {
-  let id = null;
-  try { id = localStorage.getItem("pc-round"); } catch (e) {}
-  if (!id) return;
-  const s = await DB.get("sets", id);
-  if (!s) return;
-  group.patientObj = { id: s.patientId, name: s.patient, chartNo: s.chartNo || "" };
-  if (sameDay(s.createdAt, new Date())) group.roundId = s.id;
-}
-function fmtWhen(ts) {
-  const d = new Date(ts);
-  return (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-}
-// 枠の中身：補正した写真を、人物の範囲を中心に 3:4 で切り取って返す。
-function frameCanvas(img, p) {
-  const cv = correctedCanvas(img, p.tilt);
-  const W = 240, H = 320, asp = W / H;
-  let sx = 0, sy = 0, sw = cv.width, sh = cv.height;
-  let box = lmBox(p);
-  if (!box) box = personBox(img, p.tilt, p.contour || null);
-  if (box) {
-    let tw = (box.x1 - box.x0) * 1.15, th = (box.y1 - box.y0) * 1.15;
-    if (tw / th < asp) tw = th * asp; else th = tw / asp;
-    if (tw > cv.width) { th *= cv.width / tw; tw = cv.width; }
-    if (th > cv.height) { tw *= cv.height / th; th = cv.height; }
-    const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
-    sx = Math.min(Math.max(cx - tw / 2, 0), Math.max(0, cv.width - tw));
-    sy = Math.min(Math.max(cy - th / 2, 0), Math.max(0, cv.height - th));
-    sw = tw; sh = th;
-  } else {
-    if (sw / sh < asp) { const nw = sh * asp; sx = (sw - nw) / 2; sw = nw; }
-    else { const nh = sw / asp; sy = (sh - nh) / 2; sh = nh; }
-  }
-  const out = document.createElement("canvas");
-  out.width = W; out.height = H;
-  out.getContext("2d").drawImage(cv, sx, sy, sw, sh, 0, 0, W, H);
-  return out;
-}
-function fillFrame(btn, p) {
-  const url = URL.createObjectURL(p.blob);
-  const img = new Image();
-  img.onload = async () => {
-    let contour = p.contour || null;
-    if (!contour && !p.landmarks) {
-      const raw = document.createElement("canvas");
-      raw.width = img.naturalWidth || img.width; raw.height = img.naturalHeight || img.height;
-      raw.getContext("2d").drawImage(img, 0, 0);
-      contour = await extractContour(raw);
-    }
-    const st = btn.querySelector(".date-stamp");
-    btn.innerHTML = "";
-    btn.appendChild(frameCanvas(img, p));
-    if (st) btn.appendChild(st);
-    URL.revokeObjectURL(url);
-  };
-  img.src = url;
-}
-function orderKey(po) { return "pc-order-" + (po && po.id ? po.id : ((po && po.name) || "") + "|" + ((po && po.chartNo) || "")); }
-function loadOrder(po) { try { const v = JSON.parse(localStorage.getItem(orderKey(po)) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
-function saveOrder(po, ids) { try { localStorage.setItem(orderKey(po), JSON.stringify(ids)); } catch (e) {} }
-function sortMiddle(po, middle) {
-  const stored = loadOrder(po);
-  return middle.sort((a, b) => {
-    const ia = stored.indexOf(a.id), ib = stored.indexOf(b.id);
-    if (ia >= 0 && ib >= 0) return ia - ib;
-    if (ia >= 0) return -1;
-    if (ib >= 0) return 1;
-    return a.createdAt - b.createdAt;
-  });
-}
-async function currentRound(rounds) {
-  if (group.roundId) { const c = rounds.find((s) => s.id === group.roundId); if (c) return c; }
-  if (rounds.length && sameDay(rounds[rounds.length - 1].createdAt, new Date())) return rounds[rounds.length - 1];
-  return null;
-}
-async function renderShoot() {
-  const area = $("shoot-area");
-  area.innerHTML = "";
-  const po = group.patientObj || (currentPatient ? { id: currentPatient.id, name: currentPatient.name, chartNo: currentPatient.chartNo || "" } : null);
-  const rounds = po ? await patientRounds(po) : [];
-  const first = rounds.length ? rounds[0] : null;
-  const cur = await currentRound(rounds);
-  const buildRow = async (set, opts) => {
-    const wrap = document.createElement("div");
-    if (opts && opts.fixed) wrap.className = "fixed-block";
-    const lab = document.createElement("div");
-    lab.className = "row-label";
-    lab.textContent = set ? fmtWhen(set.createdAt) : "新しい回";
-    if (opts && opts.tools && set) {
-      const tools = document.createElement("span");
-      tools.className = "row-tools";
-      const up = document.createElement("button");
-      up.className = "sub mini-btn"; up.textContent = "↑ 上へ";
-      up.onclick = () => moveHistoryRow(po, set.id, -1);
-      const dn = document.createElement("button");
-      dn.className = "sub mini-btn"; dn.textContent = "↓ 下へ";
-      dn.onclick = () => moveHistoryRow(po, set.id, 1);
-      tools.appendChild(up); tools.appendChild(dn);
-      lab.appendChild(tools);
-    }
-    wrap.appendChild(lab);
-    const cols = document.createElement("div");
-    cols.className = "frame-cols";
-    const photos = set ? await DB.bySet(set.id) : [];
-    const rowRef = { set, setId: set ? set.id : null };
-    for (const dir of FRAME_DIRS) {
-      const col = document.createElement("div");
-      col.className = "frame-col";
-      const list = photos.filter((x) => x.dir === dir).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-      const chosen = list.find((x) => x.chosen) || list[list.length - 1] || null;
-      col.appendChild(mkFrame(rowRef, dir, chosen, list.length === 1));
-      if (list.length) {
-        for (const p of list) {
-          if (chosen && p.id === chosen.id) continue;
-          col.appendChild(mkFrame(rowRef, dir, p));
-        }
-      }
-      if (list.length >= 2) {
-        const cf = document.createElement("button");
-        cf.className = "sub confirm-btn";
-        cf.textContent = "確定";
-        cf.onclick = () => confirmDir(set.id, dir);
-        col.appendChild(cf);
-      }
-      cols.appendChild(col);
-    }
-    wrap.appendChild(cols);
-    return wrap;
-  };
-  // 最初の回は一番上に固定（スクロールしても動かない）。
-  if (first) area.appendChild(await buildRow(first, { fixed: true }));
-  // 途中の回は、その下に並び、順番を入れ替えられる。
-  const middle = sortMiddle(po, rounds.filter((s) => s !== first && s !== cur));
-  for (const s of middle) area.appendChild(await buildRow(s, { tools: true }));
-  // 一番下は今日の回。無ければ新しい回の空枠。
-  if (!cur || cur !== first) area.appendChild(await buildRow(cur, {}));
-  normalizeSel();
-}
-async function moveHistoryRow(po, setId, delta) {
-  if (!po) return;
-  const rounds = await patientRounds(po);
-  const first = rounds.length ? rounds[0] : null;
-  const cur = await currentRound(rounds);
-  const middle = sortMiddle(po, rounds.filter((s) => s !== first && s !== cur));
-  const i = middle.findIndex((s) => s.id === setId);
-  const j = i + delta;
-  if (i < 0 || j < 0 || j >= middle.length) return;
-  const tmp = middle[i]; middle[i] = middle[j]; middle[j] = tmp;
-  saveOrder(po, middle.map((s) => s.id));
-  await renderShoot();
-}
-function mkFrame(row, dir, photo, settled) {
-  const f = document.createElement("button");
-  f.className = "frame";
-  f.dataset.row = "round:" + (row.setId || "draft");
-  f.dataset.setid = row.setId || "";
-  f.dataset.dir = dir;
-  f.dataset.photoid = photo ? photo.id : "";
-  f.dataset.filled = photo ? "1" : "0";
-  if (photo) {
-    fillFrame(f, photo);
-    if (settled) {
-      const sp = document.createElement("span");
-      sp.className = "date-stamp";
-      sp.textContent = fmtDay(photo.createdAt || (row.set ? row.set.createdAt : null));
-      f.appendChild(sp);
-    }
-  } else f.textContent = DIR_JA[dir];
-  f.onclick = () => selectFrame(f);
-  return f;
-}
-async function setChosen(setId, dir, photoId) {
-  const photos = await DB.bySet(setId);
-  for (const p of photos) {
-    if (p.dir !== dir) continue;
-    const c = p.id === photoId;
-    if (!!p.chosen !== c) { p.chosen = c; await DB.put("photos", p); }
-  }
-}
-async function confirmDir(setId, dir) {
-  if (!setId) return;
-  const photos = await DB.bySet(setId);
-  const list = photos.filter((p) => p.dir === dir);
-  if (list.length < 2) return;
-  const keep = list.find((p) => p.chosen) || list[list.length - 1];
-  for (const p of list) if (p.id !== keep.id) await DB.del("photos", p.id);
-  if (sel.setId === setId && sel.dir === dir) sel.photoId = keep.id;
-  toast("1枚だけ残しました");
-  await renderShoot();
-  await renderList();
-}
-async function prevRoundPhotos(targetSet, po) {
-  const rounds = await patientRounds(po);
-  let prev = null;
-  for (const s of rounds) {
-    if (targetSet && s.id === targetSet.id) continue;
-    if (targetSet && s.createdAt >= targetSet.createdAt) continue;
-    prev = s;
-  }
-  if (!prev) return null;
-  const chosen = pickChosen(await DB.bySet(prev.id));
-  const map = {};
-  for (const p of chosen) map[p.dir] = p;
-  return Object.keys(map).length ? map : null;
-}
-async function beginSingle(setId, dir) {
-  if (!PERMS.cam) { toast("先に権限を取ってください"); return; }
-  if (!setId) {
-    const nm = $("reg-name").value.trim(), cn = $("reg-chart").value.trim();
-    if (nm && cn) await registerPatient();
-    if (currentPatient) {
-      group.patientObj = { id: currentPatient.id, name: currentPatient.name, chartNo: currentPatient.chartNo || "" };
-    }
-    if (!group.patientObj) { toast("患者が決まっていません"); return; }
-  }
-  const po = group.patientObj || (currentPatient ? { id: currentPatient.id, name: currentPatient.name, chartNo: currentPatient.chartNo || "" } : null);
-  const targetSet = setId ? await DB.get("sets", setId) : null;
-  S.mode = "round"; S.single = { setId: setId || null, dir };
-  S.landmarks = null; S.basePhotos = {}; S.baseWanted = false;
-  if (po) {
-    const map = await prevRoundPhotos(targetSet, po);
-    if (map) { S.basePhotos = map; S.baseWanted = true; }
-  }
-  $("page-top").hidden = true; $("page-detail").hidden = true;
-  $("cam-wrap").hidden = false;
-  $("cam-dir").textContent = DIR_JA[dir];
-  $("btn-cam-skip").style.display = "none";
-  $("btn-cam-finish").style.display = "none";
-  try {
-    await startCamera();
-  } catch (e) {
-    console.warn(e);
-    cancelShoot();
-    const el = $("cam-err");
-    if (el) el.textContent = "カメラを開けませんでした（" + (e && (e.name || e.message) || e) + "）";
-    return;
-  }
-  loadAI();
-}
-async function saveSingleShot(shot) {
-  toast("保存しています…", 4000);
-  const sg = S.single; S.single = null;
-  let setId = sg.setId;
-  if (!setId) {
-    setId = uid();
-    const po = group.patientObj || currentPatient || { id: null, name: "", chartNo: "" };
-    await DB.put("sets", {
-      id: setId,
-      patientId: po.id || null,
-      patient: po.name || "（名前なし）",
-      chartNo: po.chartNo || "",
-      kind: "round",
-      baseSetId: null,
-      createdAt: Date.now(), appVersion: APP_VERSION
-    });
-    group.roundId = setId; saveGroupRef();
-  }
-  const olds = (await DB.bySet(setId)).filter((p) => p.dir === shot.dir);
-  for (const o of olds) if (o.chosen) { o.chosen = false; await DB.put("photos", o); }
-  const contour = await extractContour(shot.canvas);
-  const blob = await new Promise((res) => shot.canvas.toBlob(res, "image/jpeg", 0.92));
-  const photoId = uid();
-  await DB.put("photos", {
-    id: photoId, setId, dir: shot.dir, blob,
-    w: shot.canvas.width, h: shot.canvas.height,
-    tilt: shot.tilt, pitch: shot.pitch,
-    alpha: shot.alpha, beta: shot.beta, gamma: shot.gamma, contour,
-    landmarks: shot.landmarks || null, chosen: true, createdAt: Date.now()
-  });
-  if (!contour) toast("保存しました（輪郭は取れませんでした）", 4000);
-  else toast("保存しました");
-  sel = { key: "round:" + setId, setId, dir: shot.dir, photoId };
-  await renderShoot();
-  await renderList();
-}
-
 const $ = (id) => document.getElementById(id);
-function toast(msg, ms) {
-  const t = $("toast"); t.textContent = msg; t.style.display = "block";
-  clearTimeout(toast._h); toast._h = setTimeout(() => { t.style.display = "none"; }, ms || 1800);
-}
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
+const DIRS = [
+  { key: "front", label: "正面" },
+  { key: "right", label: "右側面" },
+  { key: "left",  label: "左側面" },
+  { key: "back",  label: "背面" }
+];
+const dirLabel = (k) => (DIRS.find(d => d.key === k) || {}).label || k;
 
-/* ===== 保存 ===== */
-const DB = {
-  db: null,
-  open() {
-    return new Promise((res, rej) => {
-      const r = indexedDB.open("posture-cam", 2);
-      r.onupgradeneeded = () => {
-        const d = r.result;
-        if (!d.objectStoreNames.contains("sets")) d.createObjectStore("sets", { keyPath: "id" });
-        if (!d.objectStoreNames.contains("photos")) d.createObjectStore("photos", { keyPath: "id" }).createIndex("setId", "setId", { unique: false });
-        if (!d.objectStoreNames.contains("patients")) d.createObjectStore("patients", { keyPath: "id" });
-      };
-      r.onsuccess = () => { DB.db = r.result; res(); };
-      r.onerror = () => rej(r.error);
-    });
-  },
-  put(store, v) {
-    return new Promise((res, rej) => {
-      const t = DB.db.transaction(store, "readwrite");
-      t.objectStore(store).put(v);
-      t.oncomplete = res; t.onerror = () => rej(t.error);
-    });
-  },
-  get(store, k) {
-    return new Promise((res, rej) => {
-      const rq = DB.db.transaction(store).objectStore(store).get(k);
-      rq.onsuccess = () => res(rq.result || null); rq.onerror = () => rej(rq.error);
-    });
-  },
-  all(store) {
-    return new Promise((res, rej) => {
-      const rq = DB.db.transaction(store).objectStore(store).getAll();
-      rq.onsuccess = () => res(rq.result || []); rq.onerror = () => rej(rq.error);
-    });
-  },
-  bySet(setId) {
-    return new Promise((res, rej) => {
-      const rq = DB.db.transaction("photos").objectStore("photos").index("setId").getAll(setId);
-      rq.onsuccess = () => res(rq.result || []); rq.onerror = () => rej(rq.error);
-    });
-  },
-  del(store, k) {
-    return new Promise((res, rej) => {
-      const t = DB.db.transaction(store, "readwrite");
-      t.objectStore(store).delete(k);
-      t.oncomplete = res; t.onerror = () => rej(t.error);
-    });
-  }
+/* ===== データ（メモリ保持のみ） =====
+   photo = { plain, dotted, points:[{x,y}]|null, corrected:[{x,y}]|null, correctedImg, w, h } */
+const DATA = {
+  heightCm: null,
+  before: { front: null, right: null, left: null, back: null },
+  afters: []            // afters[0] = アフター1。各要素は {front,right,left,back}
 };
+let curSet = "before";  // "before" | 0,1,2... (aftersのindex)
+let lastShot = null;    // { set, dir } 直近に撮った写真（ビフォーの重ね用）
+function getSetPhotos(set) { return set === "before" ? DATA.before : DATA.afters[set]; }
+function setName(set) { return set === "before" ? "ビフォー" : "アフター" + (set + 1); }
 
-/* ===== 傾き ===== */
-let orient = { alpha: null, beta: null, gamma: null };
-let gotOrientValue = false;
-function onOrient(e) {
-  orient = { alpha: e.alpha, beta: e.beta, gamma: e.gamma };
-  if (e.beta != null) gotOrientValue = true;
+let toastTimer = null;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 2200);
 }
-function tiltDeg(o) {
-  if (o.beta == null || o.gamma == null) return null;
+
+/* ===== 帯と画面切り替え ===== */
+let curScreen = 1;
+$("tapzone").addEventListener("click", () => document.body.classList.toggle("band-on"));
+function showScreen(n) {
+  curScreen = n;
+  for (let i = 1; i <= 4; i++) $("scr" + i).classList.toggle("on", i === n);
+  document.querySelectorAll("#band .bbtn[data-go]").forEach(b =>
+    b.classList.toggle("on", Number(b.dataset.go) === n));
+  if (n === 1) renderFrames();
+  if (n === 2) renderGallery();
+  if (n === 3) renderAnaPicker();
+  if (n === 4) renderPlay();
+}
+document.querySelectorAll("#band .bbtn[data-go]").forEach(b =>
+  b.addEventListener("click", () => { showScreen(Number(b.dataset.go)); document.body.classList.remove("band-on"); }));
+$("btnDemo").addEventListener("click", () => { showScreen(4); document.body.classList.remove("band-on"); });
+$("btnHelp").addEventListener("click", () => { $("help").classList.add("on"); document.body.classList.remove("band-on"); });
+$("btnHelpClose").addEventListener("click", () => $("help").classList.remove("on"));
+
+/* ===== 身長（cm換算用） ===== */
+function bindHeight(input) {
+  input.addEventListener("change", () => {
+    const v = parseFloat(input.value);
+    DATA.heightCm = (v > 30 && v < 300) ? v : null;
+    $("heightIn").value = DATA.heightCm || ""; $("heightIn3").value = DATA.heightCm || "";
+    if (curScreen === 3) drawAna();
+  });
+}
+bindHeight($("heightIn")); bindHeight($("heightIn3"));
+
+/* ===== 傾きセンサー ===== */
+let orient = { alpha: null, beta: null, gamma: null };
+let sensorAsked = false, sensorListening = false;
+function onOrient(e) { orient = { alpha: e.alpha, beta: e.beta, gamma: e.gamma }; }
+/* iOSの作法：許可要求はタップの瞬間に直接（同期的に）発行する */
+function requestSensorPermission() {
+  if (sensorAsked) return;
+  sensorAsked = true;
+  if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+    DeviceOrientationEvent.requestPermission().then(p => { if (p === "granted") startSensor(); }).catch(() => {});
+  } else startSensor();
+}
+function startSensor() {
+  if (sensorListening) return; sensorListening = true;
+  window.addEventListener("deviceorientation", onOrient, true);
+}
+if (typeof DeviceOrientationEvent === "undefined" || typeof DeviceOrientationEvent.requestPermission !== "function") startSensor();
+/* 画面に対する横傾き（度）。V35と同じ計算 */
+function tiltDeg() {
+  const o = orient;
+  if (o.beta == null || o.gamma == null) return 0;
   const b = o.beta * Math.PI / 180, g = o.gamma * Math.PI / 180;
   const rollScreen = Math.atan2(-Math.cos(b) * Math.sin(g), Math.sin(b)) * 180 / Math.PI;
-  // スマホを横向きで構えた時、画面の向きの分だけズレる。縦向きで構えた前提で計算していたのが
-  // 「格子は垂直なのに写真が斜め」の原因（V14で画面の向きを差し引く）。
   const so = (typeof screen !== "undefined" && screen.orientation && typeof screen.orientation.angle === "number")
     ? screen.orientation.angle : (typeof window.orientation === "number" ? window.orientation : 0);
   let r = rollScreen - so;
   r = ((r + 540) % 360) - 180;
-  // 写真の横方向に対して-90〜90に丸める（±180付近は上下逆さま扱いで0側に寄せる）
   if (r > 90) r -= 180;
   if (r < -90) r += 180;
-  return Math.round(r * 10) / 10;
-}
-function pitchDeg(o) {
-  if (o.beta == null) return null;
-  return Math.round((o.beta - 90) * 10) / 10;
-}
-let sensorAsked = false;
-/* iOS対策：モーションセンサーの許可要求は、タップされた瞬間に直接呼ばないと
-   受け付けられないことがある。そのため要求だけを同期的に発行し、Promiseを返す。 */
-function requestSensorPermission() {
-  if (sensorAsked) return Promise.resolve(true);
-  sensorAsked = true;
-  if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-    return DeviceOrientationEvent.requestPermission()
-      .then((p) => p === "granted")
-      .catch(() => false);
-  }
-  return Promise.resolve(true);
-}
-async function finishSensorSetup(granted) {
-  if (!granted) return false;
-  window.addEventListener("deviceorientation", onOrient, true);
-  return true;
+  return r;
 }
 
-/* ===== 権限（最初に取る） ===== */
-const PERMS = { cam: false, sensor: false };
-function updatePermUI() {
-  $("perm-cam").textContent = PERMS.cam ? "OK" : "未取得";
-  $("perm-sensor").textContent = PERMS.sensor ? "OK" : "未取得";
-  $("btn-ocr").disabled = !PERMS.cam;
-  // 直接書き込んだ場合、登録は「ビフォーを撮る」を押した時に行う。登録済みでないと押せない作りは行き止まりになる（V12で修正）。
-  $("btn-start-before").disabled = !PERMS.cam;
-  $("btn-perms").disabled = PERMS.cam && PERMS.sensor;
-}
-async function takePerms() {
-  // iOS対策：センサー許可の要求は、タップの最初に直接発行する（カメラより先）
-  const sensorReq = requestSensorPermission();
-  // カメラ：許可を取るだけ（ストリームはすぐ止める。撮影時に改めて開く）
-  try {
-    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-    st.getTracks().forEach((t) => t.stop());
-    PERMS.cam = true;
-  } catch (e) {
-    console.warn(e);
-    $("perm-cam").textContent = "許可されませんでした";
-  }
-  // モーションセンサー：許可＋値が実際に来るかまで確認
-  const asked = await finishSensorSetup(await sensorReq);
-  if (asked) {
-    const t0 = Date.now();
-    while (!gotOrientValue && Date.now() - t0 < 1500) {
-      await new Promise((r) => setTimeout(r, 100));
-    }
-    PERMS.sensor = gotOrientValue;
-    if (!PERMS.sensor) $("perm-sensor").textContent = "値が取れませんでした";
-  } else {
-    $("perm-sensor").textContent = "許可されませんでした";
-  }
-  updatePermUI();
-  await renderList();
-  if (PERMS.cam) { toast("権限を取りました"); loadAI(); }
-}
-if (typeof DeviceOrientationEvent === "undefined" || typeof DeviceOrientationEvent.requestPermission !== "function") {
-  window.addEventListener("deviceorientation", onOrient, true);
-}
-
-/* ===== 患者登録（OCR＋手入力） ===== */
-let currentPatient = null;
-let patientFieldSyncId = null;
-async function renderPatients() {
-  const ps = (await DB.all("patients")).sort((a, b) => b.createdAt - a.createdAt);
-  const box = $("patient-list"); box.innerHTML = "";
-  for (const p of ps) {
-    const row = document.createElement("div");
-    row.style.display = "flex"; row.style.gap = "8px"; row.style.margin = "6px 0";
-    const b = document.createElement("button");
-    b.className = "sub"; b.style.flex = "1 1 auto"; b.style.minWidth = "0";
-    b.textContent = (currentPatient && currentPatient.id === p.id ? "● " : "") + p.name + "（No." + p.chartNo + "）";
-    b.onclick = async () => { currentPatient = p; localStorage.setItem("pc-patient", p.id); await renderPatients(); syncGroupPatient(); };
-    const del = document.createElement("button");
-    del.className = "sub"; del.textContent = "削除"; del.style.flex = "0 0 auto"; del.style.width = "auto";
-    del.onclick = async () => {
-      if (!confirm(p.name + "（No." + p.chartNo + "）を削除しますか？")) return;
-      await DB.del("patients", p.id);
-      if (currentPatient && currentPatient.id === p.id) {
-        currentPatient = null;
-        localStorage.removeItem("pc-patient");
-      }
-      await renderPatients();
-      syncGroupPatient();
-    };
-    row.appendChild(b); row.appendChild(del);
-    box.appendChild(row);
-  }
-  updatePatientUI();
-}
-function updatePatientUI() {
-  // 患者の表示は入力欄そのものに統一する（別の場所に書かない）。
-  // 選択が変わった時だけ欄へ反映する。手入力の途中では触らない。
-  if (currentPatient && currentPatient.id !== patientFieldSyncId) {
-    $("reg-name").value = currentPatient.name;
-    $("reg-chart").value = currentPatient.chartNo || "";
-    patientFieldSyncId = currentPatient.id;
-  } else if (!currentPatient && patientFieldSyncId) {
-    $("reg-name").value = "";
-    $("reg-chart").value = "";
-    patientFieldSyncId = null;
-  }
-  updatePermUI();
-  renderPatientsSelection();
-  syncOcrBtn();
-}
-// 名前とカルテ番号が両方入っていたら、読み取りボタンは消す（秀司の指示、V12）。
-function syncOcrBtn() {
-  const filled = $("reg-name").value.trim() && $("reg-chart").value.trim();
-  $("btn-ocr").hidden = !!filled;
-}
-function renderPatientsSelection() {
-  // 選択中マークだけ付け直す（再描画は renderPatients が担う）
-}
-async function registerPatient() {
-  const name = $("reg-name").value.trim();
-  const chartNo = $("reg-chart").value.trim();
-  if (!name || !chartNo) { toast("名前とカルテ番号を入れてください"); return; }
-  const all = await DB.all("patients");
-  let p = all.find((x) => x.chartNo === chartNo);
-  if (p) { p.name = name; }
-  else if (currentPatient) { p = currentPatient; p.name = name; p.chartNo = chartNo; }
-  else { p = { id: uid(), name, chartNo, createdAt: Date.now() }; }
-  await DB.put("patients", p);
-  currentPatient = p;
-  localStorage.setItem("pc-patient", p.id);
-  await renderPatients();
-  syncGroupPatient();
-  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  toast("登録しました");
-}
-
-/* カルテ撮影→OCR。読み取りは端末内（Tesseract）で行う。名前と番号が揃えば、そのまま登録する（V7で登録ボタンを廃止）。 */
-let tesseractLoading = null;
-function loadTesseract() {
-  if (window.Tesseract) return Promise.resolve();
-  if (tesseractLoading) return tesseractLoading;
-  tesseractLoading = new Promise((res, rej) => {
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js";
-    s.onload = res; s.onerror = rej;
-    document.head.appendChild(s);
-  });
-  return tesseractLoading;
-}
-function parseChartText(text) {
-  const lines = String(text).split(/\n/).map((l) => l.trim()).filter(Boolean);
-  let chartNo = "";
-  const m = text.match(/(?:No\.?|番号|カルテ|ID)[:：\s]*([0-9][0-9\-]{2,})/i);
-  if (m) chartNo = m[1].replace(/-/g, "");
-  if (!chartNo) {
-    const nums = text.match(/[0-9]{4,}/g);
-    if (nums) chartNo = nums.sort((a, b) => b.length - a.length)[0];
-  }
-  let name = "";
-  const nm = text.match(/(?:氏名|名前|患者名)[:：\s]*([^\n\d]{2,})/);
-  if (nm) name = nm[1].trim();
-  if (!name) {
-    const cand = lines.filter((l) => /[ぁ-んァ-ヶ一-龥]/.test(l) && !/(カルテ|番号|氏名|名前|患者|診療|歯科|医院|様式|No)/i.test(l))
-      .sort((a, b) => b.length - a.length)[0];
-    if (cand) name = cand.replace(/[\s　]+/g, "");
-  }
-  name = name.replace(/様$/, "").trim();
-  return { name, chartNo };
-}
-async function runOcr(canvas) {
-  toast("読み取っています…", 6000);
-  try {
-    await loadTesseract();
-    const { data } = await window.Tesseract.recognize(canvas, "jpn");
-    const r = parseChartText(data.text || "");
-    if (r.name) $("reg-name").value = r.name;
-    if (r.chartNo) $("reg-chart").value = r.chartNo;
-    if (r.name && r.chartNo) {
-      await registerPatient();
-    } else {
-      toast(r.name || r.chartNo ? "一部だけ読み取りました。足りない欄を入れてください" : "読み取れませんでした");
-    }
-  } catch (e) {
-    console.warn(e);
-    toast("読み取れませんでした");
-  }
-}
-
-/* ===== AI（後から読み込む。失敗しても撮影はできる） ===== */
-let MP = null, pose = null, seg = null, aiState = "";
-let lastPoseTs = 0;
-let aiLoading = null;
+/* ===== MediaPipe Pose（V35の配線を踏襲） ===== */
+let MP = null, poseLM = null, aiLoading = null;
+function setAiStatus(s) { $("aiStatus").textContent = "姿勢ポイント：" + s; }
 async function loadAI() {
-  if (pose && seg) return;
+  if (poseLM) return true;
   if (aiLoading) return aiLoading;
-  aiState = "姿勢ポイント準備中…";
   aiLoading = (async () => {
-    let vision = null;
     try {
       if (!MP) {
         try { MP = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs"); }
         catch (e) { MP = await import("https://unpkg.com/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs"); }
       }
-      vision = await MP.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-    } catch (e) {
-      console.warn("AI土台の読込:", e);
-      aiState = "姿勢ポイントは使えません";
-      aiLoading = null;
-      return;
-    }
-    // 骨格と輪郭は別々に作る。片方が失敗しても、もう片方を巻き込まない（V17）。
-    try {
-      if (!pose) {
-        const poseOpts = (delegate) => ({
-          baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate },
-          runningMode: "VIDEO", numPoses: 1
-        });
-        try { pose = await MP.PoseLandmarker.createFromOptions(vision, poseOpts("GPU")); }
-        catch (e) {
-          console.warn("GPUで姿勢解析を作れず、CPUで再試行:", e);
-          try { pose = await MP.PoseLandmarker.createFromOptions(vision, poseOpts("CPU")); }
-          catch (e2) { console.warn("姿勢解析の作成に失敗:", e2); }
-        }
-      }
-      aiState = pose ? "" : "姿勢ポイントは使えません";
-      if (!seg) {
-        // 輪郭用はGPUで作れなかったらCPUでも試す（片方だけ試して諦める作りだったのが、輪郭なしの原因候補）。
-        const segOpts = (delegate) => ({
-          baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite", delegate },
-          runningMode: "IMAGE", outputCategoryMask: true, outputConfidenceMasks: false
-        });
-        try { seg = await MP.ImageSegmenter.createFromOptions(vision, segOpts("GPU")); }
-        catch (e) {
-          console.warn("GPUで輪郭用AIを作れず、CPUで再試行:", e);
-          try { seg = await MP.ImageSegmenter.createFromOptions(vision, segOpts("CPU")); }
-          catch (e2) { console.warn("輪郭用AI読込:", e2); }
-        }
-      }
+      const vision = await MP.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+      const opts = (delegate) => ({
+        baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate },
+        runningMode: "VIDEO", numPoses: 1
+      });
+      try { poseLM = await MP.PoseLandmarker.createFromOptions(vision, opts("GPU")); }
+      catch (e) { poseLM = await MP.PoseLandmarker.createFromOptions(vision, opts("CPU")); }
+      setAiStatus("使えます");
+      return true;
     } catch (e) {
       console.warn("AI読込:", e);
-      if (!pose) aiState = "姿勢ポイントは使えません";
+      setAiStatus("使えません（ネット接続を確認）");
+      aiLoading = null;
+      return false;
     }
-    aiLoading = null;
   })();
   return aiLoading;
 }
-
-function contourFromMask(mask, w, h) {
-  let cx = 0, cy = 0, n = 0;
-  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
-    if (mask[y * w + x] > 0) { cx += x; cy += y; n++; }
-  }
-  if (n < w * h * 0.02) return null;
-  cx /= n; cy /= n;
-  const RAYS = 180, pts = [];
-  for (let i = 0; i < RAYS; i++) {
-    const a = (i / RAYS) * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a);
-    let last = null;
-    for (let r = 0; r < Math.max(w, h); r += 2) {
-      const x = Math.round(cx + dx * r), y = Math.round(cy + dy * r);
-      if (x < 0 || y < 0 || x >= w || y >= h) break;
-      if (mask[y * w + x] > 0) last = [x / w, y / h];
-    }
-    if (last) pts.push(last);
-  }
-  if (pts.length < RAYS * 0.6) return null;
-  return pts.map((p, i) => {
-    const q = pts[(i + 1) % pts.length], r = pts[(i + pts.length - 1) % pts.length];
-    return [(p[0] + q[0] + r[0]) / 3, (p[1] + q[1] + r[1]) / 3];
-  });
+function poseConnections() {
+  if (MP && MP.PoseLandmarker && MP.PoseLandmarker.POSE_CONNECTIONS) return MP.PoseLandmarker.POSE_CONNECTIONS;
+  return [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[24,26],[25,27],[26,28],[27,29],[28,30],[27,31],[28,32],[0,11],[0,12]]
+    .map(([a, b]) => ({ start: a, end: b }));
 }
-async function extractContour(canvas) {
-  // 輪郭用のAIがまだ来ていない時は、ここで読み込みを待ってから取る（黙って「輪郭なし」にしない）。
-  if (!seg) { try { await loadAI(); } catch (e) { /* 取れなければ null */ } }
-  if (!seg) return null;
+async function detectPose(canvas) {
+  const ok = await loadAI();
+  if (!ok || !poseLM) return null;
   try {
-    const sc = Math.min(1, 640 / canvas.width);
-    const c = document.createElement("canvas");
-    c.width = Math.round(canvas.width * sc); c.height = Math.round(canvas.height * sc);
-    c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height);
-    const result = seg.segment(c);
-    if (!result || !result.categoryMask) return null;
-    return contourFromMask(result.categoryMask.getAsUint8Array(), result.categoryMask.width, result.categoryMask.height);
-  } catch (e) { console.warn("輪郭:", e); return null; }
+    const r = poseLM.detectForVideo(canvas, performance.now());
+    if (r && r.landmarks && r.landmarks[0] && r.landmarks[0].length >= 29)
+      return r.landmarks[0].map(p => ({ x: p.x, y: p.y }));
+  } catch (e) { console.warn("姿勢検出:", e); }
+  return null;
 }
-
-/* ===== 撮影 ===== */
-const S = {
-  mode: null, patient: "", baseSetId: null, basePhotos: {},
-  step: 0, shots: [], single: null, stream: null, video: null, raf: 0,
-  landmarks: null, facing: "environment", busy: false, gridMode: 0
-};
-function coverTransform(vw, vh, cw, ch) {
-  const s = Math.max(cw / vw, ch / vh);
-  return { s, ox: (cw - vw * s) / 2, oy: (ch - vh * s) / 2 };
-}
-async function startCamera() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    throw new Error("no-camera-api");
-  }
-  if (!S.video) {
-    S.video = document.createElement("video");
-    S.video.playsInline = true; S.video.muted = true;
-    S.video.style.cssText = "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;";
-    $("cam-wrap").appendChild(S.video);
-  }
-  // 端末によっては希望サイズ付きだと開けないことがあるので、素の指定へ順に落とす。
-  const tries = [
-    { video: { facingMode: S.facing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
-    { video: { facingMode: S.facing }, audio: false },
-    { video: true, audio: false }
-  ];
-  let lastErr = null;
-  for (const c of tries) {
-    try { S.stream = await navigator.mediaDevices.getUserMedia(c); lastErr = null; break; }
-    catch (e) { lastErr = e; }
-  }
-  if (!S.stream) throw lastErr || new Error("camera-failed");
-  S.video.srcObject = S.stream;
-  try { await S.video.play(); } catch (e) { /* 描画側で再試行する */ }
-  requestAnimationFrame(drawLoop);
-}
-function stopCamera() {
-  cancelAnimationFrame(S.raf);
-  if (S.stream) S.stream.getTracks().forEach((t) => t.stop());
-  S.stream = null;
-}
-function drawLoop() {
-  S.raf = requestAnimationFrame(drawLoop);
-  const v = S.video, cv = $("cam-canvas");
-  if (!v || v.readyState < 2) return;
-  const cw = Math.round(cv.clientWidth * devicePixelRatio), ch = Math.round(cv.clientHeight * devicePixelRatio);
-  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
-  const ctx = cv.getContext("2d");
-  const vw = v.videoWidth, vh = v.videoHeight;
-  const { s, ox, oy } = coverTransform(vw, vh, cw, ch);
-  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, cw, ch);
-  ctx.drawImage(v, ox, oy, vw * s, vh * s);
-
-  // 画角を決めるための格子（撮影画面に重ねるだけ。写真には焼き込まない）。AI不要で常に出る。
-  if (S.gridMode > 0) {
-    const divs = S.gridMode === 1 ? 12 : 6;
-    ctx.strokeStyle = "rgba(255,255,255,0.30)";
-    ctx.lineWidth = 1;
+/* 点と線を写真に描き込んだキャンバスを返す */
+function drawPointsCanvas(srcCanvas, points) {
+  const c = document.createElement("canvas");
+  c.width = srcCanvas.width; c.height = srcCanvas.height;
+  const ctx = c.getContext("2d");
+  ctx.drawImage(srcCanvas, 0, 0);
+  if (points) {
+    const W = c.width, H = c.height;
+    ctx.strokeStyle = "rgba(64,200,255,.9)";
+    ctx.fillStyle = "rgba(255,220,64,.95)";
+    ctx.lineWidth = Math.max(2, W * 0.004);
     ctx.beginPath();
-    for (let i = 1; i < divs; i++) {
-      const gx = Math.round(cw * i / divs) + 0.5, gy = Math.round(ch * i / divs) + 0.5;
-      ctx.moveTo(gx, 0); ctx.lineTo(gx, ch);
-      ctx.moveTo(0, gy); ctx.lineTo(cw, gy);
-    }
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(255,213,74,0.65)";
-    ctx.beginPath();
-    ctx.moveTo(Math.round(cw / 2) + 0.5, 0); ctx.lineTo(Math.round(cw / 2) + 0.5, ch);
-    ctx.stroke();
-  }
-
-  if (pose) {
-    try {
-      const nowTs = performance.now();
-      if (nowTs > lastPoseTs) {
-        lastPoseTs = nowTs;
-        const r = pose.detectForVideo(v, nowTs);
-        S.landmarks = (r && r.landmarks && r.landmarks[0]) || null;
-      }
-    } catch (e) { S.landmarks = null; }
-  }
-  if (S.landmarks && MP) {
-    ctx.strokeStyle = "rgba(64,200,255,.9)"; ctx.fillStyle = "rgba(255,220,64,.95)";
-    ctx.lineWidth = Math.max(2, cw * 0.004);
-    const P = (p) => [ox + p.x * vw * s, oy + p.y * vh * s];
-    const CONN = MP.PoseLandmarker.POSE_CONNECTIONS ||
-      [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[24,26],[25,27],[26,28],[0,11],[0,12]].map(([a, b]) => ({ start: a, end: b }));
-    ctx.beginPath();
-    for (const c of CONN) {
-      const a = S.landmarks[c.start], b = S.landmarks[c.end];
+    for (const cn of poseConnections()) {
+      const a = points[cn.start], b = points[cn.end];
       if (!a || !b) continue;
-      const [ax, ay] = P(a), [bx, by] = P(b);
-      ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+      ctx.moveTo(a.x * W, a.y * H); ctx.lineTo(b.x * W, b.y * H);
     }
     ctx.stroke();
-    for (const p of S.landmarks) {
-      const [x, y] = P(p);
-      ctx.beginPath(); ctx.arc(x, y, Math.max(3.5, cw * 0.007), 0, Math.PI * 2); ctx.fill();
+    for (const p of points) {
+      ctx.beginPath(); ctx.arc(p.x * W, p.y * H, Math.max(3.5, W * 0.007), 0, Math.PI * 2); ctx.fill();
     }
   }
+  return c;
+}
+/* 表示形態の画像URLを返す（補正後は補正点で描き直す） */
+function kindImg(photo, kind) {
+  if (!photo) return null;
+  if (kind === "plain") return photo.plain;
+  if (kind === "dotted") return photo.dotted;
+  // corrected（画像は保存時・表示時に非同期で作る。未生成なら点ありで代用し、生成を促す）
+  if (photo.corrected) {
+    if (photo.correctedImg) return photo.correctedImg;
+    if (typeof renderCorrectedImg === "function") renderCorrectedImg(photo);
+    return photo.dotted;
+  }
+  return photo.dotted;
+}
+</script>
 
-  const base = S.basePhotos[curDir()] || null;
-  if (base && base.contour && base.contour.length > 2) {
-    const bw = base.w || vw, bh = base.h || vh;
-    const t2 = coverTransform(bw, bh, cw, ch);
-    ctx.strokeStyle = "rgba(255,120,160,.95)";
-    ctx.lineWidth = Math.max(2.5, cw * 0.006);
-    ctx.beginPath();
-    base.contour.forEach((p, i) => {
-      const x = t2.ox + p[0] * bw * t2.s, y = t2.oy + p[1] * bh * t2.s;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    });
-    ctx.closePath(); ctx.stroke();
-  }
 
-  const t = tiltDeg(orient);
-  let info = "傾き " + (t == null ? "—" : t.toFixed(1) + "°") + (aiState ? "　" + aiState : "");
-  // 前回がある撮影で、その方向の前回の輪郭が無い時は画面に出す（黙って何も出ない形にしない）。
-  if (S.single && S.baseWanted) {
-    const bp = S.basePhotos[curDir()];
-    if (!bp || !bp.contour) info += "　輪郭なし";
-  }
-  $("cam-info").textContent = info;
-}
 
-async function beginShoot(mode, baseSetId, patientObj) {
-  if (!PERMS.cam) { toast("先に権限を取ってください"); return; }
-  S.mode = mode; S.baseSetId = baseSetId || null;
-  S.patientObj = patientObj || null;
-  S.patient = patientObj ? patientObj.name : "";
-  S.step = 0; S.shots = []; S.landmarks = null; S.basePhotos = {};
-  if (mode === "after" && baseSetId) {
-    const ps = await DB.bySet(baseSetId);
-    for (const p of ps) S.basePhotos[p.dir] = p;
-  }
-  $("page-top").hidden = true; $("page-detail").hidden = true;
-  $("cam-wrap").hidden = false;
-  updateCamDir();
-  try {
-    await startCamera();
-  } catch (e) {
-    console.warn(e);
-    cancelShoot();
-    const el = $("cam-err");
-    if (el) el.textContent = "カメラを開けませんでした（" + (e && (e.name || e.message) || e) + "）";
-    return;
-  }
-  loadAI();
-}
-function updateCamDir() {
-  $("btn-cam-skip").style.display = "";
-  $("btn-cam-finish").style.display = "";
-  if (S.mode === "ocr") {
-    $("cam-dir").textContent = "カルテの名前と番号を写す";
-    $("btn-cam-finish").disabled = true;
-    return;
-  }
-  $("cam-dir").textContent = (S.step + 1) + " / 4　" + DIR_JA[DIRS[S.step]] + (S.mode === "after" ? "（アフター）" : "（ビフォー）");
-  $("btn-cam-finish").disabled = S.shots.length === 0;
-}
-function cancelShoot() {
-  S.single = null;
-  stopCamera();
-  $("cam-wrap").hidden = true;
-  $("page-top").hidden = false;
-}
-async function nextStep() {
-  S.step++;
-  if (S.step >= 4) { await finishShoot(); return; }
-  updateCamDir();
-}
-async function takePhoto() {
-  if (S.busy || !S.video || S.video.readyState < 2) return;
-  S.busy = true;
-  try {
-    const v = S.video;
-    const c = document.createElement("canvas");
-    c.width = v.videoWidth; c.height = v.videoHeight;
-    c.getContext("2d").drawImage(v, 0, 0);
-    if (S.mode === "ocr") {
-      stopCamera();
-      $("cam-wrap").hidden = true;
-      $("page-top").hidden = false;
-      await runOcr(c);
-      return;
-    }
-    if (S.single) {
-      const shot = {
-        dir: S.single.dir, canvas: c,
-        tilt: tiltDeg(orient), pitch: pitchDeg(orient),
-        alpha: orient.alpha, beta: orient.beta, gamma: orient.gamma,
-        landmarks: S.landmarks ? S.landmarks.map((p) => [Math.round(p.x * 10000) / 10000, Math.round(p.y * 10000) / 10000]) : null
-      };
-      stopCamera();
-      $("cam-wrap").hidden = true;
-      $("page-top").hidden = false;
-      await saveSingleShot(shot);
-      return;
-    }
-    S.shots.push({
-      dir: DIRS[S.step], canvas: c,
-      tilt: tiltDeg(orient), pitch: pitchDeg(orient),
-      alpha: orient.alpha, beta: orient.beta, gamma: orient.gamma
-    });
-    toast(DIR_JA[DIRS[S.step]] + "を撮りました");
-    await nextStep();
-  } finally { S.busy = false; }
-}
-async function finishShoot() {
-  if (!S.shots.length) { cancelShoot(); return; }
-  stopCamera();
-  $("cam-wrap").hidden = true;
-  toast("保存しています…", 4000);
-  const setId = uid();
-  await DB.put("sets", {
-    id: setId,
-    patientId: S.patientObj ? S.patientObj.id : null,
-    patient: S.patient || "（名前なし）",
-    chartNo: S.patientObj ? S.patientObj.chartNo : "",
-    kind: S.mode,
-    baseSetId: S.baseSetId, createdAt: Date.now(), appVersion: APP_VERSION
-  });
-  let contourMiss = false;
-  for (const shot of S.shots) {
-    let contour = null;
-    if (S.mode === "before") { contour = await extractContour(shot.canvas); if (!contour) contourMiss = true; }
-    const blob = await new Promise((res) => shot.canvas.toBlob(res, "image/jpeg", 0.92));
-    await DB.put("photos", {
-      id: uid(), setId, dir: shot.dir, blob,
-      w: shot.canvas.width, h: shot.canvas.height,
-      tilt: shot.tilt, pitch: shot.pitch,
-      alpha: shot.alpha, beta: shot.beta, gamma: shot.gamma, contour
-    });
-  }
-  // 輪郭が取れなかった時は、その場で言う（後から詳細で気付く形にしない）。
-  if (S.mode === "before" && contourMiss) toast("保存しました（輪郭は取れませんでした）", 4000);
-  else toast("保存しました");
-  $("page-top").hidden = false;
-  await renderList();
-}
-
-/* ===== 一覧・詳細 ===== */
-let currentSet = null, currentPhotos = [];
-let showLm = false;
-let detailMode = localStorage.getItem("pc-detail-mode") || "pair";
-async function renderList() {
-  const sets = (await DB.all("sets")).sort((a, b) => b.createdAt - a.createdAt);
-  const box = $("set-list"); box.innerHTML = "";
-  $("list-empty").style.display = sets.length ? "none" : "";
-  for (const s of sets) {
-    const d = new Date(s.createdAt);
-    const when = (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+<script>
+/* ===== 画面1：4枠 ===== */
+function renderSetSeg() {
+  const seg = $("setSeg"); seg.innerHTML = "";
+  const mk = (label, val) => {
     const b = document.createElement("button");
-    b.className = "set-item";
-    b.innerHTML = "<b>" + escapeHtml(s.patient) + "</b>" + (s.chartNo ? "　<span class='muted'>No." + escapeHtml(s.chartNo) + "</span>" : "") + "　<span class='muted'>" + when + "</span>";
-    b.onclick = () => openDetail(s.id);
-    box.appendChild(b);
-  }
-}
-// 傾きから90°の倍数を差し引いて、-45〜45°に収めた値を返す（V20）。
-// iPadでは画面の向きの差し引きが90°ずれることがあり、傾きが90°近くに化ける。
-// 写真そのものは縦向きのままなので、90°分は化けた分として捨て、残りだけで補正する。
-function splitTilt(tilt) {
-  const t = tilt || 0;
-  let q = Math.round(t / 90);
-  if (q > 1) q = 1; if (q < -1) q = -1;
-  return { q, rem: t - q * 90 };
-}
-function correctedCanvas(img, tilt) {
-  const rem = splitTilt(tilt).rem;
-  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-  const ang = -rem * Math.PI / 180;
-  const t = Math.abs(ang), cos = Math.cos(t), sin = Math.sin(t);
-  const rot = document.createElement("canvas");
-  rot.width = Math.round(w * cos + h * sin); rot.height = Math.round(w * sin + h * cos);
-  const rctx = rot.getContext("2d");
-  rctx.translate(rot.width / 2, rot.height / 2); rctx.rotate(ang);
-  rctx.drawImage(img, -w / 2, -h / 2);
-  // 回転で生じる余白（隅の欠け）を切り落とし、中に収まる最大の長方形に整える
-  let cw = w, ch = h;
-  const det = cos * cos - sin * sin;
-  if (sin > 0.0001 && det > 0.2) {
-    const x = ((w / 2) * cos - (h / 2) * sin) / det;
-    const y = ((h / 2) * cos - (w / 2) * sin) / det;
-    if (x > 10 && y > 10) { cw = Math.floor(2 * x); ch = Math.floor(2 * y); }
-  }
-  const out = document.createElement("canvas");
-  out.width = cw; out.height = ch;
-  out.getContext("2d").drawImage(rot, (rot.width - cw) / 2, (rot.height - ch) / 2, cw, ch, 0, 0, cw, ch);
-  return out;
-}
-// 輪郭（元の写真に対する 0〜1 の点列）を、傾き補正後のキャンバス座標での人の範囲に変換する（V19）。
-function personBox(img, tilt, contour) {
-  if (!contour || contour.length < 3) return null;
-  const rem = splitTilt(tilt).rem;
-  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-  const ang = -rem * Math.PI / 180;
-  const t = Math.abs(ang), cos = Math.cos(t), sin = Math.sin(t);
-  const rotW = Math.round(w * cos + h * sin), rotH = Math.round(w * sin + h * cos);
-  let cw = w, ch = h;
-  const det = cos * cos - sin * sin;
-  if (sin > 0.0001 && det > 0.2) {
-    const x = ((w / 2) * cos - (h / 2) * sin) / det;
-    const y = ((h / 2) * cos - (w / 2) * sin) / det;
-    if (x > 10 && y > 10) { cw = Math.floor(2 * x); ch = Math.floor(2 * y); }
-  }
-  const offX = (rotW - cw) / 2, offY = (rotH - ch) / 2;
-  const ca = Math.cos(ang), sa = Math.sin(ang);
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const p of contour) {
-    const cx = p[0] * w - w / 2, cy = p[1] * h - h / 2;
-    const rx = cx * ca - cy * sa, ry = cx * sa + cy * ca;
-    const X = rx + rotW / 2 - offX, Y = ry + rotH / 2 - offY;
-    if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
-  }
-  if (!(x1 > x0 && y1 > y0)) return null;
-  return { x0, y0, x1, y1 };
-}
-// 人の高さと頭の位置を左右で揃えた表示用キャンバスを返す（V19）。
-function alignedPair(cvB, boxB, cvA, boxA) {
-  const phB = boxB.y1 - boxB.y0, phA = boxA.y1 - boxA.y0;
-  const PH = Math.max(phB, phA);
-  const sB = PH / phB, sA = PH / phA;
-  const head = Math.round(PH * 0.05);
-  const OW = Math.round(Math.max(cvB.width * sB, cvA.width * sA));
-  const oyB = head - boxB.y0 * sB, oyA = head - boxA.y0 * sA;
-  const OH = Math.round(Math.max(cvB.height * sB + oyB, cvA.height * sA + oyA));
-  const mk = (cv, s, box, oy) => {
-    const out = document.createElement("canvas"); out.width = OW; out.height = OH;
-    const ctx = out.getContext("2d");
-    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, OW, OH);
-    const ox = OW / 2 - ((box.x0 + box.x1) / 2) * s;
-    ctx.drawImage(cv, ox, oy, cv.width * s, cv.height * s);
-    out._tf = { s, ox, oy };
-    return out;
+    b.textContent = label;
+    if (curSet === val) b.classList.add("on");
+    b.addEventListener("click", () => { curSet = val; renderSetSeg(); renderFrames(); });
+    seg.appendChild(b);
   };
-  return [mk(cvB, sB, boxB, oyB), mk(cvA, sA, boxA, oyA)];
-}
-// 輪郭が無い時は、写真の高さだけを揃える（V19）。
-function equalHeightPair(cvB, cvA) {
-  const OH = Math.max(cvB.height, cvA.height);
-  const sB = OH / cvB.height, sA = OH / cvA.height;
-  const OW = Math.round(Math.max(cvB.width * sB, cvA.width * sA));
-  const mk = (cv, s) => {
-    const out = document.createElement("canvas"); out.width = OW; out.height = OH;
-    const ctx = out.getContext("2d");
-    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, OW, OH);
-    ctx.drawImage(cv, (OW - cv.width * s) / 2, 0, cv.width * s, cv.height * s);
-    out._tf = { s, ox: (OW - cv.width * s) / 2, oy: 0 };
-    return out;
-  };
-  return [mk(cvB, sB), mk(cvA, sA)];
-}
-function loadImg(blob) {
-  return new Promise((res, rej) => {
-    const url = URL.createObjectURL(blob);
-    const img = new Image();
-    img.onload = () => { URL.revokeObjectURL(url); res(img); };
-    img.onerror = (e) => { URL.revokeObjectURL(url); rej(e); };
-    img.src = url;
+  mk("ビフォー", "before");
+  DATA.afters.forEach((_, i) => mk("アフター" + (i + 1), i));
+  const add = document.createElement("button");
+  add.textContent = "＋ アフター追加"; add.className = "add";
+  add.addEventListener("click", () => {
+    DATA.afters.push({ front: null, right: null, left: null, back: null });
+    curSet = DATA.afters.length - 1;
+    renderSetSeg(); renderFrames();
   });
+  seg.appendChild(add);
 }
-function downloadBlob(blob, name) {
-  const a = document.createElement("a");
-  const url = URL.createObjectURL(blob);
-  a.href = url; a.download = name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
-}
-function fileBase() {
-  const d = new Date(currentSet.createdAt);
-  return "posture_" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "_" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
-}
-// 複数枚ある面は、本命（chosen）の1枚だけを返す。無ければ最新の1枚。
-function pickChosen(list) {
-  const byDir = {};
-  const sorted = [...list].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-  for (const p of sorted) {
-    const cur = byDir[p.dir];
-    if (!cur || p.chosen || !cur.chosen) byDir[p.dir] = p;
-  }
-  return Object.values(byDir);
-}
-// ランドマークの点（元の写真に対する0〜1）を、傾き補正後のキャンバス座標に移す。
-function correctedPoint(x, y, w, h, tilt) {
-  const rem = splitTilt(tilt).rem;
-  const ang = -rem * Math.PI / 180;
-  const t = Math.abs(ang), cos = Math.cos(t), sin = Math.sin(t);
-  const rotW = Math.round(w * cos + h * sin), rotH = Math.round(w * sin + h * cos);
-  let cw = w, ch = h;
-  const det = cos * cos - sin * sin;
-  if (sin > 0.0001 && det > 0.2) {
-    const xx = ((w / 2) * cos - (h / 2) * sin) / det;
-    const yy = ((h / 2) * cos - (w / 2) * sin) / det;
-    if (xx > 10 && yy > 10) { cw = Math.floor(2 * xx); ch = Math.floor(2 * yy); }
-  }
-  const offX = (rotW - cw) / 2, offY = (rotH - ch) / 2;
-  const ca = Math.cos(ang), sa = Math.sin(ang);
-  const cx = x * w - w / 2, cy = y * h - h / 2;
-  const rx = cx * ca - cy * sa, ry = cx * sa + cy * ca;
-  return [rx + rotW / 2 - offX, ry + rotH / 2 - offY];
-}
-const LM_CONN = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[24,26],[25,27],[26,28],[0,11],[0,12]];
-// ランドマークから「頭頂〜踝」の範囲を返す（V27）。頭頂の点は無いので、鼻の点を基準に上へ余裕を持たせる。
-function lmBox(p) {
-  if (!p.landmarks || p.landmarks.length < 29 || !p.w || !p.h) return null;
-  const pts = p.landmarks.map((lm) => correctedPoint(lm[0], lm[1], p.w, p.h, p.tilt));
-  const nose = pts[0], ankL = pts[27], ankR = pts[28];
-  if (!nose || !ankL || !ankR) return null;
-  let x0 = Infinity, x1 = -Infinity;
-  for (const q of pts) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; }
-  const ankY = Math.max(ankL[1], ankR[1]);
-  const span = ankY - nose[1];
-  if (!(span > 0) || !(x1 > x0)) return null;
-  return { x0, y0: nose[1] - span * 0.12, x1, y1: ankY + span * 0.08 };
-}
-// 被写体の範囲を、どの写真でも同じ大きさ・同じ位置に置いた表示用キャンバスを返す（V27）。
-function subjectCanvas(cv, box) {
-  const OW = 900, OH = 1200;
-  const span = box.y1 - box.y0;
-  const sc = (OH * 0.94) / span;
-  const ox = OW / 2 - ((box.x0 + box.x1) / 2) * sc;
-  const oy = OH * 0.03 - box.y0 * sc;
-  const out = document.createElement("canvas");
-  out.width = OW; out.height = OH;
-  const ctx = out.getContext("2d");
-  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, OW, OH);
-  ctx.drawImage(cv, ox, oy, cv.width * sc, cv.height * sc);
-  out._tf = { s: sc, ox, oy };
-  return out;
-}
-// 写真とは別のレイヤーとして、ポイントとラインを表示用キャンバスの上に描く。
-function drawLandmarks(cv, p) {
-  if (!p.landmarks || !p.landmarks.length || !p.w || !p.h) return;
-  const tf = cv._tf || { s: 1, ox: 0, oy: 0 };
-  const pts = p.landmarks.map((lm) => {
-    const c = correctedPoint(lm[0], lm[1], p.w, p.h, p.tilt);
-    return [c[0] * tf.s + tf.ox, c[1] * tf.s + tf.oy];
-  });
-  const ctx = cv.getContext("2d");
-  ctx.strokeStyle = "rgba(64,200,255,.9)";
-  ctx.fillStyle = "rgba(255,220,64,.95)";
-  ctx.lineWidth = Math.max(2, cv.width * 0.004);
-  ctx.beginPath();
-  for (const c of LM_CONN) {
-    const a = pts[c[0]], b = pts[c[1]];
-    if (!a || !b) continue;
-    ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
-  }
-  ctx.stroke();
-  for (const pt of pts) {
-    ctx.beginPath(); ctx.arc(pt[0], pt[1], Math.max(3, cv.width * 0.006), 0, Math.PI * 2); ctx.fill();
+function renderFrames() {
+  renderSetSeg();
+  const photos = getSetPhotos(curSet);
+  const box = $("frames"); box.innerHTML = "";
+  for (const d of DIRS) {
+    const ph = photos[d.key];
+    const f = document.createElement("button");
+    f.className = "frame" + (ph ? " filled" : "");
+    if (ph) {
+      const img = document.createElement("img"); img.src = ph.plain; img.alt = d.label; f.appendChild(img);
+      const rt = document.createElement("span"); rt.className = "fretake"; rt.textContent = "タップで撮り直し"; f.appendChild(rt);
+    } else {
+      const e = document.createElement("span"); e.className = "fempty";
+      e.innerHTML = '<span class="plus">＋</span><span>タップで撮影</span>';
+      f.appendChild(e);
+    }
+    const lb = document.createElement("span"); lb.className = "fdir"; lb.textContent = d.label; f.appendChild(lb);
+    f.addEventListener("click", () => { requestSensorPermission(); openCamera(d.key); });
+    box.appendChild(f);
   }
 }
-async function openDetail(setId) {
-  currentSet = await DB.get("sets", setId);
-  if (!currentSet) return;
-  currentPhotos = pickChosen(await DB.bySet(setId)).sort((a, b) => DIRS.indexOf(a.dir) - DIRS.indexOf(b.dir));
-  $("page-top").hidden = true;
-  $("page-detail").hidden = false;
-  $("detail-title").textContent = currentSet.patient + (currentSet.chartNo ? "（No." + currentSet.chartNo + "）" : "") + "（" + fmtWhen(currentSet.createdAt) + "）";
 
-  $("btn-lm").textContent = showLm ? "ポイント・ラインを消す" : "ポイント・ラインを表示";
-  const note = $("pitch-note");
-  note.hidden = true;
-  {
-    const poN = { id: currentSet.patientId, name: currentSet.patient, chartNo: currentSet.chartNo || "" };
-    const prevsN = (await patientRounds(poN)).filter((s) => s.createdAt < currentSet.createdAt);
-    if (prevsN.length) {
-      const basePhotos = await DB.bySet(prevsN[prevsN.length - 1].id);
-      const diffs = currentPhotos.filter((p) => {
-        const b = basePhotos.find((x) => x.dir === p.dir);
-        return b && p.pitch != null && b.pitch != null && Math.abs(p.pitch - b.pitch) >= 5;
-      }).map((p) => DIR_JA[p.dir]);
-      if (diffs.length) {
-        note.textContent = "注意：上下の傾きが前回と違う写真があります（" + diffs.join("、") + "）";
-        note.hidden = false;
+/* ===== カメラ ===== */
+let camStream = null, camDir = null, camRAF = null, camSet = "before";
+function ghostFor(set, dir) {
+  if (set !== "before") {
+    const b = DATA.before[dir];
+    return b ? { src: b.plain, note: "ビフォーに重ねています" } : null;
+  }
+  const photos = DATA.before;
+  if (photos[dir]) return { src: photos[dir].plain, note: "撮り直し：今の写真に重ねています" };
+  if (lastShot && lastShot.set === "before" && photos[lastShot.dir])
+    return { src: photos[lastShot.dir].plain, note: "前の写真（" + dirLabel(lastShot.dir) + "）に重ねています" };
+  return null;
+}
+async function openCamera(dir) {
+  camDir = dir; camSet = curSet;
+  const cam = $("cam"), video = $("camVideo");
+  $("camDir").textContent = setName(camSet) + "・" + dirLabel(dir);
+  const g = ghostFor(camSet, dir);
+  const ghost = $("camGhost");
+  if (g) {
+    ghost.src = g.src; ghost.style.display = "block";
+    ghost.style.opacity = $("camOp").value / 100;
+    $("camOpWrap").style.display = "block";
+    $("camDir").textContent += "（" + g.note + "）";
+  } else { ghost.style.display = "none"; $("camOpWrap").style.display = "none"; }
+  cam.classList.add("on");
+  try {
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    } catch (e) {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    }
+  } catch (e) {
+    cam.classList.remove("on");
+    toast("カメラが使えませんでした");
+    return;
+  }
+  video.srcObject = camStream;
+  try { await video.play(); } catch (e) {}
+  loadAI();
+  const loop = () => {
+    if (!cam.classList.contains("on")) return;
+    const t = tiltDeg(), rad = t * Math.PI / 180;
+    const vw = video.videoWidth || 4, vh = video.videoHeight || 3;
+    const s = Math.abs(Math.cos(rad)) + Math.abs(Math.sin(rad)) * Math.max(vw, vh) / Math.min(vw, vh);
+    video.style.transform = "rotate(" + (-t) + "deg) scale(" + (s * 1.02) + ")";
+    camRAF = requestAnimationFrame(loop);
+  };
+  loop();
+}
+function closeCamera() {
+  $("cam").classList.remove("on");
+  if (camRAF) cancelAnimationFrame(camRAF);
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  $("camVideo").srcObject = null;
+}
+$("camClose").addEventListener("click", closeCamera);
+$("camOp").addEventListener("input", (e) => { $("camGhost").style.opacity = e.target.value / 100; });
+
+$("camShutter").addEventListener("click", async () => {
+  const video = $("camVideo");
+  if (!camStream || !video.videoWidth) return;
+  const W = video.videoWidth, H = video.videoHeight;
+  const t = tiltDeg(), rad = t * Math.PI / 180;
+  const s = Math.abs(Math.cos(rad)) + Math.abs(Math.sin(rad)) * Math.max(W, H) / Math.min(W, H);
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const ctx = c.getContext("2d");
+  ctx.translate(W / 2, H / 2); ctx.rotate(-rad); ctx.scale(s, s);
+  ctx.drawImage(video, -W / 2, -H / 2, W, H);
+  const plain = c.toDataURL("image/jpeg", 0.85);
+  toast("解析中…");
+  const points = await detectPose(c);
+  const dotted = drawPointsCanvas(c, points).toDataURL("image/jpeg", 0.85);
+  getSetPhotos(camSet)[camDir] = { plain, dotted, points, corrected: null, correctedImg: null, w: W, h: H };
+  lastShot = { set: camSet, dir: camDir };
+  closeCamera();
+  showScreen(1);
+  toast(points ? "撮りました" : "撮りました（点は取れませんでした）");
+});
+</script>
+
+
+
+<script>
+/* ===== 画面2：写真を見る ===== */
+let galKind = "plain";
+let bigTarget = null; // { set, dir }
+let bigKind = "plain";
+document.querySelectorAll("#kindSeg button").forEach(b => b.addEventListener("click", () => {
+  galKind = b.dataset.kind;
+  document.querySelectorAll("#kindSeg button").forEach(x => x.classList.toggle("on", x === b));
+  renderGallery();
+}));
+function eachSet(cb) {
+  cb("before", DATA.before);
+  DATA.afters.forEach((a, i) => cb(i, a));
+}
+function renderGallery() {
+  const box = $("gallery"); box.innerHTML = "";
+  let any = false;
+  eachSet((set, photos) => {
+    const has = DIRS.some(d => photos[d.key]);
+    if (!has && set !== "before") return;
+    const h = document.createElement("div"); h.className = "grouplbl"; h.textContent = setName(set); box.appendChild(h);
+    const row = document.createElement("div"); row.className = "grow";
+    for (const d of DIRS) {
+      const ph = photos[d.key];
+      if (ph) {
+        any = true;
+        const b = document.createElement("button"); b.className = "gitem";
+        const img = document.createElement("img"); img.src = kindImg(ph, galKind); img.alt = d.label; b.appendChild(img);
+        const lb = document.createElement("span"); lb.className = "gdir";
+        lb.textContent = d.label + (galKind === "corrected" && ph.corrected ? "・補正後" : "");
+        b.appendChild(lb);
+        b.addEventListener("click", () => openBig(set, d.key));
+        row.appendChild(b);
+      } else {
+        const e = document.createElement("div"); e.className = "gitem empty"; e.textContent = d.label + "（未撮影）"; row.appendChild(e);
       }
     }
+    box.appendChild(row);
+  });
+  if (!any) {
+    const n = document.createElement("div"); n.className = "nopics";
+    n.textContent = "まだ写真がありません。「撮る」の画面で枠をタップして撮影してください。";
+    box.appendChild(n);
   }
+}
+function openBig(set, dir) {
+  bigTarget = { set, dir }; bigKind = "plain";
+  document.querySelectorAll("#bigSeg button").forEach(x => x.classList.toggle("on", x.dataset.bk === "plain"));
+  renderBig();
+  $("bigview").classList.add("on");
+}
+function renderBig() {
+  if (!bigTarget) return;
+  const ph = getSetPhotos(bigTarget.set)[bigTarget.dir];
+  const st = $("bigStage"); st.innerHTML = "";
+  if (!ph) return;
+  const mkFig = (src, cap) => {
+    const f = document.createElement("figure");
+    const img = document.createElement("img"); img.src = src; img.alt = cap; f.appendChild(img);
+    const fc = document.createElement("figcaption"); fc.textContent = cap; f.appendChild(fc);
+    return f;
+  };
+  const title = setName(bigTarget.set) + "・" + dirLabel(bigTarget.dir);
+  if (bigKind === "both") {
+    st.appendChild(mkFig(ph.plain, title + "（点なし）"));
+    st.appendChild(mkFig(kindImg(ph, "corrected"), title + (ph.corrected ? "（補正後）" : "（点あり）")));
+  } else if (bigKind === "dotted") {
+    st.appendChild(mkFig(kindImg(ph, "corrected"), title + (ph.corrected ? "（補正後）" : "（点あり）")));
+  } else {
+    st.appendChild(mkFig(ph.plain, title + "（点なし）"));
+  }
+}
+document.querySelectorAll("#bigSeg button").forEach(b => b.addEventListener("click", () => {
+  bigKind = b.dataset.bk;
+  document.querySelectorAll("#bigSeg button").forEach(x => x.classList.toggle("on", x === b));
+  renderBig();
+}));
+$("btnBigClose").addEventListener("click", () => $("bigview").classList.remove("on"));
+$("btnBigAna").addEventListener("click", () => {
+  $("bigview").classList.remove("on");
+  anaTarget = bigTarget;
+  showScreen(3);
+});
 
-  // 対のセット（ビフォー⇔アフター）があれば、方向ごとに左右に並べて見せる（V18）。
-  // V19: 並べる時は、輪郭から人の高さと頭の位置を左右で揃える。
-  let pairSet = null, pairPhotos = [];
-  {
-    const poP = { id: currentSet.patientId, name: currentSet.patient, chartNo: currentSet.chartNo || "" };
-    const prevsP = (await patientRounds(poP)).filter((s) => s.createdAt < currentSet.createdAt);
-    if (prevsP.length) pairSet = prevsP[prevsP.length - 1];
+/* ===== 画面3：解析・補正 ===== */
+let anaTarget = null;   // { set, dir }
+let anaPts = null;      // 編集中の点（corrected ?? points のコピー）
+let anaImg = null;      // 読み込み済み Image
+let dragIdx = -1;
+function photoList() {
+  const out = [];
+  eachSet((set, photos) => { for (const d of DIRS) if (photos[d.key]) out.push({ set, dir: d.key }); });
+  return out;
+}
+function renderAnaPicker() {
+  const sel = $("anaSel"); sel.innerHTML = "";
+  const list = photoList();
+  if (!list.length) {
+    sel.innerHTML = '<option value="">写真がありません</option>';
+    anaTarget = null; anaPts = null;
+    $("metrics").textContent = "まだ写真がありません。「撮る」の画面で撮影してください。";
+    const ctx = $("anaCanvas").getContext("2d"); ctx.clearRect(0, 0, 640, 800);
+    return;
   }
-  if (pairSet) {
-    pairPhotos = pickChosen(await DB.bySet(pairSet.id)).sort((a, b) => DIRS.indexOf(a.dir) - DIRS.indexOf(b.dir));
-    $("detail-title").textContent = currentSet.patient + (currentSet.chartNo ? "（No." + currentSet.chartNo + "）" : "") + "（前回と今回）";
+  if (!anaTarget || !getSetPhotos(anaTarget.set)[anaTarget.dir]) anaTarget = list[0];
+  for (const it of list) {
+    const o = document.createElement("option");
+    o.value = it.set + "|" + it.dir;
+    o.textContent = setName(it.set) + "・" + dirLabel(it.dir);
+    if (anaTarget && String(it.set) === String(anaTarget.set) && it.dir === anaTarget.dir) o.selected = true;
+    sel.appendChild(o);
   }
-  const beforePhotos = pairPhotos;
-  const afterPhotos = currentPhotos;
-  const beforeSet = pairSet;
-  const afterSet = currentSet;
-
-  const box = $("detail-thumbs"); box.innerHTML = "";
-
-  function styledCanvas(cv) {
-    cv.style.width = "100%"; cv.style.borderRadius = "8px"; cv.style.display = "block"; cv.style.background = "#000";
-    return cv;
-  }
-  function buildFigure(entry) {
-    const p = entry.p;
-    const fig = document.createElement("figure");
-    const cap = document.createElement("figcaption");
-    cap.textContent = (pairSet ? fmtWhen(entry.set.createdAt) + "　" : "") +
-      DIR_JA[p.dir] + "　傾き " + (p.tilt == null ? "—" : p.tilt.toFixed(1) + "°") +
-      "　上下 " + (p.pitch == null ? "—" : p.pitch.toFixed(1) + "°") +
-      (p.contour ? "　輪郭あり" : "　輪郭なし") +
-      (p.landmarks && p.landmarks.length ? "　点あり" : "　点なし");
-    fig.appendChild(cap);
-    const dl = document.createElement("button");
-    dl.className = "sub"; dl.textContent = "書き出す（補正済み）";
-    dl.onclick = () => {
-      const img2 = new Image();
-      const u2 = URL.createObjectURL(p.blob);
-      img2.onload = () => {
-        const d2 = new Date(entry.set.createdAt);
-        const base = "posture_" + d2.getFullYear() + String(d2.getMonth() + 1).padStart(2, "0") + String(d2.getDate()).padStart(2, "0") + "_" + entry.set.kind;
-        correctedCanvas(img2, p.tilt).toBlob((b2) => { downloadBlob(b2, base + "_" + p.dir + ".jpg"); URL.revokeObjectURL(u2); }, "image/jpeg", 0.92);
+  loadAnaPhoto();
+}
+$("anaSel").addEventListener("change", (e) => {
+  const [s, d] = e.target.value.split("|");
+  anaTarget = { set: s === "before" ? "before" : Number(s), dir: d };
+  loadAnaPhoto();
+});
+function loadAnaPhoto() {
+  if (!anaTarget) return;
+  const ph = getSetPhotos(anaTarget.set)[anaTarget.dir];
+  if (!ph) return;
+  anaPts = ph.corrected ? ph.corrected.map(p => ({ ...p })) : (ph.points ? ph.points.map(p => ({ ...p })) : null);
+  anaImg = new Image();
+  anaImg.onload = () => drawAna();
+  anaImg.src = ph.plain;
+  if (!ph.points) $("metrics").textContent = "この写真は姿勢の点が取れていません。点がないため補正はできません。";
+}
+function anaMetrics(ph, pts) {
+  if (!pts) return null;
+  const W = ph.w, H = ph.h;
+  const mid = (a, b) => ({ x: (pts[a].x + pts[b].x) / 2, y: (pts[a].y + pts[b].y) / 2 });
+  const S = mid(11, 12), P = mid(23, 24), N = pts[0];
+  const deg = (v) => v * 180 / Math.PI;
+  // 体の中心線（骨盤中心→肩中心）の垂直からの傾き
+  const cAng = deg(Math.atan2((S.x - P.x) * W, (P.y - S.y) * H));
+  // 肩ライン・骨盤ラインの水平からの傾き
+  const lineAng = (a, b) => deg(Math.atan2((pts[b].y - pts[a].y) * H, (pts[b].x - pts[a].x) * W));
+  const sAng = lineAng(11, 12), pAng = lineAng(23, 24);
+  // cm換算（身長＝写真の中の人の縦幅とみなす）
+  let cm = null;
+  if (DATA.heightCm) {
+    let top = Infinity, bot = -Infinity;
+    for (const p of pts) { top = Math.min(top, p.y); bot = Math.max(bot, p.y); }
+    const personPx = (bot - top) * H;
+    if (personPx > 10) {
+      const cpp = DATA.heightCm / personPx;
+      // 高さの差は「画面の右側の点」を基準に取る（正面写真では解剖学的な左右と画面の左右が逆になるため）
+      const diffImg = (a, b) => {
+        const A = pts[a], B = pts[b];
+        const R = A.x > B.x ? A : B, L = A.x > B.x ? B : A;
+        return (R.y - L.y) * H * cpp;
       };
-      img2.src = u2;
-    };
-    fig.appendChild(dl);
-    return fig;
+      cm = {
+        headOff: (N.x - P.x) * W * cpp,
+        shoulderDiff: diffImg(11, 12),
+        pelvisDiff: diffImg(23, 24)
+      };
+    }
   }
-  function addSingle(entry, container) {
-    const fig = buildFigure(entry);
-    const url = URL.createObjectURL(entry.p.blob);
+  const dir = (v) => v >= 0 ? "右" : "左";
+  const f1 = (v) => Math.abs(v).toFixed(1);
+  const lines = [];
+  lines.push("体の中心線：垂直から " + dir(cAng) + "に " + f1(cAng) + " 度");
+  lines.push("肩のライン：水平から " + f1(sAng) + " 度の傾き");
+  lines.push("骨盤のライン：水平から " + f1(pAng) + " 度の傾き");
+  let sum;
+  if (cm) {
+    lines.push("頭の位置：中心から " + dir(cm.headOff) + "に " + f1(cm.headOff) + " cm");
+    lines.push("肩の高さの差：" + f1(cm.shoulderDiff) + " cm（画面右側が" + (cm.shoulderDiff >= 0 ? "下" : "上") + "）");
+    lines.push("骨盤の高さの差：" + f1(cm.pelvisDiff) + " cm（画面右側が" + (cm.pelvisDiff >= 0 ? "下" : "上") + "）");
+    sum = "中心から " + dir(cAng) + "に " + f1(cAng) + " 度、頭の位置は中心から " + dir(cm.headOff) + "に " + f1(cm.headOff) + " cm ずれています。";
+  } else {
+    lines.push("（身長を入れると、ずれをセンチでも表示します）");
+    sum = "中心から " + dir(cAng) + "に " + f1(cAng) + " 度 ずれています。";
+  }
+  return { lines, sum };
+}
+function drawAna() {
+  const cv = $("anaCanvas"), ctx = cv.getContext("2d");
+  if (!anaTarget || !anaImg) return;
+  const ph = getSetPhotos(anaTarget.set)[anaTarget.dir];
+  if (!ph) return;
+  cv.width = ph.w; cv.height = ph.h;
+  ctx.drawImage(anaImg, 0, 0, ph.w, ph.h);
+  const pts = anaPts;
+  if (pts) {
+    const W = ph.w, H = ph.h;
+    // 基準：骨盤中心を通る垂直線
+    const px = (pts[23].x + pts[24].x) / 2 * W;
+    ctx.strokeStyle = "rgba(80,255,140,.75)"; ctx.lineWidth = Math.max(2, W * 0.003);
+    ctx.setLineDash([12, 10]);
+    ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "rgba(64,200,255,.9)"; ctx.fillStyle = "rgba(255,220,64,.95)";
+    ctx.lineWidth = Math.max(2, W * 0.004);
+    ctx.beginPath();
+    for (const cn of poseConnections()) {
+      const a = pts[cn.start], b = pts[cn.end];
+      if (!a || !b) continue;
+      ctx.moveTo(a.x * W, a.y * H); ctx.lineTo(b.x * W, b.y * H);
+    }
+    ctx.stroke();
+    pts.forEach((p, i) => {
+      ctx.beginPath();
+      ctx.arc(p.x * W, p.y * H, Math.max(5, W * 0.009), 0, Math.PI * 2);
+      ctx.fillStyle = i === dragIdx ? "rgba(255,90,90,.95)" : "rgba(255,220,64,.95)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.lineWidth = 1.5; ctx.stroke();
+    });
+  }
+  const m = anaMetrics(ph, pts);
+  $("metrics").innerHTML = "";
+  if (m) {
+    const s = document.createElement("div"); s.className = "sum"; s.textContent = m.sum; $("metrics").appendChild(s);
+    const rest = document.createElement("div"); rest.textContent = m.lines.join("\n"); $("metrics").appendChild(rest);
+  } else if (ph.points) {
+    $("metrics").textContent = "点の表示ができませんでした。";
+  }
+}
+/* 点のドラッグ */
+function anaPos(e) {
+  const cv = $("anaCanvas"), r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+}
+$("anaCanvas").addEventListener("pointerdown", (e) => {
+  if (!anaPts) return;
+  const p = anaPos(e);
+  let best = -1, bd = 0.045;
+  anaPts.forEach((q, i) => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = i; } });
+  if (best >= 0) { dragIdx = best; $("anaCanvas").setPointerCapture(e.pointerId); drawAna(); }
+});
+$("anaCanvas").addEventListener("pointermove", (e) => {
+  if (dragIdx < 0 || !anaPts) return;
+  const p = anaPos(e);
+  anaPts[dragIdx] = { x: Math.min(1, Math.max(0, p.x)), y: Math.min(1, Math.max(0, p.y)) };
+  drawAna();
+});
+const endDrag = () => { dragIdx = -1; drawAna(); };
+$("anaCanvas").addEventListener("pointerup", endDrag);
+$("anaCanvas").addEventListener("pointercancel", endDrag);
+$("btnAnaReset").addEventListener("click", () => {
+  if (!anaTarget) return;
+  const ph = getSetPhotos(anaTarget.set)[anaTarget.dir];
+  anaPts = ph && ph.points ? ph.points.map(p => ({ ...p })) : null;
+  drawAna();
+});
+$("btnAnaSave").addEventListener("click", async () => {
+  if (!anaTarget || !anaPts) { toast("保存できる点がありません"); return; }
+  const ph = getSetPhotos(anaTarget.set)[anaTarget.dir];
+  ph.corrected = anaPts.map(p => ({ ...p }));
+  ph.correctedImg = null;
+  await renderCorrectedImg(ph);
+  toast("補正を保存しました");
+});
+/* 補正後画像を（読み込み完了を待って）作る */
+function renderCorrectedImg(ph) {
+  return new Promise((res) => {
+    if (!ph.corrected) { res(false); return; }
     const img = new Image();
     img.onload = () => {
-      const cv = correctedCanvas(img, entry.p.tilt);
-      let box = lmBox(entry.p);
-      if (!box) box = personBox(img, entry.p.tilt, entry.p.contour || null);
-      const disp = box ? subjectCanvas(cv, box) : cv;
-      if (showLm) drawLandmarks(disp, entry.p);
-      fig.insertBefore(styledCanvas(disp), fig.firstChild);
-      URL.revokeObjectURL(url);
+      const base = document.createElement("canvas");
+      base.width = ph.w; base.height = ph.h;
+      base.getContext("2d").drawImage(img, 0, 0, ph.w, ph.h);
+      ph.correctedImg = drawPointsCanvas(base, ph.corrected).toDataURL("image/jpeg", 0.85);
+      res(true);
     };
-    img.src = url;
-    (container || box).appendChild(fig);
-  }
-  async function addPairRow(bEntry, aEntry) {
-    const [bImg, aImg] = await Promise.all([loadImg(bEntry.p.blob), loadImg(aEntry.p.blob)]);
-    const cvB = correctedCanvas(bImg, bEntry.p.tilt);
-    const cvA = correctedCanvas(aImg, aEntry.p.tilt);
-    let boxB = lmBox(bEntry.p), boxA = lmBox(aEntry.p);
-    if (!boxB || !boxA) {
-      const contB = bEntry.p.contour || null;
-      let contA = aEntry.p.contour || null;
-      if (!contA) {
-        // アフターには輪郭が保存されていないので、表示の時にだけ取り直す（保存はしない）。
-        const raw = document.createElement("canvas");
-        raw.width = aImg.naturalWidth || aImg.width; raw.height = aImg.naturalHeight || aImg.height;
-        raw.getContext("2d").drawImage(aImg, 0, 0);
-        contA = await extractContour(raw);
-      }
-      boxB = personBox(bImg, bEntry.p.tilt, contB);
-      boxA = personBox(aImg, aEntry.p.tilt, contA);
-    }
-    const [dispB, dispA] = (boxB && boxA) ? alignedPair(cvB, boxB, cvA, boxA) : equalHeightPair(cvB, cvA);
-    if (showLm) { drawLandmarks(dispB, bEntry.p); drawLandmarks(dispA, aEntry.p); }
-    const figB = buildFigure(bEntry); figB.insertBefore(styledCanvas(dispB), figB.firstChild); box.appendChild(figB);
-    const figA = buildFigure(aEntry); figA.insertBefore(styledCanvas(dispA), figA.firstChild); box.appendChild(figA);
-  }
+    img.onerror = () => res(false);
+    img.src = ph.plain;
+  });
+}
+</script>
 
-  const modeRow = $("detail-mode-row");
-  modeRow.hidden = !pairSet;
-  $("btn-mode-pair").classList.toggle("on", detailMode === "pair");
-  $("btn-mode-sets").classList.toggle("on", detailMode === "sets");
-  box.className = !pairSet ? "thumbs" : (detailMode === "pair" ? "thumbs pair-grid" : "detail-groups");
 
-  if (!pairSet) {
-    for (const p of currentPhotos) addSingle({ p, kind: currentSet.kind, set: currentSet });
-  } else if (detailMode === "sets") {
-    const poG = { id: currentSet.patientId, name: currentSet.patient, chartNo: currentSet.chartNo || "" };
-    const groups = (await patientRounds(poG)).map((s) => ({ set: s, kind: "round" }));
-    for (const g of groups) {
-      const photos = pickChosen(await DB.bySet(g.set.id)).sort((a, b) => DIRS.indexOf(a.dir) - DIRS.indexOf(b.dir));
-      if (!photos.length) continue;
-      const lab = document.createElement("div");
-      lab.className = "set-group-label";
-      const gd = new Date(g.set.createdAt);
-      lab.textContent = (gd.getMonth() + 1) + "/" + gd.getDate() + " " + String(gd.getHours()).padStart(2, "0") + ":" + String(gd.getMinutes()).padStart(2, "0");
-      box.appendChild(lab);
-      const grid = document.createElement("div");
-      grid.className = "thumbs";
-      box.appendChild(grid);
-      for (const p of photos) addSingle({ p, kind: g.kind, set: g.set }, grid);
-    }
+
+<script>
+/* ===== 画面4：再生 ===== */
+let playMode = 1;
+let playAfter = 0;      // 対象アフター（index）
+let playDir = "front";  // 対象方向（③④用）
+document.querySelectorAll("#playTabs button").forEach(b => b.addEventListener("click", () => {
+  playMode = Number(b.dataset.pm);
+  document.querySelectorAll("#playTabs button").forEach(x => x.classList.toggle("on", x === b));
+  renderPlay();
+}));
+function playCell(photo, label) {
+  const d = document.createElement("div");
+  if (photo) {
+    d.className = "pcell";
+    const img = document.createElement("img"); img.src = photo.plain; img.alt = label; d.appendChild(img);
+    const lb = document.createElement("span"); lb.className = "pl"; lb.textContent = label; d.appendChild(lb);
   } else {
-    for (const dir of DIRS) {
-      const b = beforePhotos.find((x) => x.dir === dir) || null;
-      const a = afterPhotos.find((x) => x.dir === dir) || null;
-      if (!b && !a) continue;
-      if (b && a) {
-        await addPairRow({ p: b, kind: "before", set: beforeSet }, { p: a, kind: "after", set: afterSet });
-      } else if (b) {
-        addSingle({ p: b, kind: "before", set: beforeSet });
-        box.appendChild(document.createElement("div"));
-      } else {
-        box.appendChild(document.createElement("div"));
-        addSingle({ p: a, kind: "after", set: afterSet });
-      }
+    d.className = "pcell empty"; d.textContent = label + "（未撮影）";
+  }
+  return d;
+}
+function renderPlay() {
+  const sel = $("playSel"), st = $("playStage");
+  sel.innerHTML = ""; st.innerHTML = "";
+  // アフター選択（①②④）
+  if (playMode !== 3) {
+    const lb = document.createElement("span"); lb.textContent = "アフター："; sel.appendChild(lb);
+    const s = document.createElement("select");
+    if (!DATA.afters.length) { s.innerHTML = '<option value="">アフターがありません</option>'; s.disabled = true; }
+    DATA.afters.forEach((_, i) => {
+      const o = document.createElement("option"); o.value = i; o.textContent = "アフター" + (i + 1);
+      if (i === playAfter) o.selected = true; s.appendChild(o);
+    });
+    s.addEventListener("change", () => { playAfter = Number(s.value); renderPlay(); });
+    sel.appendChild(s);
+  }
+  // 方向選択（③④）
+  if (playMode === 3 || playMode === 4) {
+    const lb = document.createElement("span"); lb.textContent = "姿勢："; sel.appendChild(lb);
+    const s = document.createElement("select");
+    for (const d of DIRS) {
+      const o = document.createElement("option"); o.value = d.key; o.textContent = d.label;
+      if (d.key === playDir) o.selected = true; s.appendChild(o);
+    }
+    s.addEventListener("change", () => { playDir = s.value; renderPlay(); });
+    sel.appendChild(s);
+  }
+  const aft = DATA.afters[playAfter] || null;
+  if (playMode === 1) {
+    const l1 = document.createElement("div"); l1.className = "prowlbl"; l1.textContent = "ビフォー"; st.appendChild(l1);
+    const r1 = document.createElement("div"); r1.className = "prow2";
+    for (const d of DIRS) r1.appendChild(playCell(DATA.before[d.key], d.label));
+    st.appendChild(r1);
+    const l2 = document.createElement("div"); l2.className = "prowlbl"; l2.textContent = "アフター" + (playAfter + 1); st.appendChild(l2);
+    const r2 = document.createElement("div"); r2.className = "prow2";
+    for (const d of DIRS) r2.appendChild(playCell(aft ? aft[d.key] : null, d.label));
+    st.appendChild(r2);
+  } else if (playMode === 2) {
+    const g = document.createElement("div"); g.className = "pairgrid";
+    for (const d of DIRS) {
+      const pair = document.createElement("div"); pair.className = "pair";
+      pair.appendChild(playCell(DATA.before[d.key], d.label + "・ビフォー"));
+      pair.appendChild(playCell(aft ? aft[d.key] : null, d.label + "・アフター" + (playAfter + 1)));
+      g.appendChild(pair);
+    }
+    st.appendChild(g);
+  } else if (playMode === 3) {
+    const row = document.createElement("div"); row.className = "flexrow";
+    row.appendChild(playCell(DATA.before[playDir], dirLabel(playDir) + "・ビフォー"));
+    DATA.afters.forEach((a, i) => row.appendChild(playCell(a[playDir], dirLabel(playDir) + "・アフター" + (i + 1))));
+    st.appendChild(row);
+  } else if (playMode === 4) {
+    const b = DATA.before[playDir], a = aft ? aft[playDir] : null;
+    if (!b || !a) {
+      const n = document.createElement("div"); n.className = "nopics";
+      n.textContent = "この姿勢はビフォーとアフターの両方がそろっていません。";
+      st.appendChild(n);
+    } else {
+      const wrap = document.createElement("div"); wrap.id = "cmpWrap";
+      const imgA = document.createElement("img"); imgA.src = a.plain; imgA.alt = "アフター";
+      const top = document.createElement("div"); top.id = "cmpTop";
+      const imgB = document.createElement("img"); imgB.src = b.plain; imgB.alt = "ビフォー";
+      top.appendChild(imgB);
+      const line = document.createElement("div"); line.id = "cmpLine";
+      const lb1 = document.createElement("span"); lb1.className = "cmplbl"; lb1.style.left = "8px"; lb1.textContent = "ビフォー";
+      const lb2 = document.createElement("span"); lb2.className = "cmplbl"; lb2.style.right = "8px"; lb2.textContent = "アフター" + (playAfter + 1);
+      wrap.appendChild(imgA); wrap.appendChild(top); wrap.appendChild(line); wrap.appendChild(lb1); wrap.appendChild(lb2);
+      st.appendChild(wrap);
+      let pct = 50;
+      const apply = () => {
+        top.style.clipPath = "inset(0 " + (100 - pct) + "% 0 0)";
+        line.style.left = "calc(" + pct + "% - 1px)";
+      };
+      apply();
+      const move = (e) => {
+        const r = wrap.getBoundingClientRect();
+        pct = Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100));
+        apply();
+      };
+      let down = false;
+      wrap.addEventListener("pointerdown", (e) => { down = true; wrap.setPointerCapture(e.pointerId); move(e); });
+      wrap.addEventListener("pointermove", (e) => { if (down) move(e); });
+      wrap.addEventListener("pointerup", () => { down = false; });
+      wrap.addEventListener("pointercancel", () => { down = false; });
     }
   }
 }
 
-/* ===== 配線 ===== */
-$("btn-perms").onclick = takePerms;
-$("reg-name").addEventListener("input", syncOcrBtn);
-$("reg-chart").addEventListener("input", syncOcrBtn);
-// キーボードの確定（Enter）で入力を完了する：両方入っていれば登録、名前だけなら番号の欄へ進む（V13）。
-$("reg-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const nm = $("reg-name").value.trim(), cn = $("reg-chart").value.trim();
-  if (nm && cn) await registerPatient();
-  else if (nm) $("reg-chart").focus();
-  else $("reg-name").focus();
-});
-$("btn-ocr").onclick = async () => {
-  if (!PERMS.cam) { toast("先に権限を取ってください"); return; }
-  S.mode = "ocr"; S.step = 0; S.shots = [];
-  $("page-top").hidden = true; $("page-detail").hidden = true;
-  $("cam-wrap").hidden = false;
-  updateCamDir();
-  try { await startCamera(); } catch (e) {
-    cancelShoot();
-    const el = $("cam-err");
-    if (el) el.textContent = "カメラを開けませんでした（" + (e && (e.name || e.message) || e) + "）";
-  }
-};
-$("btn-start-before").onclick = async () => {
-  const ce = $("cam-err"); if (ce) ce.textContent = "";
-  await beginSingle(sel.setId, sel.dir);
-};
-$("shutter").onclick = takePhoto;
-$("btn-cam-cancel").onclick = cancelShoot;
-$("btn-cam-skip").onclick = () => { if (!S.busy) nextStep(); };
-$("btn-cam-finish").onclick = () => { if (!S.busy) finishShoot(); };
-$("btn-cam-grid").onclick = () => {
-  S.gridMode = (S.gridMode + 1) % 3;
-  $("btn-cam-grid").textContent = S.gridMode === 1 ? "格子（細）" : S.gridMode === 2 ? "格子（粗）" : "格子";
-};
-$("btn-cam-flip").onclick = async () => {
-  S.facing = S.facing === "environment" ? "user" : "environment";
-  stopCamera();
-  try { await startCamera(); } catch (e) { toast("切り替えられませんでした"); }
-};
-$("btn-back-top").onclick = () => { $("page-detail").hidden = true; $("page-top").hidden = false; };
-$("btn-lm").onclick = async () => {
-  showLm = !showLm;
-  if (currentSet) await openDetail(currentSet.id);
-};
-$("btn-mode-pair").onclick = async () => {
-  detailMode = "pair";
-  localStorage.setItem("pc-detail-mode", "pair");
-  if (currentSet) await openDetail(currentSet.id);
-};
-$("btn-mode-sets").onclick = async () => {
-  detailMode = "sets";
-  localStorage.setItem("pc-detail-mode", "sets");
-  if (currentSet) await openDetail(currentSet.id);
-};
-$("btn-export-json").onclick = () => {
-  if (!currentSet) return;
-  const data = {
-    patient: currentSet.patient, kind: currentSet.kind,
-    createdAt: new Date(currentSet.createdAt).toISOString(),
-    photos: currentPhotos.map((p) => ({ dir: p.dir, w: p.w, h: p.h, tilt: p.tilt, pitch: p.pitch, alpha: p.alpha, beta: p.beta, gamma: p.gamma, contour: p.contour }))
-  };
-  downloadBlob(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }), fileBase() + "_data.json");
-};
-$("btn-delete-set").onclick = async () => {
-  if (!currentSet || !confirm("削除しますか？")) return;
-  for (const p of currentPhotos) await DB.del("photos", p.id);
-  await DB.del("sets", currentSet.id);
-  $("page-detail").hidden = true; $("page-top").hidden = false;
-  await renderList();
-};
-
-/* ===== 更新確認（キャッシュを避けて最新版を開く。睡眠アプリと同じ仕組み） ===== */
-const UPD_REPO = "matsuodentalassociation/camera";
-const UPD_BRANCH = "main";
-const UPD_FILE = "index.html";
-const UPD_PAGES = "https://matsuodentalassociation.github.io/camera/";
-const UPD_TARGET_KEY = "posturecam-update-target";
-const UPDATE_EVERY_MS = 10 * 60 * 1000;
-const UPD_TIMEOUT_MS = 10000;
-const updState = { checking: false, applying: false, latest: null, sha: "", error: "", checkedAt: 0, userInitiated: false };
-function updMsg(text) { const el = $("upd-msg"); if (el) el.textContent = text; }
-function parseVersion(text) {
-  const m = String(text || "").match(/const\s+APP_VERSION\s*=\s*(\d+)/);
-  return m ? Number(m[1]) : null;
-}
-async function updFetch(url, timeoutMs) {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), timeoutMs || UPD_TIMEOUT_MS);
-  try { return await fetch(url, { cache: "no-store", signal: ctl.signal }); }
-  finally { clearTimeout(timer); }
-}
-async function fetchLatestCommit() {
-  const api = "https://api.github.com/repos/" + UPD_REPO + "/commits/" + UPD_BRANCH + "?_=" + Date.now();
-  const res = await updFetch(api);
-  if (!res.ok) throw new Error("GitHub API " + res.status);
-  const data = await res.json();
-  if (!data || !data.sha) throw new Error("最新コミットを取得できませんでした");
-  return data;
-}
-async function fetchCommittedFile(sha) {
-  const url = "https://raw.githubusercontent.com/" + UPD_REPO + "/" + sha + "/" + UPD_FILE;
-  const res = await updFetch(url);
-  if (!res.ok) throw new Error("最新版ファイルを取得できませんでした");
-  return res.text();
-}
-async function fetchServedVersion() {
-  const url = UPD_PAGES + "?updcheck=" + Date.now();
-  const res = await updFetch(url, 15000);
-  if (!res.ok) throw new Error("公開ページを確認できませんでした");
-  return parseVersion(await res.text());
-}
-function renderUpdate() {
-  const btn = $("btn-update");
-  if (!btn) return;
-  if (updState.applying) {
-    btn.disabled = true;
-    btn.textContent = "最新版へ切り替え中…";
-    updMsg("キャッシュを消して、最新版を開き直しています。");
-    return;
-  }
-  btn.disabled = false;
-  if (updState.latest && updState.latest > APP_VERSION) {
-    btn.textContent = "最新版 V" + updState.latest + " に変更（キャッシュを避けて再読み込み）";
-    updMsg("新しい版 V" + updState.latest + " があります。今は V" + APP_VERSION + " です。");
-  } else {
-    btn.textContent = "最新版に変更（キャッシュを避けて再読み込み）";
-    if (updState.error) updMsg(updState.error);
-    else if (updState.checkedAt) updMsg("最新版を確認済みです（現在 V" + APP_VERSION + "）。");
-    else updMsg("公開ページの最新版を確認します。");
-  }
-}
-async function checkUpdate(userInitiated) {
-  if (updState.checking || updState.applying) return;
-  updState.checking = true;
-  updState.userInitiated = !!userInitiated;
-  updState.error = "";
-  if (userInitiated) updMsg("最新版を確認しています…");
-  try {
-    const commit = await fetchLatestCommit();
-    const latest = parseVersion(await fetchCommittedFile(commit.sha));
-    if (!latest) throw new Error("最新版の番号を確認できませんでした");
-    updState.latest = latest;
-    updState.sha = commit.sha;
-    const firstCheck = !updState.checkedAt;
-    updState.checkedAt = Date.now();
-    if (latest > APP_VERSION) {
-      // 更新の表示は出さない（秀司の指示）。開いた直後の確認で新しい版があれば、黙って切り替える。
-      if (userInitiated || firstCheck) await applyLatest();
-    } else if (userInitiated) {
-      updMsg("いま開いているのが最新版です（V" + APP_VERSION + "）。");
-    }
-  } catch (e) {
-    console.error(e);
-    updState.error = userInitiated ? "最新版を確認できませんでした。通信状態を確認して、もう一度押してください。" : "";
-  } finally {
-    updState.checking = false;
-    if (!updState.applying) renderUpdate();
-  }
-}
-async function applyLatest() {
-  if (updState.applying) return;
-  if (S.stream || S.busy) { updMsg("撮影中は切り替えられません。撮影を終えてから押してください。"); return; }
-  updState.applying = true;
-  renderUpdate();
-  try {
-    const latest = updState.latest;
-    const sha = updState.sha || (await fetchLatestCommit()).sha;
-    let served = null;
-    for (let i = 0; i < 6; i++) {
-      served = await fetchServedVersion().catch(() => null);
-      if (served && served >= latest) break;
-      if (i < 5) await new Promise((r) => setTimeout(r, 5000));
-    }
-    if (!served || served < latest) {
-      updState.applying = false;
-      updMsg("新しい版はまだ公開ページへ反映されていません。少し待ってから、もう一度押してください。");
-      renderUpdate();
-      return;
-    }
-    try { sessionStorage.setItem(UPD_TARGET_KEY, JSON.stringify({ version: latest, sha, at: Date.now() })); } catch (e) {}
-    if ("caches" in window) {
-      const keys = await caches.keys();
-      await Promise.all(keys.map((k) => caches.delete(k)));
-    }
-    if ("serviceWorker" in navigator) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map((r) => r.unregister()));
-    }
-    const url = new URL(location.href);
-    url.searchParams.set("v", String(latest));
-    url.searchParams.set("c", String(sha).slice(0, 12));
-    url.searchParams.set("t", String(Date.now()));
-    location.replace(url.toString());
-  } catch (e) {
-    console.error(e);
-    updState.applying = false;
-    updMsg("切り替えに失敗しました。もう一度押してください。");
-    renderUpdate();
-  }
-}
-const updBtn = $("btn-update");
-if (updBtn) updBtn.onclick = () => { checkUpdate(true); };
-
-(async () => {
-  await DB.open();
-  const savedId = localStorage.getItem("pc-patient");
-  if (savedId) currentPatient = await DB.get("patients", savedId);
-  await renderPatients();
-  updatePermUI();
-  await renderList();
-  await restoreGroup();
-  await renderShoot();
-  renderUpdate();
-  checkUpdate(false);
-  setInterval(() => { checkUpdate(false); }, UPDATE_EVERY_MS);
-})();
+/* ===== 初期化 ===== */
+showScreen(1);
+loadAI();
 </script>
 </body>
 </html>
