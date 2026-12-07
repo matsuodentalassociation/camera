@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>姿勢カメラ V36</title>
+<title>姿勢カメラ V37</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; background: #101114; color: #f0f0f2; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
@@ -107,7 +107,6 @@
   #camstage { position: absolute; inset: 0; overflow: hidden; }
   #camVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
   #camGhost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; display: none; }
-  #camGuide { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: rgba(120,220,255,.55); pointer-events: none; }
   #camDir { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.55); color: #fff; font-size: 15px; padding: 6px 14px; border-radius: 999px; pointer-events: none; white-space: nowrap; }
   #camClose { position: absolute; top: 10px; left: 10px; width: 42px; height: 42px; border-radius: 50%; border: none; background: rgba(0,0,0,.55); color: #fff; font-size: 19px; }
   #camShutter { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); width: 74px; height: 74px; border-radius: 50%; background: #fff; border: 5px solid rgba(255,255,255,.45); background-clip: padding-box; padding: 0; }
@@ -212,7 +211,6 @@
   <div id="camstage">
     <video id="camVideo" playsinline muted autoplay></video>
     <img id="camGhost" alt="">
-    <div id="camGuide"></div>
   </div>
   <div id="camDir"></div>
   <button id="camClose">✕</button>
