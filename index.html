@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>姿勢解析アプリ</title>
+<title>姿勢カメラ V36</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; background: #101114; color: #f0f0f2; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
@@ -301,19 +301,29 @@ bindHeight($("heightIn")); bindHeight($("heightIn3"));
 
 /* ===== 傾きセンサー ===== */
 let orient = { alpha: null, beta: null, gamma: null };
+let gotOrientValue = false;
 let sensorAsked = false, sensorListening = false;
-function onOrient(e) { orient = { alpha: e.alpha, beta: e.beta, gamma: e.gamma }; }
-/* iOSの作法：許可要求はタップの瞬間に直接（同期的に）発行する */
+function onOrient(e) {
+  orient = { alpha: e.alpha, beta: e.beta, gamma: e.gamma };
+  if (e.beta != null) gotOrientValue = true;
+}
+/* iOSの作法：許可要求はタップの瞬間に直接（同期的に）発行する。
+   値が実際に来るまでは、タップのたびに要求し直せる */
 function requestSensorPermission() {
-  if (sensorAsked) return;
-  sensorAsked = true;
+  if (gotOrientValue) return;
   if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-    DeviceOrientationEvent.requestPermission().then(p => { if (p === "granted") startSensor(); }).catch(() => {});
+    if (sensorAsked) return;
+    sensorAsked = true;
+    DeviceOrientationEvent.requestPermission().then(p => {
+      sensorAsked = false;
+      if (p === "granted") startSensor();
+    }).catch(() => { sensorAsked = false; });
   } else startSensor();
 }
 function startSensor() {
   if (sensorListening) return; sensorListening = true;
   window.addEventListener("deviceorientation", onOrient, true);
+  window.addEventListener("deviceorientationabsolute", onOrient, true);
 }
 if (typeof DeviceOrientationEvent === "undefined" || typeof DeviceOrientationEvent.requestPermission !== "function") startSensor();
 /* 画面に対する横傾き（度）。V35と同じ計算 */
