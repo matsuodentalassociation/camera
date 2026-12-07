@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>姿勢カメラ V37</title>
+<title>姿勢カメラ V39</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; background: #101114; color: #f0f0f2; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
@@ -101,17 +101,25 @@
   #cmpLine::after { content: "◀ ▶"; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: #fff; color: #111; font-size: 11px; font-weight: 700; padding: 5px 7px; border-radius: 999px; white-space: nowrap; }
   .cmplbl { position: absolute; top: 8px; font-size: 12px; background: rgba(0,0,0,.55); color: #fff; padding: 3px 9px; border-radius: 999px; pointer-events: none; }
 
-  /* ===== カメラ ===== */
-  #cam { position: fixed; inset: 0; z-index: 60; background: #000; display: none; }
-  #cam.on { display: block; }
-  #camstage { position: absolute; inset: 0; overflow: hidden; }
-  #camVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
-  #camGhost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; display: none; }
-  #camDir { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.55); color: #fff; font-size: 15px; padding: 6px 14px; border-radius: 999px; pointer-events: none; white-space: nowrap; }
-  #camClose { position: absolute; top: 10px; left: 10px; width: 42px; height: 42px; border-radius: 50%; border: none; background: rgba(0,0,0,.55); color: #fff; font-size: 19px; }
-  #camShutter { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); width: 74px; height: 74px; border-radius: 50%; background: #fff; border: 5px solid rgba(255,255,255,.45); background-clip: padding-box; padding: 0; }
-  #camShutter:active { background: #cfd6de; }
-  #camOpWrap { position: absolute; left: 14px; bottom: 34px; background: rgba(0,0,0,.5); border-radius: 10px; padding: 8px 10px; color: #fff; font-size: 12px; display: none; }
+  /* ===== 権限（画面1） ===== */
+  .permrow { margin-bottom: 12px; }
+  #btn-perms { background: #0f6fde; border: 1px solid #0f6fde; color: #fff; font-weight: bold; padding: 14px; font-size: 16px; width: 100%; border-radius: 8px; }
+  #btn-perms:disabled { opacity: .45; }
+  .muted { color: #9fb0bd; font-size: 13px; }
+  .err { color: #ff9a9a; font-size: 14px; }
+
+  /* ===== カメラ（V35のCSS） ===== */
+  #cam-wrap { position: fixed; inset: 0; background: #000; z-index: 60; }
+  #cam-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #cam-top { position: absolute; top: 0; left: 0; right: 0; padding: 10px 12px; background: linear-gradient(rgba(0,0,0,.65), transparent); z-index: 2; }
+  #cam-dir { font-size: 22px; font-weight: bold; }
+  #cam-info { font-size: 13px; color: #cfe0ee; margin-top: 2px; }
+  #cam-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px; background: linear-gradient(transparent, rgba(0,0,0,.7)); z-index: 2; }
+  #shutter { width: 76px; height: 76px; border-radius: 50%; background: #fff; border: 5px solid #0f6fde; margin: 0 auto; display: block; }
+  #shutter:active { background: #bcd8ff; }
+  .cam-btns { display: flex; gap: 8px; margin-top: 10px; }
+  .cam-btns button { padding: 10px; font-size: 14px; flex: 1 1 0; background: #232e39; color: #eef2f5; border: 1px solid #3a4754; border-radius: 8px; }
+  #camOpWrap { background: rgba(0,0,0,.5); border-radius: 10px; padding: 8px 10px; color: #fff; font-size: 12px; display: none; margin-top: 10px; }
   #camOpWrap input { width: 130px; vertical-align: middle; }
 
   /* ===== 使い方・トースト ===== */
@@ -143,6 +151,11 @@
 <main>
   <!-- ===== 画面1：4枠・撮影 ===== -->
   <section class="screen" id="scr1">
+    <div class="permrow">
+      <button id="btn-perms" class="primary">カメラとセンサーの権限を取る</button>
+      <p class="muted">カメラ：<span id="perm-cam">未取得</span>　センサー：<span id="perm-sensor">未取得</span></p>
+      <p id="cam-err" class="err"></p>
+    </div>
     <div class="ctlrow">
       <div class="seg" id="setSeg"></div>
       <label class="hwrap">身長 <input type="number" id="heightIn" inputmode="decimal" placeholder="cm"> cm</label>
@@ -206,16 +219,21 @@
   <div class="bstage" id="bigStage"></div>
 </div>
 
-<!-- カメラ -->
-<div id="cam">
-  <div id="camstage">
-    <video id="camVideo" playsinline muted autoplay></video>
-    <img id="camGhost" alt="">
+<!-- カメラ（V35の構造） -->
+<div id="cam-wrap" hidden>
+  <canvas id="cam-canvas"></canvas>
+  <div id="cam-top">
+    <div id="cam-dir">正面</div>
+    <div id="cam-info"></div>
   </div>
-  <div id="camDir"></div>
-  <button id="camClose">✕</button>
-  <div id="camOpWrap">前の写真の濃さ<br><input type="range" id="camOp" min="5" max="90" value="50"></div>
-  <button id="camShutter" aria-label="シャッター"></button>
+  <div id="cam-bottom">
+    <button id="shutter" aria-label="撮影"></button>
+    <div class="cam-btns">
+      <button id="btn-cam-cancel" class="sub">やめる</button>
+      <button id="btn-cam-grid" class="sub">格子</button>
+    </div>
+    <div id="camOpWrap">前の写真の濃さ<br><input type="range" id="camOp" min="5" max="90" value="50"></div>
+  </div>
 </div>
 
 <!-- 使い方 -->
@@ -225,7 +243,7 @@
     <p>画面のいちばん上をタップすると、画面を切り替える帯が出ます。もう一度タップすると消えます。</p>
     <h3>撮る</h3>
     <p>「ビフォー」か「アフター」を選んで、枠をタップするとカメラになります。シャッターを押すと撮れて、枠の画面に戻ります。撮り直したい時は、写真の入った枠をもう一度タップします。</p>
-    <p>カメラの映像は、端末が傾いていても垂直に直って表示されます。2枚目からは前の写真が薄く重なるので、頭と足の位置を合わせて撮ると、大きさがそろいます。重なり具合は左下のつまみで変えられます。</p>
+    <p>撮った写真は、撮影時の端末の傾きを記録しておき、表示する時に垂直に直して出します。2枚目からは前の写真が薄く重なるので、頭と足の位置を合わせて撮ると、大きさがそろいます。重なり具合は左下のつまみで変えられます。</p>
     <h3>見る</h3>
     <p>撮った写真が並びます。上の切り替えで「素の写真／点あり／補正後」をページ全体で変えられます。写真をタップすると大きくなり、点のあり・なし・同時表示を選べます。</p>
     <h3>解析</h3>
@@ -250,7 +268,9 @@ const DIRS = [
 const dirLabel = (k) => (DIRS.find(d => d.key === k) || {}).label || k;
 
 /* ===== データ（メモリ保持のみ） =====
-   photo = { plain, dotted, points:[{x,y}]|null, corrected:[{x,y}]|null, correctedImg, w, h } */
+   photo = { raw, tilt, pitch, points:[{x,y}]|null, dotted,
+             corrected:[{x,y}]|null, correctedImg, w, h, rawCanvas }
+   表示用の絵は rawCanvas と tilt から correctedCanvas で作る（levelURL）。 */
 const DATA = {
   heightCm: null,
   before: { front: null, right: null, left: null, back: null },
@@ -297,47 +317,90 @@ function bindHeight(input) {
 }
 bindHeight($("heightIn")); bindHeight($("heightIn3"));
 
-/* ===== 傾きセンサー ===== */
+/* ===== 傾き ===== */
 let orient = { alpha: null, beta: null, gamma: null };
 let gotOrientValue = false;
-let sensorAsked = false, sensorListening = false;
 function onOrient(e) {
   orient = { alpha: e.alpha, beta: e.beta, gamma: e.gamma };
   if (e.beta != null) gotOrientValue = true;
 }
-/* iOSの作法：許可要求はタップの瞬間に直接（同期的に）発行する。
-   値が実際に来るまでは、タップのたびに要求し直せる */
-function requestSensorPermission() {
-  if (gotOrientValue) return;
-  if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-    if (sensorAsked) return;
-    sensorAsked = true;
-    DeviceOrientationEvent.requestPermission().then(p => {
-      sensorAsked = false;
-      if (p === "granted") startSensor();
-    }).catch(() => { sensorAsked = false; });
-  } else startSensor();
-}
-function startSensor() {
-  if (sensorListening) return; sensorListening = true;
-  window.addEventListener("deviceorientation", onOrient, true);
-  window.addEventListener("deviceorientationabsolute", onOrient, true);
-}
-if (typeof DeviceOrientationEvent === "undefined" || typeof DeviceOrientationEvent.requestPermission !== "function") startSensor();
-/* 画面に対する横傾き（度）。V35と同じ計算 */
-function tiltDeg() {
-  const o = orient;
-  if (o.beta == null || o.gamma == null) return 0;
+function tiltDeg(o) {
+  if (o.beta == null || o.gamma == null) return null;
   const b = o.beta * Math.PI / 180, g = o.gamma * Math.PI / 180;
   const rollScreen = Math.atan2(-Math.cos(b) * Math.sin(g), Math.sin(b)) * 180 / Math.PI;
+  // スマホを横向きで構えた時、画面の向きの分だけズレる。縦向きで構えた前提で計算していたのが
+  // 「格子は垂直なのに写真が斜め」の原因（V14で画面の向きを差し引く）。
   const so = (typeof screen !== "undefined" && screen.orientation && typeof screen.orientation.angle === "number")
     ? screen.orientation.angle : (typeof window.orientation === "number" ? window.orientation : 0);
   let r = rollScreen - so;
   r = ((r + 540) % 360) - 180;
+  // 写真の横方向に対して-90〜90に丸める（±180付近は上下逆さま扱いで0側に寄せる）
   if (r > 90) r -= 180;
   if (r < -90) r += 180;
-  return r;
+  return Math.round(r * 10) / 10;
 }
+function pitchDeg(o) {
+  if (o.beta == null) return null;
+  return Math.round((o.beta - 90) * 10) / 10;
+}
+let sensorAsked = false;
+/* iOS対策：モーションセンサーの許可要求は、タップされた瞬間に直接呼ばないと
+   受け付けられないことがある。そのため要求だけを同期的に発行し、Promiseを返す。 */
+function requestSensorPermission() {
+  if (sensorAsked) return Promise.resolve(true);
+  sensorAsked = true;
+  if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+    return DeviceOrientationEvent.requestPermission()
+      .then((p) => p === "granted")
+      .catch(() => false);
+  }
+  return Promise.resolve(true);
+}
+async function finishSensorSetup(granted) {
+  if (!granted) return false;
+  window.addEventListener("deviceorientation", onOrient, true);
+  return true;
+}
+
+/* ===== 権限（最初に取る） ===== */
+const PERMS = { cam: false, sensor: false };
+function updatePermUI() {
+  $("perm-cam").textContent = PERMS.cam ? "OK" : "未取得";
+  $("perm-sensor").textContent = PERMS.sensor ? "OK" : "未取得";
+  $("btn-perms").disabled = PERMS.cam && PERMS.sensor;
+}
+async function takePerms() {
+  // iOS対策：センサー許可の要求は、タップの最初に直接発行する（カメラより先）
+  const sensorReq = requestSensorPermission();
+  // カメラ：許可を取るだけ（ストリームはすぐ止める。撮影時に改めて開く）
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    st.getTracks().forEach((t) => t.stop());
+    PERMS.cam = true;
+  } catch (e) {
+    console.warn(e);
+    $("perm-cam").textContent = "許可されませんでした";
+  }
+  // モーションセンサー：許可＋値が実際に来るかまで確認
+  const asked = await finishSensorSetup(await sensorReq);
+  if (asked) {
+    const t0 = Date.now();
+    while (!gotOrientValue && Date.now() - t0 < 1500) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    PERMS.sensor = gotOrientValue;
+    if (!PERMS.sensor) $("perm-sensor").textContent = "値が取れませんでした";
+  } else {
+    $("perm-sensor").textContent = "許可されませんでした";
+  }
+  updatePermUI();
+  renderFrames();
+  if (PERMS.cam) { toast("権限を取りました"); loadAI(); }
+}
+if (typeof DeviceOrientationEvent === "undefined" || typeof DeviceOrientationEvent.requestPermission !== "function") {
+  window.addEventListener("deviceorientation", onOrient, true);
+}
+$("btn-perms").onclick = takePerms;
 
 /* ===== MediaPipe Pose（V35の配線を踏襲） ===== */
 let MP = null, poseLM = null, aiLoading = null;
@@ -411,7 +474,7 @@ function drawPointsCanvas(srcCanvas, points) {
 /* 表示形態の画像URLを返す（補正後は補正点で描き直す） */
 function kindImg(photo, kind) {
   if (!photo) return null;
-  if (kind === "plain") return photo.plain;
+  if (kind === "plain") return levelURL(photo);
   if (kind === "dotted") return photo.dotted;
   // corrected（画像は保存時・表示時に非同期で作る。未生成なら点ありで代用し、生成を促す）
   if (photo.corrected) {
@@ -456,7 +519,7 @@ function renderFrames() {
     const f = document.createElement("button");
     f.className = "frame" + (ph ? " filled" : "");
     if (ph) {
-      const img = document.createElement("img"); img.src = ph.plain; img.alt = d.label; f.appendChild(img);
+      const img = document.createElement("img"); img.src = levelURL(ph); img.alt = d.label; f.appendChild(img);
       const rt = document.createElement("span"); rt.className = "fretake"; rt.textContent = "タップで撮り直し"; f.appendChild(rt);
     } else {
       const e = document.createElement("span"); e.className = "fempty";
@@ -464,90 +527,249 @@ function renderFrames() {
       f.appendChild(e);
     }
     const lb = document.createElement("span"); lb.className = "fdir"; lb.textContent = d.label; f.appendChild(lb);
-    f.addEventListener("click", () => { requestSensorPermission(); openCamera(d.key); });
+    f.addEventListener("click", () => { openCamera(d.key); });
     box.appendChild(f);
   }
 }
 
-/* ===== カメラ ===== */
-let camStream = null, camDir = null, camRAF = null, camSet = "before";
+/* ===== カメラ（V35から移植） ===== */
+const S = {
+  stream: null, video: null, raf: 0,
+  landmarks: null, facing: "environment", busy: false, gridMode: 0,
+  ghostCanvas: null, ghostAlpha: 0.5
+};
+let lastPoseTs = 0;
+function coverTransform(vw, vh, cw, ch) {
+  const s = Math.max(cw / vw, ch / vh);
+  return { s, ox: (cw - vw * s) / 2, oy: (ch - vh * s) / 2 };
+}
+async function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error("no-camera-api");
+  }
+  if (!S.video) {
+    S.video = document.createElement("video");
+    S.video.playsInline = true; S.video.muted = true;
+    S.video.style.cssText = "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;";
+    $("cam-wrap").appendChild(S.video);
+  }
+  // 端末によっては希望サイズ付きだと開けないことがあるので、素の指定へ順に落とす。
+  const tries = [
+    { video: { facingMode: S.facing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
+    { video: { facingMode: S.facing }, audio: false },
+    { video: true, audio: false }
+  ];
+  let lastErr = null;
+  for (const c of tries) {
+    try { S.stream = await navigator.mediaDevices.getUserMedia(c); lastErr = null; break; }
+    catch (e) { lastErr = e; }
+  }
+  if (!S.stream) throw lastErr || new Error("camera-failed");
+  S.video.srcObject = S.stream;
+  try { await S.video.play(); } catch (e) { /* 描画側で再試行する */ }
+  requestAnimationFrame(drawLoop);
+}
+function stopCamera() {
+  cancelAnimationFrame(S.raf);
+  if (S.stream) S.stream.getTracks().forEach((t) => t.stop());
+  S.stream = null;
+}
+function drawLoop() {
+  S.raf = requestAnimationFrame(drawLoop);
+  const v = S.video, cv = $("cam-canvas");
+  if (!v || v.readyState < 2) return;
+  const cw = Math.round(cv.clientWidth * devicePixelRatio), ch = Math.round(cv.clientHeight * devicePixelRatio);
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+  const ctx = cv.getContext("2d");
+  const vw = v.videoWidth, vh = v.videoHeight;
+  const { s, ox, oy } = coverTransform(vw, vh, cw, ch);
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, cw, ch);
+  ctx.drawImage(v, ox, oy, vw * s, vh * s);
+
+  // 画角を決めるための格子（撮影画面に重ねるだけ。写真には焼き込まない）。AI不要で常に出る。
+  if (S.gridMode > 0) {
+    const divs = S.gridMode === 1 ? 12 : 6;
+    ctx.strokeStyle = "rgba(255,255,255,0.30)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 1; i < divs; i++) {
+      const gx = Math.round(cw * i / divs) + 0.5, gy = Math.round(ch * i / divs) + 0.5;
+      ctx.moveTo(gx, 0); ctx.lineTo(gx, ch);
+      ctx.moveTo(0, gy); ctx.lineTo(cw, gy);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,213,74,0.65)";
+    ctx.beginPath();
+    ctx.moveTo(Math.round(cw / 2) + 0.5, 0); ctx.lineTo(Math.round(cw / 2) + 0.5, ch);
+    ctx.stroke();
+  }
+
+  if (poseLM) {
+    try {
+      const nowTs = performance.now();
+      if (nowTs > lastPoseTs) {
+        lastPoseTs = nowTs;
+        const r = poseLM.detectForVideo(v, nowTs);
+        S.landmarks = (r && r.landmarks && r.landmarks[0]) || null;
+      }
+    } catch (e) { S.landmarks = null; }
+  }
+  if (S.landmarks && MP) {
+    ctx.strokeStyle = "rgba(64,200,255,.9)"; ctx.fillStyle = "rgba(255,220,64,.95)";
+    ctx.lineWidth = Math.max(2, cw * 0.004);
+    const P = (p) => [ox + p.x * vw * s, oy + p.y * vh * s];
+    const CONN = MP.PoseLandmarker.POSE_CONNECTIONS ||
+      [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[24,26],[25,27],[26,28],[0,11],[0,12]].map(([a, b]) => ({ start: a, end: b }));
+    ctx.beginPath();
+    for (const c of CONN) {
+      const a = S.landmarks[c.start], b = S.landmarks[c.end];
+      if (!a || !b) continue;
+      const [ax, ay] = P(a), [bx, by] = P(b);
+      ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+    }
+    ctx.stroke();
+    for (const p of S.landmarks) {
+      const [x, y] = P(p);
+      ctx.beginPath(); ctx.arc(x, y, Math.max(3.5, cw * 0.007), 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  if (S.ghostCanvas) {
+    const gw = S.ghostCanvas.width, gh = S.ghostCanvas.height;
+    const t2 = coverTransform(gw, gh, cw, ch);
+    ctx.save();
+    ctx.globalAlpha = S.ghostAlpha;
+    ctx.drawImage(S.ghostCanvas, t2.ox, t2.oy, gw * t2.s, gh * t2.s);
+    ctx.restore();
+  }
+
+  const t = tiltDeg(orient);
+  let info = "傾き " + (t == null ? "—" : t.toFixed(1) + "°");
+  $("cam-info").textContent = info;
+}
+
+// 傾きから90°の倍数を差し引いて、-45〜45°に収めた値を返す（V20）。
+// iPadでは画面の向きの差し引きが90°ずれることがあり、傾きが90°近くに化ける。
+// 写真そのものは縦向きのままなので、90°分は化けた分として捨て、残りだけで補正する。
+function splitTilt(tilt) {
+  const t = tilt || 0;
+  let q = Math.round(t / 90);
+  if (q > 1) q = 1; if (q < -1) q = -1;
+  return { q, rem: t - q * 90 };
+}
+function correctedCanvas(img, tilt) {
+  const rem = splitTilt(tilt).rem;
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  const ang = -rem * Math.PI / 180;
+  const t = Math.abs(ang), cos = Math.cos(t), sin = Math.sin(t);
+  const rot = document.createElement("canvas");
+  rot.width = Math.round(w * cos + h * sin); rot.height = Math.round(w * sin + h * cos);
+  const rctx = rot.getContext("2d");
+  rctx.translate(rot.width / 2, rot.height / 2); rctx.rotate(ang);
+  rctx.drawImage(img, -w / 2, -h / 2);
+  // 回転で生じる余白（隅の欠け）を切り落とし、中に収まる最大の長方形に整える
+  let cw = w, ch = h;
+  const det = cos * cos - sin * sin;
+  if (sin > 0.0001 && det > 0.2) {
+    const x = ((w / 2) * cos - (h / 2) * sin) / det;
+    const y = ((h / 2) * cos - (w / 2) * sin) / det;
+    if (x > 10 && y > 10) { cw = Math.floor(2 * x); ch = Math.floor(2 * y); }
+  }
+  const out = document.createElement("canvas");
+  out.width = cw; out.height = ch;
+  out.getContext("2d").drawImage(rot, (rot.width - cw) / 2, (rot.height - ch) / 2, cw, ch, 0, 0, cw, ch);
+  return out;
+}
+
+/* ===== 接合部：レベル補正後の絵（表示用） ===== */
+function levelCanvas(photo) {
+  if (!photo) return null;
+  if (photo._lvl) return photo._lvl;
+  if (photo.rawCanvas) {
+    photo._lvl = correctedCanvas(photo.rawCanvas, photo.tilt);
+    return photo._lvl;
+  }
+  return null;
+}
+function levelURL(photo) {
+  if (!photo) return null;
+  if (photo._lvlURL) return photo._lvlURL;
+  const cv = levelCanvas(photo);
+  if (cv) { photo._lvlURL = cv.toDataURL("image/jpeg", 0.85); return photo._lvlURL; }
+  return photo.raw;
+}
+
+/* ===== 接合部：カメラの開閉と撮影 ===== */
+let camDir = null, camSet = "before";
 function ghostFor(set, dir) {
   if (set !== "before") {
     const b = DATA.before[dir];
-    return b ? { src: b.plain, note: "ビフォーに重ねています" } : null;
+    return b ? { photo: b, note: "ビフォーに重ねています" } : null;
   }
   const photos = DATA.before;
-  if (photos[dir]) return { src: photos[dir].plain, note: "撮り直し：今の写真に重ねています" };
+  if (photos[dir]) return { photo: photos[dir], note: "撮り直し：今の写真に重ねています" };
   if (lastShot && lastShot.set === "before" && photos[lastShot.dir])
-    return { src: photos[lastShot.dir].plain, note: "前の写真（" + dirLabel(lastShot.dir) + "）に重ねています" };
+    return { photo: photos[lastShot.dir], note: "前の写真（" + dirLabel(lastShot.dir) + "）に重ねています" };
   return null;
 }
 async function openCamera(dir) {
+  if (!PERMS.cam) { toast("先に権限を取ってください"); return; }
   camDir = dir; camSet = curSet;
-  const cam = $("cam"), video = $("camVideo");
-  $("camDir").textContent = setName(camSet) + "・" + dirLabel(dir);
+  $("cam-dir").textContent = setName(camSet) + "・" + dirLabel(dir);
   const g = ghostFor(camSet, dir);
-  const ghost = $("camGhost");
-  if (g) {
-    ghost.src = g.src; ghost.style.display = "block";
-    ghost.style.opacity = $("camOp").value / 100;
-    $("camOpWrap").style.display = "block";
-    $("camDir").textContent += "（" + g.note + "）";
-  } else { ghost.style.display = "none"; $("camOpWrap").style.display = "none"; }
-  cam.classList.add("on");
+  S.ghostCanvas = g ? levelCanvas(g.photo) : null;
+  S.ghostAlpha = $("camOp").value / 100;
+  $("camOpWrap").style.display = g ? "block" : "none";
+  if (g) $("cam-dir").textContent += "（" + g.note + "）";
+  $("cam-wrap").hidden = false;
   try {
-    try {
-      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-    } catch (e) {
-      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-    }
+    await startCamera();
   } catch (e) {
-    cam.classList.remove("on");
-    toast("カメラが使えませんでした");
+    console.warn(e);
+    cancelShoot();
+    const el = $("cam-err");
+    if (el) el.textContent = "カメラを開けませんでした（" + (e && (e.name || e.message) || e) + "）";
     return;
   }
-  video.srcObject = camStream;
-  try { await video.play(); } catch (e) {}
   loadAI();
-  const loop = () => {
-    if (!cam.classList.contains("on")) return;
-    const t = tiltDeg(), rad = t * Math.PI / 180;
-    const vw = video.videoWidth || 4, vh = video.videoHeight || 3;
-    const s = Math.abs(Math.cos(rad)) + Math.abs(Math.sin(rad)) * Math.max(vw, vh) / Math.min(vw, vh);
-    video.style.transform = "rotate(" + (-t) + "deg) scale(" + (s * 1.02) + ")";
-    camRAF = requestAnimationFrame(loop);
-  };
-  loop();
 }
-function closeCamera() {
-  $("cam").classList.remove("on");
-  if (camRAF) cancelAnimationFrame(camRAF);
-  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-  $("camVideo").srcObject = null;
+function cancelShoot() {
+  stopCamera();
+  $("cam-wrap").hidden = true;
+  S.ghostCanvas = null;
 }
-$("camClose").addEventListener("click", closeCamera);
-$("camOp").addEventListener("input", (e) => { $("camGhost").style.opacity = e.target.value / 100; });
-
-$("camShutter").addEventListener("click", async () => {
-  const video = $("camVideo");
-  if (!camStream || !video.videoWidth) return;
-  const W = video.videoWidth, H = video.videoHeight;
-  const t = tiltDeg(), rad = t * Math.PI / 180;
-  const s = Math.abs(Math.cos(rad)) + Math.abs(Math.sin(rad)) * Math.max(W, H) / Math.min(W, H);
-  const c = document.createElement("canvas"); c.width = W; c.height = H;
-  const ctx = c.getContext("2d");
-  ctx.translate(W / 2, H / 2); ctx.rotate(-rad); ctx.scale(s, s);
-  ctx.drawImage(video, -W / 2, -H / 2, W, H);
-  const plain = c.toDataURL("image/jpeg", 0.85);
-  toast("解析中…");
-  const points = await detectPose(c);
-  const dotted = drawPointsCanvas(c, points).toDataURL("image/jpeg", 0.85);
-  getSetPhotos(camSet)[camDir] = { plain, dotted, points, corrected: null, correctedImg: null, w: W, h: H };
-  lastShot = { set: camSet, dir: camDir };
-  closeCamera();
-  showScreen(1);
-  toast(points ? "撮りました" : "撮りました（点は取れませんでした）");
-});
+async function takePhoto() {
+  if (S.busy || !S.video || S.video.readyState < 2) return;
+  S.busy = true;
+  try {
+    const v = S.video;
+    const c = document.createElement("canvas");
+    c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext("2d").drawImage(v, 0, 0);
+    const tilt = tiltDeg(orient), pitch = pitchDeg(orient);
+    const raw = c.toDataURL("image/jpeg", 0.85);
+    const lvl = correctedCanvas(c, tilt);
+    toast("解析中…");
+    const points = await detectPose(lvl);
+    const dotted = drawPointsCanvas(lvl, points).toDataURL("image/jpeg", 0.85);
+    getSetPhotos(camSet)[camDir] = {
+      raw, tilt, pitch, points, dotted,
+      corrected: null, correctedImg: null,
+      w: lvl.width, h: lvl.height, rawCanvas: c, _lvl: lvl, _lvlURL: null
+    };
+    lastShot = { set: camSet, dir: camDir };
+    cancelShoot();
+    showScreen(1);
+    toast(points ? "撮りました" : "撮りました（点は取れませんでした）");
+  } finally { S.busy = false; }
+}
+$("shutter").onclick = takePhoto;
+$("btn-cam-cancel").onclick = cancelShoot;
+$("btn-cam-grid").onclick = () => {
+  S.gridMode = (S.gridMode + 1) % 3;
+  $("btn-cam-grid").textContent = S.gridMode === 1 ? "格子（細）" : S.gridMode === 2 ? "格子（粗）" : "格子";
+};
+$("camOp").addEventListener("input", (e) => { S.ghostAlpha = e.target.value / 100; });
 </script>
 
 
@@ -616,12 +838,12 @@ function renderBig() {
   };
   const title = setName(bigTarget.set) + "・" + dirLabel(bigTarget.dir);
   if (bigKind === "both") {
-    st.appendChild(mkFig(ph.plain, title + "（点なし）"));
+    st.appendChild(mkFig(levelURL(ph), title + "（点なし）"));
     st.appendChild(mkFig(kindImg(ph, "corrected"), title + (ph.corrected ? "（補正後）" : "（点あり）")));
   } else if (bigKind === "dotted") {
     st.appendChild(mkFig(kindImg(ph, "corrected"), title + (ph.corrected ? "（補正後）" : "（点あり）")));
   } else {
-    st.appendChild(mkFig(ph.plain, title + "（点なし）"));
+    st.appendChild(mkFig(levelURL(ph), title + "（点なし）"));
   }
 }
 document.querySelectorAll("#bigSeg button").forEach(b => b.addEventListener("click", () => {
@@ -678,7 +900,7 @@ function loadAnaPhoto() {
   anaPts = ph.corrected ? ph.corrected.map(p => ({ ...p })) : (ph.points ? ph.points.map(p => ({ ...p })) : null);
   anaImg = new Image();
   anaImg.onload = () => drawAna();
-  anaImg.src = ph.plain;
+  anaImg.src = levelURL(ph);
   if (!ph.points) $("metrics").textContent = "この写真は姿勢の点が取れていません。点がないため補正はできません。";
 }
 function anaMetrics(ph, pts) {
@@ -812,16 +1034,10 @@ $("btnAnaSave").addEventListener("click", async () => {
 function renderCorrectedImg(ph) {
   return new Promise((res) => {
     if (!ph.corrected) { res(false); return; }
-    const img = new Image();
-    img.onload = () => {
-      const base = document.createElement("canvas");
-      base.width = ph.w; base.height = ph.h;
-      base.getContext("2d").drawImage(img, 0, 0, ph.w, ph.h);
-      ph.correctedImg = drawPointsCanvas(base, ph.corrected).toDataURL("image/jpeg", 0.85);
-      res(true);
-    };
-    img.onerror = () => res(false);
-    img.src = ph.plain;
+    const base = levelCanvas(ph);
+    if (!base) { res(false); return; }
+    ph.correctedImg = drawPointsCanvas(base, ph.corrected).toDataURL("image/jpeg", 0.85);
+    res(true);
   });
 }
 </script>
@@ -842,7 +1058,7 @@ function playCell(photo, label) {
   const d = document.createElement("div");
   if (photo) {
     d.className = "pcell";
-    const img = document.createElement("img"); img.src = photo.plain; img.alt = label; d.appendChild(img);
+    const img = document.createElement("img"); img.src = levelURL(photo); img.alt = label; d.appendChild(img);
     const lb = document.createElement("span"); lb.className = "pl"; lb.textContent = label; d.appendChild(lb);
   } else {
     d.className = "pcell empty"; d.textContent = label + "（未撮影）";
@@ -907,9 +1123,9 @@ function renderPlay() {
       st.appendChild(n);
     } else {
       const wrap = document.createElement("div"); wrap.id = "cmpWrap";
-      const imgA = document.createElement("img"); imgA.src = a.plain; imgA.alt = "アフター";
+      const imgA = document.createElement("img"); imgA.src = levelURL(a); imgA.alt = "アフター";
       const top = document.createElement("div"); top.id = "cmpTop";
-      const imgB = document.createElement("img"); imgB.src = b.plain; imgB.alt = "ビフォー";
+      const imgB = document.createElement("img"); imgB.src = levelURL(b); imgB.alt = "ビフォー";
       top.appendChild(imgB);
       const line = document.createElement("div"); line.id = "cmpLine";
       const lb1 = document.createElement("span"); lb1.className = "cmplbl"; lb1.style.left = "8px"; lb1.textContent = "ビフォー";
