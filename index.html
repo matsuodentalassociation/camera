@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>姿勢カメラ V46</title>
+<title>姿勢カメラ V46.1</title>
 <style>
 :root{color-scheme:dark;font:16px system-ui,sans-serif;background:#10151e;color:#f3f6fc}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -44,6 +44,14 @@ dialog{color:inherit;background:#182537;border:1px solid #617491;border-radius:.
 dialog::backdrop{background:#000b}
 #calCanvas{display:block;width:100%;max-height:48dvh;object-fit:contain;touch-action:none;background:#080c12}
 @media(min-width:700px){.directions{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+#guideControls{position:absolute;left:.6rem;right:.6rem;bottom:calc(5.8rem + env(safe-area-inset-bottom,0px));margin:auto;max-width:35rem;background:#10151eea;padding:.55rem;border-radius:.5rem}
+#guideControls summary{cursor:pointer}
+#guideControls label{display:grid;grid-template-columns:5.5rem minmax(0,1fr) 3.4rem;gap:.35rem;align-items:center;font-size:.85rem;margin:.35rem 0}
+#guideControls input{width:100%;min-width:0}
+#guideControls p{font-size:.78rem;margin:.3rem 0}
+#guideControls button{font-size:.8rem;padding:.25rem .4rem}
+
 </style>
 </head>
 <body>
@@ -54,6 +62,7 @@ dialog::backdrop{background:#000b}
   </nav>
   <main>
     <h1 id="heading">撮影</h1>
+    <small>V46.1</small>
     <p id="status" role="status">記録を読み込んでいます…</p>
     <section id="shoot" aria-label="撮影" hidden></section>
     <section id="history" aria-label="撮影履歴" hidden></section>
@@ -68,6 +77,15 @@ dialog::backdrop{background:#000b}
 <div id="camera" hidden>
   <video id="video" muted playsinline></video><img id="ghost" alt="" hidden>
   <div id="cameraTop"><span id="cameraLabel"></span><button id="closeCamera">閉じる</button></div>
+
+  <details id="guideControls" hidden>
+    <summary>ガイド位置を調整</summary>
+    <p>足元を合わせ、倍率で頭頂を近づけてから足元を微調整。変更はガイドだけです。</p>
+    <label>倍率 <input id="guideScale" type="range" min="65" max="155" value="100"><output id="guideScaleOut">100%</output></label>
+    <label>横位置 <input id="guideX" type="range" min="-30" max="30" value="0"><output id="guideXOut">0%</output></label>
+    <label>縦位置 <input id="guideY" type="range" min="-30" max="30" value="0"><output id="guideYOut">0%</output></label>
+    <button id="guideReset" type="button">等倍・中央に戻す</button>
+  </details>
   <button id="shutter" aria-label="シャッター" disabled></button>
 </div>
 <dialog id="record">
@@ -196,9 +214,12 @@ function renderShoot(){
   }
   for(const d of DIR){
     const p=kind==='before'?before(d):newest(after(dayOf(Date.now()),d));
-    const tile=card(p,D[d],()=>startCamera(d),0);
-    tile.querySelector('button').disabled=!ready||lock||(kind==='before'&&!!p);
-    tile.append(node('small',kind==='before'?(p?'保存済み':'タップして撮影'):(p?'今日の写真あり・追加撮影可':'タップして撮影')));
+    const savedBefore=kind==='before'&&!!p;
+    const tile=card(p,D[d],()=>{
+      if(savedBefore){show('history');startCompare('one',d);}else startCamera(d);
+    },0);
+    tile.querySelector('button').disabled=!ready||lock;
+    tile.append(node('small',kind==='before'?(p?'保存済み・タップで比較':'タップして撮影'):(p?'今日の写真あり・追加撮影可':'タップして撮影')));
     grid.append(tile);
   }
   root.replaceChildren(bar,node('p',kind==='before'?'必要な方向だけ撮影します。保存済みのビフォーは上書きしません。':'同じ方向のビフォーがあれば、ライブ映像にガイドを重ねます。','hint'),grid);
@@ -232,7 +253,7 @@ function hold(button,fn){
   });
   ['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(k=>button.addEventListener(k,clear));
   button.addEventListener('contextmenu',e=>{e.preventDefault();if(!skip){skip=true;clear();fn();}});
-  button.addEventListener('click',e=>{if(skip&&e.detail!==0){e.stopImmediatePropagation();e.preventDefault();skip=false;}},true);
+  button.addEventListener('click',e=>{if(skip){e.stopImmediatePropagation();e.preventDefault();skip=false;}},true);
 }
 function withHold(p,c){
   const b=c.querySelector('button');
@@ -251,7 +272,7 @@ function renderHistory(){
     const p=before(d),c=card(p,D[d],p?()=>startCompare('one',d):null);
     if(p){
       withHold(p,c);
-      c.append(btn('写真の操作',()=>openRecord(p),'extra'));
+      c.append(btn('1枚比較を開く',()=>startCompare('one',d),'extra'),btn('写真の操作',()=>openRecord(p),'extra'));
     }
     base.append(c);
   }
@@ -373,6 +394,20 @@ function overlay(box,card,p,w,h,stage){
   card.append(node('p',metrics.length?`${metrics.join(' ／ ')}（画像上の参考値）`:'参考値を算出できません','measure'));
 }
 const video=$('video'),ghost=$('ghost'),shutter=$('shutter');
+
+function applyGuide(){
+  const scale=+$('guideScale').value,x=+$('guideX').value,y=+$('guideY').value;
+  ghost.style.transform='translate('+x+'%,'+y+'%) scale('+(scale/100)+')';
+  $('guideScaleOut').textContent=scale+'%';
+  $('guideXOut').textContent=x+'%';
+  $('guideYOut').textContent=y+'%';
+}
+function resetGuide(){
+  $('guideScale').value=100;$('guideX').value=0;$('guideY').value=0;applyGuide();
+}
+for(const id of ['guideScale','guideX','guideY'])$(id).addEventListener('input',applyGuide);
+$('guideReset').onclick=resetGuide;
+
 async function startCamera(d){
   if(!ready||lock||camera||(kind==='before'&&before(d)))return;
   if(!isSecureContext||!navigator.mediaDevices?.getUserMedia){
@@ -382,7 +417,8 @@ async function startCamera(d){
   $('cameraLabel').textContent=`${kindName(c.kind)}・${D[d]}`;
   shutter.disabled=true;$('camera').hidden=false;$('app').inert=true;
   const ref=c.kind==='after'?before(d):null;
-  if(ref){ghost.src=photoURL(ref.view||ref.original);ghost.hidden=false;}
+  resetGuide();$('guideControls').open=false;$('guideControls').hidden=!ref;
+    if(ref){ghost.src=photoURL(ref.view||ref.original);ghost.hidden=false;}
   try{
     const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
     if(camera!==c){stream.getTracks().forEach(t=>t.stop());return;}
@@ -402,7 +438,7 @@ async function startCamera(d){
 function stopCamera(c){
   if(!c||camera!==c)return;
   camera=null;c.stream?.getTracks().forEach(t=>t.stop());video.pause();video.srcObject=null;
-  ghost.hidden=true;ghost.removeAttribute('src');$('camera').hidden=true;shutter.disabled=true;$('app').inert=false;
+  ghost.hidden=true;ghost.removeAttribute('src');$('guideControls').hidden=true;$('camera').hidden=true;shutter.disabled=true;$('app').inert=false;
 }
 $('closeCamera').onclick=()=>stopCamera(camera);
 window.addEventListener('pagehide',()=>stopCamera(camera));
