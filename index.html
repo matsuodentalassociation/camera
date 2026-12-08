@@ -1,87 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>姿勢カメラ V44</title>
+<title>姿勢カメラ V45</title>
 <style>
 :root{color-scheme:dark;font:16px system-ui,sans-serif;background:#10141b;color:#f1f4fa}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}
-button,select,input{font:inherit}button,select,input[type=number]{color:inherit;background:#233044;border:1px solid #52627b;border-radius:.55rem;padding:.5rem .65rem}button[aria-pressed=true]{background:#195b91}button:disabled{opacity:.5}a{color:#a9d8ff}
-#top{display:block;width:100%;border:0;border-radius:0;height:calc(24px + env(safe-area-inset-top));background:linear-gradient(#507ca6 3px,#10141b 3px)}
-nav,main,footer{max-width:1120px;margin:auto;padding:.55rem .75rem}nav{background:#182331}footer{font-size:.85rem;padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
-.bar{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin-bottom:.65rem}
-.grid,.four,.pair{display:grid;gap:.5rem;grid-template-columns:repeat(2,minmax(0,1fr))}
-.four{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(orientation:landscape){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.tile{display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden;min-height:3rem;padding:.3rem;background:#182230;border:1px solid #40516a;border-radius:.6rem;text-align:center}
-.shot{aspect-ratio:3/4}.tile img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain}.tile small{overflow-wrap:anywhere}img{user-select:none;-webkit-user-drag:none}
-.pairs{display:grid;gap:.65rem}@media(orientation:landscape){.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.timeline{display:flex;gap:.5rem;overflow:auto}.timeline .tile{flex:0 0 clamp(110px,24%,240px)}
-.detail{display:flex;gap:.5rem;justify-content:center}.detail figure{min-width:0;margin:0;text-align:center}.detail img{max-width:100%;max-height:68dvh;object-fit:contain}
-h2,h3,p{margin:.55rem 0}#metrics,#message,#fileMessage{white-space:pre-line}#message,#fileMessage{color:#b8ddff}
+button,select,input{font:inherit}button,select,input[type=number]{color:inherit;background:#233044;border:1px solid #52627b;border-radius:.5rem;padding:.5rem .65rem}button[aria-pressed=true]{background:#195b91}button:disabled{opacity:.5}
+main,footer{max-width:1120px;margin:auto;padding:.55rem .75rem}main{padding-top:calc(.55rem + env(safe-area-inset-top,0px))}footer{padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))}
+#dot{position:fixed;z-index:8;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:transparent}
+#dot span{width:8px;height:8px;background:#fff;border-radius:50%;box-shadow:0 0 0 1px #000b}#dot:focus-visible{outline:2px solid #a9d8ff}
+#nav{position:fixed;z-index:7;top:calc(42px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);background:#182331;box-shadow:0 4px 20px #0009;border:1px solid #52627b;border-radius:.6rem;padding:.45rem}
+.bar,#nav{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}.bar{margin-bottom:.65rem}
+.grid,.four,.pair{display:grid;gap:.5rem;grid-template-columns:repeat(2,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(orientation:landscape){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}}
+.tile{min-width:0;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden;min-height:3rem;background:#182230;border:1px solid #40516a;border-radius:.5rem;padding:.25rem}
+.shot{aspect-ratio:3/4}.tile img{width:100%;min-height:0;aspect-ratio:3/4;object-fit:contain}.shot img{flex:1;aspect-ratio:auto}.tile small{overflow-wrap:anywhere}
+img{user-select:none;-webkit-user-drag:none}.timeline{display:flex;gap:.5rem;overflow:auto}.timeline .tile{flex:0 0 clamp(110px,26%,240px)}
+.detail{display:flex;justify-content:center;gap:.5rem}.detail figure{min-width:0;margin:0;text-align:center}.detail img{max-width:100%;max-height:67dvh;object-fit:contain}
+h2,h3,p{margin:.55rem 0}#message,#fileMessage,#metrics{white-space:pre-line}#message,#fileMessage{color:#b8ddff}
 #editor{display:block;margin:auto;max-width:100%;max-height:64dvh;touch-action:none}
-#comparison{position:relative;width:min(100%,52dvh,540px);aspect-ratio:3/4;margin:auto;background:black;touch-action:none;overflow:hidden}
-#comparison img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-#comparison i{position:absolute;top:0;bottom:0;border-left:2px solid #fff;pointer-events:none}#comparison i:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);background:white;color:black;padding:.25rem .4rem;border-radius:50%}
-.compareLabels{display:flex;justify-content:space-between;width:min(100%,52dvh,540px);margin:auto}
-#camera{position:fixed;inset:0;background:black;z-index:9;touch-action:none}
+#slider{position:relative;width:min(100%,52dvh,540px);aspect-ratio:3/4;margin:auto;background:#000;overflow:hidden;touch-action:none}
+#slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#slider i{position:absolute;top:0;bottom:0;border-left:2px solid white;pointer-events:none}#slider i:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);background:#fff;color:#000;border-radius:50%;padding:.25rem .4rem}
+.sliderLabels{display:flex;justify-content:space-between;width:min(100%,52dvh,540px);margin:auto}
+#camera{position:fixed;z-index:10;inset:0;background:#000;touch-action:none}
 #video,#ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-#shutter{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:72px;height:72px;border:5px double #444;border-radius:50%;background:white}
-dialog{width:min(92vw,620px);max-height:84dvh;overflow:auto;color:inherit;background:#182230;border:1px solid #52627b;border-radius:12px}dialog::backdrop{background:#000b}input[type=number]{width:7rem}
-body.demo footer,body.demo #message{display:none}
-
-    /* V44: 撮影画面の外で、スクロールしても見つかるメニュー入口 */
-    #top {
-      position: sticky;
-      top: 0;
-      z-index: 5;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: .5rem;
-      min-height: calc(44px + env(safe-area-inset-top));
-      height: auto;
-      padding: env(safe-area-inset-top) .75rem 0;
-      border: 0;
-      border-bottom: 1px solid #40516a;
-      border-radius: 0;
-      background: #182331;
-      color: #fff;
-      font-size: .8rem;
-    }
-    #top .menu-dot {
-      width: .65rem;
-      height: .65rem;
-      flex: 0 0 .65rem;
-      border: 1px solid #fff;
-      border-radius: 50%;
-      background: #fff;
-    }
-    #top[aria-expanded="true"] .menu-dot { background: transparent; }
-    #top:focus-visible { outline: 2px solid #a9d8ff; outline-offset: -3px; }
-    #nav {
-      position: sticky;
-      top: calc(44px + env(safe-area-inset-top));
-      z-index: 5;
-    }
-    #app[inert] #top, #app[inert] #nav { visibility: hidden; }
-  
+#shutter{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:72px;height:72px;border:5px double #444;border-radius:50%;background:#fff}
+#closeCamera{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px}
+dialog{width:min(92vw,620px);max-height:84dvh;overflow:auto;color:inherit;background:#182230;border:1px solid #52627b;border-radius:12px}dialog::backdrop{background:#000b}
+input[type=number]{width:7rem}.danger{color:#ffb8b8}body.demo footer,body.demo #message{display:none}#app[inert] #dot{visibility:hidden}
 </style>
 </head>
 <body>
 <div id="app">
-  <button type="button" id="top" aria-label="メニューを開閉" aria-controls="nav" aria-expanded="false"><span class="menu-dot" aria-hidden="true"></span><span>メニュー</span></button>
+  <button id="dot" type="button" aria-label="メニューを開閉" aria-controls="nav" aria-expanded="false"><span aria-hidden="true"></span></button>
   <nav id="nav" aria-label="画面切り替え" hidden>
-    <button data-page="1">撮影</button> <button data-page="2">確認</button>
-    <button data-page="3">解析</button> <button data-page="4">再生</button>
-    <button id="helpButton">使い方</button> <button id="demoButton">デモ</button>
+    <button data-page="1">撮影</button><button data-page="2">確認</button><button data-page="3">解析</button><button data-page="4">再生</button><button id="demo">デモ</button><button id="helpButton">使い方</button>
   </nav>
   <main>
     <p id="message" role="status" hidden></p>
     <section id="p1" aria-label="撮影">
       <div class="bar"><select id="shotSet" aria-label="撮影セット"></select><button id="add">＋ アフター</button></div>
-      <div class="grid" id="frames"></div>
+      <div id="frames" class="grid"></div>
     </section>
     <section id="p2" aria-label="確認" hidden><div id="gallery"></div></section>
     <section id="p3" aria-label="解析" hidden>
@@ -91,18 +53,19 @@ body.demo footer,body.demo #message{display:none}
     </section>
     <section id="p4" aria-label="再生・プレゼン" hidden><div id="playControls"></div><div id="playStage"></div></section>
   </main>
-  <footer><button id="filesButton">記録セット・JPEG</button>　<a id="licenseLink" href="#licenses">ライセンス</a></footer>
+  <footer><button id="filesButton">記録セット・JPEG</button></footer>
 </div>
 <div id="camera" hidden>
   <video id="video" muted playsinline></video><img id="ghost" alt="" hidden>
-  <button id="shutter" aria-label="撮影" disabled></button>
+  <button id="closeCamera" aria-label="カメラを閉じる">閉じる</button><button id="shutter" aria-label="撮影" disabled></button>
 </div>
 <dialog id="help">
   <h2>使い方</h2>
-  <p>上端をタップすると帯が開きます。撮影・確認・解析・再生は帯から移動します。</p>
-  <p>撮影はビフォーまたはアフターを選び、方向の枠をタップしてください。Safariの許可に応答するとカメラが開きます。映像を下になぞると閉じ、左右になぞると重ね写真の濃さが変わります。</p>
-  <p>再生では、同じ方向でそろった写真をまず横に並べます。画面内で4つの見せ方を切り替えられます。デモでは、選んだ比較のまま操作を隠します。</p>
-  <p>解析では点をドラッグして補正します。cm表示には身長と各写真の頭頂・足底の指定が必要です。結果は写真上の推定値です。</p>
+  <p>画面上中央の白い点をタップすると、メニューが開きます。</p>
+  <p>撮影：ビフォー／アフターを選び、方向の枠をタップします。写真が入った枠を押して撮影すると、その枠だけ撮り直せます。カメラ映像を左右になぞると、重ね写真の濃さが変わります。</p>
+  <p>確認：写真を開くと、その1枚を削除できます。</p>
+  <p>再生：同じ方向でそろった写真を自動で並べます。デモは比較を変えず、操作を隠します。</p>
+  <p>解析：点をドラッグします。cm表示には身長と頭頂・足底の指定が必要です。測定値は写真上の推定値です。</p>
   <form method="dialog"><button>閉じる</button></form>
 </dialog>
 <dialog id="filesDialog">
@@ -112,240 +75,203 @@ body.demo footer,body.demo #message{display:none}
   <div class="bar"><label>読み込む <input id="files" type="file" accept="image/jpeg,.jpg,.jpeg" multiple></label></div>
   <div class="bar"><select id="exportPick" aria-label="書き出す写真"></select><select id="exportKind" aria-label="画像の種類"><option value="original">撮影原本</option><option value="plain">表示用（点なし）</option><option value="dotted">点あり</option><option value="fixed">補正後</option></select><button id="download">JPEGを保存</button></div>
   <p id="fileMessage" role="status"></p>
-  <p>Dental Xで正立画像を表示する場合は「表示用（点なし）」などを使います。再保存で印が消える場合に備え、原本JPEGも別に保管してください。印には身長や点の位置が暗号化されずに含まれます。</p>
-  <form method="dialog"><button>閉じる</button></form>
-</dialog>
-<dialog id="licenses">
-  <h2>オープンソースライセンス</h2>
-  <p>Google MediaPipe Tasks Vision 0.10.14（JavaScript・WASM）：Apache-2.0。<a href="https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.14" target="_blank" rel="noopener noreferrer">パッケージ情報</a>／<a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">ライセンス全文</a></p>
-  <p>Pose Landmarker Lite（float16・配布版1）は別配布のモデルです。再配布条件はパッケージとは別に確認してください。<a href="https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker" target="_blank" rel="noopener noreferrer">モデル情報</a></p>
+  <p>書き出したJPEGには身長や姿勢点などの復元情報が暗号化されずに含まれます。</p>
+  <p><a href="https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.14" target="_blank" rel="noopener">MediaPipe Tasks Vision（Apache-2.0）</a> ／ <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker" target="_blank" rel="noopener">姿勢解析モデル</a></p>
   <form method="dialog"><button>閉じる</button></form>
 </dialog>
 <script>
 'use strict';
-const $=id=>document.getElementById(id);
-const D=['正面','右側面','左側面','背面'];
+const $=id=>document.getElementById(id), D=['正面','右側面','左側面','背面'], dirs=[0,1,2,3];
 const K=[['plain','素の写真'],['dotted','点あり'],['fixed','補正後']];
-const radians=Math.PI/180, finite=Number.isFinite;
-const clip=(x,a,b)=>Math.max(a,Math.min(b,x));
-const now=()=>new Date().toISOString();
-const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
-const slot=(n,d)=>n+':'+d;
-const group=n=>n===0?'ビフォー':n<0?'単体':'アフター'+n;
+const finite=Number.isFinite, clip=(x,a,b)=>Math.max(a,Math.min(b,x)), rad=Math.PI/180;
+const now=()=>new Date().toISOString(), uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+const slot=(n,d)=>n+':'+d, group=n=>n===0?'ビフォー':n<0?'単体':'アフター'+n;
 const title=p=>p.n<0?'単体・'+p.at.slice(0,19):group(p.n)+'・'+D[p.d];
-const clone=a=>a?.map(x=>({...x}))||null;
 const fresh=()=>({id:uid(),at:now(),height:null,max:0,photos:{}});
-const E=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;};
-function B(txt,fn,on){const b=E('button',txt);b.type='button';b.onclick=fn;if(on!==undefined)b.setAttribute('aria-pressed',String(on));return b;}
-function fill(el,items,v){el.replaceChildren(...items.map(([id,label])=>{const o=E('option',label);o.value=id;return o;}));if(items.some(([id])=>String(id)===String(v)))el.value=v;}
-function labeledSelect(label,items,v,fn){const l=E('label',label+' '),s=E('select');fill(s,items,v);s.onchange=()=>fn(s.value);l.append(s);return l;}
+const copy=a=>a?.map(p=>({...p}))||null;
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
+function button(t,fn,on){const b=el('button',t);b.type='button';b.onclick=fn;if(on!==undefined)b.setAttribute('aria-pressed',String(on));return b;}
+function fill(s,items,v){s.replaceChildren(...items.map(([id,t])=>{const o=el('option',t);o.value=id;return o;}));if(items.some(([id])=>String(id)===String(v)))s.value=v;}
+function select(t,items,v,fn){const l=el('label',t+' '),s=el('select');fill(s,items,v);s.onchange=()=>fn(s.value);l.append(s);return l;}
 const urls=new WeakMap();
 function url(b){if(!urls.has(b))urls.set(b,URL.createObjectURL(b));return urls.get(b);}
-function free(p){for(const k of ['plain','dotted','fixed']){const b=p?.[k];if(b&&urls.has(b)){URL.revokeObjectURL(urls.get(b));urls.delete(b);}}}
-function image(b,alt){const i=E('img');i.src=url(b);i.alt=alt;return i;}
+function release(p){for(const k of ['original','plain','dotted','fixed']){const b=p?.[k];if(b&&urls.has(b)){URL.revokeObjectURL(urls.get(b));urls.delete(b);}}}
+function image(b,t){const i=el('img');i.src=url(b);i.alt=t;return i;}
 function decode(b){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(b);i.onload=()=>{URL.revokeObjectURL(u);ok(i);};i.onerror=()=>{URL.revokeObjectURL(u);no(Error('JPEGを読み込めませんでした。'));};i.src=u;});}
-function canvas(w,h){const c=E('canvas');c.width=w;c.height=h;return c;}
+function canvas(w,h){const c=el('canvas');c.width=w;c.height=h;return c;}
 function jpeg(c){return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('JPEGを作成できませんでした。')),'image/jpeg',.93));}
-
 let state={active:'',sessions:[]},db=null,ready=false,busy=false,writing=Promise.resolve();
 let page=1,shot=0,detail='',galleryKind='plain',detailKind='plain';
-let demo=false,mode=2,after=null,direction=null,playKind='plain',split=50,visit=false,fullPairGrid=false;
+let demo=false,mode=2,after=null,direction=null,playKind='plain',split=50;
 const S=()=>state.sessions.find(s=>s.id===state.active);
 const P=(n,d)=>S().photos[slot(n,d)];
 const numbers=()=>Array.from({length:S().max+1},(_,n)=>n);
 const entries=()=>Object.entries(S().photos).sort(([,a],[,b])=>(a.n<0?999:a.n)-(b.n<0?999:b.n)||a.d-b.d||a.at.localeCompare(b.at));
 const picks=()=>entries().map(([k,p])=>[k,title(p)]);
-function tell(s){const e=$('filesDialog').open?$('fileMessage'):$('message');e.textContent=s;e.hidden=!s;}
-function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open('posture-camera-v42',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('保存領域が使用中です。'));});}
+function tell(t){const e=$('filesDialog').open?$('fileMessage'):$('message');e.textContent=t;e.hidden=!t;}
+function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open('posture-camera-v42',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('保存領域を開けません。'));});}
 function readDB(){return new Promise((ok,no)=>{const r=db.transaction('data').objectStore('data').get('main');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});}
-function persist(){
-  if(!db){tell('端末内に保存できません。必要な写真はJPEGで書き出してください。');return Promise.resolve(false);}
+function write(data){
+  if(!db)return Promise.resolve(false);
   writing=writing.catch(()=>{}).then(()=>new Promise((ok,no)=>{
-    const t=db.transaction('data','readwrite');t.oncomplete=()=>ok(true);t.onabort=()=>no(t.error);t.objectStore('data').put(state,'main');
-  })).catch(()=>{tell('端末内保存に失敗しました。必要な写真はJPEGで書き出してください。');return false;});
+    const t=db.transaction('data','readwrite');t.oncomplete=()=>ok(true);t.onabort=()=>no(t.error);
+    t.objectStore('data').put(data,'main');
+  })).catch(()=>false);
   return writing;
 }
-function nav(open){$('nav').hidden=!open;$('top').setAttribute('aria-expanded',String(open));}
-$('top').onclick=()=>nav($('nav').hidden);
+async function persist(){const ok=await write(state);if(!ok)tell('端末内保存に失敗しました。必要な写真はJPEGで書き出してください。');return ok;}
+function menu(open){$('nav').hidden=!open;$('dot').setAttribute('aria-expanded',String(open));}
+$('dot').onclick=()=>menu($('nav').hidden);
+document.addEventListener('click',e=>{if(!$('nav').hidden&&!$('nav').contains(e.target)&&!$('dot').contains(e.target))menu(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false);});
 function show(n,asDemo=false){
   if(!ready||cam)return;
-  if(n===4&&!visit){mode=2;after=null;direction=null;playKind='plain';fullPairGrid=false;visit=true;}
   page=n;demo=n===4&&asDemo;document.body.classList.toggle('demo',demo);
   for(let i=1;i<=4;i++)$('p'+i).hidden=i!==n;
-  document.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.page===n)));
-  nav(false);tell('');window.scrollTo(0,0);render();
+  document.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.page===n&&!demo)));
+  $('demo').setAttribute('aria-pressed',String(demo));
+  menu(false);tell('');window.scrollTo(0,0);render();
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>show(+b.dataset.page));
-$('demoButton').onclick=()=>show(4,true);
-$('helpButton').onclick=()=>$('help').showModal();
-$('licenseLink').onclick=e=>{e.preventDefault();$('licenses').showModal();};
-function render(){if(page===1)frames();if(page===2)gallery();if(page===3)analysis();if(page===4)play();}
-function tile(p,caption,kind,fn){
-  const t=fn?B('',fn):E('div');t.className='tile';
-  if(p?.[kind])t.append(image(p[kind],caption));
-  t.append(E('small',caption+(p?.[kind]?'':p?'（この形態なし）':'（未撮影）')));return t;
+$('demo').onclick=()=>show(4,true);
+$('helpButton').onclick=()=>{menu(false);$('help').showModal();};
+function render(){if(page===1)frames();else if(page===2)gallery();else if(page===3)analysis();else play();}
+function tile(p,t,k,fn,suffix=''){
+  const b=fn?button('',fn):el('div');b.className='tile';
+  if(p?.[k])b.append(image(p[k],t));
+  b.append(el('small',t+(p?.[k]?suffix:p?'（この形態なし）':'（未撮影）')));return b;
 }
 function frames(){
   fill($('shotSet'),numbers().map(n=>[n,group(n)]),shot);
-  $('frames').replaceChildren(...D.map((t,d)=>{const b=tile(P(shot,d),t,'plain',()=>startCamera(d));b.classList.add('shot');return b;}));
+  $('frames').replaceChildren(...dirs.map(d=>{const b=tile(P(shot,d),D[d],'plain',()=>startCamera(d),'・タップで撮り直し');b.classList.add('shot');return b;}));
 }
-$('shotSet').onchange=()=>{shot=+$('shotSet').value;frames();};
+$('shotSet').onchange=()=>{if(!busy){shot=+$('shotSet').value;frames();}else $('shotSet').value=shot;};
 $('add').onclick=()=>{if(!ready||busy||cam||S().max>=200)return;shot=++S().max;frames();persist();};
+async function deletePhoto(k){
+  if(busy)return;
+  const s=S(),p=s.photos[k];if(!p||!confirm('「'+title(p)+'」を削除しますか？ この写真の原本・表示用画像・補正データが消えます。'))return;
+  busy=true;
+  try{
+    if(db){const photos={...s.photos};delete photos[k];const next={...state,sessions:state.sessions.map(x=>x===s?{...s,photos}:x)};
+      if(!await write(next)){tell('削除を保存できなかったため、写真は残しました。');return;}}
+    delete s.photos[k];release(p);if(detail===k)detail='';if(editKey===k)editKey='';
+    after=null;direction=null;split=50;render();tell(title(p)+'を削除しました。');
+  }finally{busy=false;drawEditor();}
+}
 function gallery(){
-  const root=$('gallery'),bar=E('div',null,'bar'),p=S().photos[detail];root.replaceChildren(bar);
+  const root=$('gallery'),bar=el('div',null,'bar'),p=S().photos[detail];root.replaceChildren(bar);
   if(p){
-    bar.append(B('一覧へ',()=>{detail='';gallery();}));
-    for(const [k,t] of [...K,['both','同時表示']])bar.append(B(t,()=>{detailKind=k;gallery();},detailKind===k));
-    bar.append(B('この写真を解析',()=>{editKey=detail;show(3);}));
-    root.append(E('h2',title(p)));if(!p.down)root.append(E('p','垂直データなし'));
-    const row=E('div',null,'detail');root.append(row);
+    bar.append(button('一覧へ',()=>{detail='';gallery();}));
+    for(const [k,t] of [...K,['both','同時表示']])bar.append(button(t,()=>{detailKind=k;gallery();},detailKind===k));
+    bar.append(button('この写真を解析',()=>{editKey=detail;show(3);}));
+    root.append(el('h2',title(p)));if(!p.down)root.append(el('p','垂直データなし'));
+    const row=el('div',null,'detail');
     for(const k of detailKind==='both'?['plain','dotted']:[detailKind]){
-      const f=E('figure'),t=K.find(a=>a[0]===k)[1];
-      if(p[k])f.append(image(p[k],t));f.append(E('figcaption',p[k]?t:t+'はありません'));row.append(f);
+      const f=el('figure'),t=K.find(a=>a[0]===k)[1];
+      if(p[k])f.append(image(p[k],t));f.append(el('figcaption',p[k]?t:t+'はありません'));row.append(f);
     }
-    return;
+    const del=button('この写真を削除',()=>deletePhoto(detail));del.className='danger';root.append(row,del);return;
   }
-  for(const [k,t] of K)bar.append(B(t,()=>{galleryKind=k;gallery();},galleryKind===k));
+  for(const [k,t] of K)bar.append(button(t,()=>{galleryKind=k;gallery();},galleryKind===k));
   const item=(k,p,t)=>tile(p,t,galleryKind,p?()=>{detail=k;detailKind=galleryKind;gallery();}:null);
   for(const n of numbers()){
-    const row=E('div',null,'grid');D.forEach((t,d)=>row.append(item(slot(n,d),P(n,d),t)));root.append(E('h3',group(n)),row);
+    const row=el('div',null,'grid');dirs.forEach(d=>row.append(item(slot(n,d),P(n,d),D[d])));root.append(el('h3',group(n)),row);
   }
   const loose=entries().filter(([,p])=>p.n<0);
-  if(loose.length){const row=E('div',null,'grid');for(const [k,p] of loose)row.append(item(k,p,title(p)));root.append(E('h3','単体写真'),row);}
+  if(loose.length){const row=el('div',null,'grid');loose.forEach(([k,p])=>row.append(item(k,p,title(p))));root.append(el('h3','単体写真'),row);}
 }
-
-// 再生画面の操作は共通ナビとは独立。デモでも選択状態と比較位置を維持する。
 function play(){
   const root=$('playStage'),controls=$('playControls');
-  const dirs=D.map((_,d)=>d);
-  const populated=n=>dirs.some(d=>P(n,d)?.plain||P(n,d)?.dotted||P(n,d)?.fixed);
-  const available=n=>dirs.filter(d=>P(0,d)?.[playKind]&&P(n,d)?.[playKind]);
-  const all=numbers().slice(1),actual=all.filter(populated);
-  if(!actual.includes(after))after=actual.find(n=>available(n).length)??actual[0]??null;
-  const matched=after==null?[]:available(after);
-  if(direction==null)direction=matched[0]??dirs.find(d=>P(0,d)?.[playKind])??0;
+  const actual=numbers().slice(1).filter(n=>dirs.some(d=>P(n,d)));
+  const matches=n=>dirs.filter(d=>P(0,d)?.[playKind]&&P(n,d)?.[playKind]);
+  if(!actual.includes(after))after=actual.find(n=>matches(n).length)??actual[0]??null;
+  const matched=after==null?[]:matches(after);
+  direction??=matched[0]??dirs.find(d=>P(0,d)?.[playKind])??0;
   controls.hidden=demo;controls.replaceChildren();root.replaceChildren();
   if(!demo){
-    const tabs=E('div',null,'bar'),row=E('div',null,'bar');
-    for(const [m,t] of [[1,'① 上下2段'],[2,'② 同じ方向で並べる'],[3,'③ 1方向の経過'],[4,'④ 比較スライダー']]){
-      tabs.append(B(t,()=>{mode=m;fullPairGrid=m===2;if(m===4&&!matched.includes(direction)&&matched.length)direction=matched[0];play();},mode===m));
+    const tabs=el('div',null,'bar'),row=el('div',null,'bar');
+    for(const [m,t] of [[1,'上下2段'],[2,'横並び'],[3,'経過'],[4,'スライダー']]){
+      tabs.append(button(t,()=>{mode=m;if(m===4&&matched.length&&!matched.includes(direction))direction=matched[0];play();},mode===m));
     }
-    if(mode!==3)row.append(labeledSelect('アフター',actual.length?actual.map(n=>[n,group(n)]):[['','撮影済みなし']],after,v=>{
-      after=v===''?null:+v;const a=after==null?[]:available(after);
-      if(a.length&&!a.includes(direction))direction=a[0];split=50;play();
+    if(mode!==3&&actual.length)row.append(select('アフター',actual.map(n=>[n,group(n)]),after,v=>{
+      after=+v;const a=matches(after);if(a.length&&!a.includes(direction))direction=a[0];split=50;play();
     }));
-    if(mode>=3)row.append(labeledSelect('方向',D.map((t,i)=>[i,t]),direction,v=>{direction=+v;split=50;play();}));
-    row.append(labeledSelect('写真',K,playKind,v=>{
-      playKind=v;
-      if(mode===4&&after!=null){const a=available(after);if(a.length&&!a.includes(direction))direction=a[0];}
-      play();
-    }));
+    if(mode>=3)row.append(select('方向',dirs.map(d=>[d,D[d]]),direction,v=>{direction=+v;split=50;play();}));
+    row.append(select('写真',K,playKind,v=>{playKind=v;if(mode===4){const a=matches(after);if(a.length&&!a.includes(direction))direction=a[0];}play();}));
     controls.append(tabs,row);
   }
   const t=(n,d,label)=>tile(n==null?null:P(n,d),label,playKind,null);
   if(mode===1){
-    for(const n of [0,after]){
-      const row=E('div',null,'four');dirs.forEach(d=>row.append(t(n,d,D[d])));root.append(E('h3',n==null?'アフター':group(n)),row);
-    }
+    for(const n of [0,after]){const row=el('div',null,'four');dirs.forEach(d=>row.append(t(n,d,D[d])));root.append(el('h3',n==null?'アフター':group(n)),row);}
   }else if(mode===2){
-    const row=E('div',null,'pairs'),shown=fullPairGrid?dirs:(matched.length?matched:dirs);
-    for(const d of shown){
-      const section=E('div'),pair=E('div',null,'pair');
-      pair.append(t(0,d,'ビフォー'),t(after,d,after==null?'アフター':group(after)));
-      section.append(E('h3',D[d]),pair);row.append(section);
+    const row=el('div',null,'pairs');
+    if(!matched.length&&!demo)root.append(el('p','この種類で、同じ方向のビフォーとアフターがそろっていません。'));
+    for(const d of matched.length?matched:dirs){
+      const s=el('section'),pair=el('div',null,'pair');pair.append(t(0,d,'ビフォー'),t(after,d,after==null?'アフター':group(after)));s.append(el('h3',D[d]),pair);row.append(s);
     }
-    if(!demo&&!matched.length)root.append(E('p','この形態で同じ方向の写真がそろっていません。アフター番号、方向、または写真の形態を確認してください。'));
     root.append(row);
   }else if(mode===3){
-    const row=E('div',null,'timeline');for(const n of [0,...actual])row.append(t(n,direction,group(n)));
-    root.append(E('h3',D[direction]),row);
+    const row=el('div',null,'timeline');for(const n of [0,...actual])row.append(t(n,direction,group(n)));root.append(el('h3',D[direction]),row);
   }else{
     const b=P(0,direction)?.[playKind],a=after==null?null:P(after,direction)?.[playKind];
-    if(!b||!a){
-      const row=E('div',null,'pair');row.append(t(0,direction,'ビフォー'),t(after,direction,after==null?'アフター':group(after)));
-      root.append(E('h3',D[direction]),row);
-      if(!demo)root.append(E('p','この方向・形態のビフォーとアフターが必要です。'));return;
-    }
-    const labels=E('div',null,'compareLabels');labels.append(E('span','ビフォー'),E('span',group(after)));
-    const box=E('div');box.id='comparison';box.tabIndex=0;box.setAttribute('role','slider');
-    box.setAttribute('aria-label',D[direction]+'のビフォー／アフター比較');box.setAttribute('aria-valuemin','0');box.setAttribute('aria-valuemax','100');
-    const front=image(b,'ビフォー'),line=E('i');box.append(image(a,group(after)),front,line);root.append(labels,box);
+    if(!a||!b){const row=el('div',null,'pair');row.append(t(0,direction,'ビフォー'),t(after,direction,after==null?'アフター':group(after)));root.append(el('h3',D[direction]),row);return;}
+    const labels=el('div',null,'sliderLabels');labels.append(el('span','ビフォー'),el('span',group(after)));
+    const box=el('div');box.id='slider';box.tabIndex=0;box.setAttribute('role','slider');box.setAttribute('aria-label',D[direction]+'の比較位置');box.setAttribute('aria-valuemin','0');box.setAttribute('aria-valuemax','100');
+    const front=image(b,'ビフォー'),line=el('i');box.append(image(a,group(after)),front,line);root.append(labels,box);
     function move(v){split=clip(v,0,100);front.style.clipPath='inset(0 '+(100-split)+'% 0 0)';line.style.left=split+'%';box.setAttribute('aria-valuenow',String(Math.round(split)));}
     function point(e){const r=box.getBoundingClientRect();move(100*(e.clientX-r.left)/r.width);}
-    box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);point(e);};
-    box.onpointermove=e=>{if(box.hasPointerCapture(e.pointerId))point(e);};
-    box.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(split+(e.key==='ArrowLeft'?-5:5));}};
-    move(split);
+    box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);point(e);};box.onpointermove=e=>{if(box.hasPointerCapture(e.pointerId))point(e);};
+    box.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(split+(e.key==='ArrowLeft'?-5:5));}};move(split);
   }
 }
-
-// カメラのプレビューと原本は回さない。モーションは撮影時の記録にだけ使う。
 const video=$('video'),camBox=$('camera'),shutter=$('shutter'),ghost=$('ghost');
 let cam=null,permissionGranted=false,opacity=.45,gesture=null;
-function screenAngle(){
-  // iOSの旧APIは Screen Orientation API と角度の符号規約が異なる。
-  const a=window.screen.orientation?.angle;
-  return finite(a)?a:finite(window.orientation)?-window.orientation:0;
-}
+function screenAngle(){const a=window.screen.orientation?.angle;return finite(a)?a:finite(window.orientation)?-window.orientation:0;}
 function askMotion(){
-  const api=window.DeviceOrientationEvent;
-  if(!api)return Promise.resolve(false);
+  const api=window.DeviceOrientationEvent;if(!api)return Promise.resolve(false);
   if(permissionGranted||typeof api.requestPermission!=='function')return Promise.resolve(true);
-  try{return api.requestPermission().then(v=>permissionGranted=v==='granted',()=>false);}
-  catch{return Promise.resolve(false);}
+  try{return api.requestPermission().then(v=>permissionGranted=v==='granted',()=>false);}catch{return Promise.resolve(false);}
 }
-function onMotion(e){
-  if(!cam)return;
-  cam.sample=finite(e.beta)&&finite(e.gamma)?{b:e.beta*radians,g:e.gamma*radians,a:screenAngle(),t:performance.now()}:null;
-}
+function onMotion(e){if(cam)cam.sample=finite(e.beta)&&finite(e.gamma)?{b:e.beta*rad,g:e.gamma*rad,a:screenAngle(),t:performance.now()}:null;}
 function downAt(c,w,h){
   const m=c.sample,a=screenAngle();
   if(!c.allowed||!m||m.a!==a||performance.now()-m.t>1500)return null;
   if(w===h||(w>h)!==(Math.abs(Math.round(a/90))%2===1))return null;
-  const x=-Math.cos(m.b)*Math.sin(m.g),y=Math.sin(m.b),l=Math.hypot(x,y),r=a*radians;
+  const x=-Math.cos(m.b)*Math.sin(m.g),y=Math.sin(m.b),l=Math.hypot(x,y),r=a*rad;
   if(l<.35)return null;
   return {x:(x*Math.cos(r)-y*Math.sin(r))/l,y:(x*Math.sin(r)+y*Math.cos(r))/l};
 }
 function closeCamera(c){
-  if(cam!==c)return;
-  cam=null;gesture=null;window.removeEventListener('deviceorientation',onMotion,true);
+  if(!c||cam!==c)return;cam=null;gesture=null;window.removeEventListener('deviceorientation',onMotion,true);
   for(const t of c.stream?.getTracks()||[])t.stop();
-  video.pause();video.srcObject=null;ghost.hidden=true;ghost.removeAttribute('src');
-  camBox.hidden=true;shutter.disabled=true;$('app').inert=false;
+  video.pause();video.srcObject=null;ghost.hidden=true;ghost.removeAttribute('src');camBox.hidden=true;shutter.disabled=true;$('app').inert=false;
 }
+$('closeCamera').onclick=()=>closeCamera(cam);
 async function startCamera(d){
   if(!ready||cam||busy)return;
-  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){tell('カメラが使えません。HTTPSのページをSafariで直接開いてください。');return;}
-  tell('');
-  const c={s:S(),n:shot,d,allowed:false,sample:null,stream:null};
-  cam=c;window.addEventListener('deviceorientation',onMotion,true);
-  const request=askMotion();
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){tell('カメラを使うには、このHTMLをHTTPSで公開し、Safariで直接開いてください。');return;}
+  menu(false);tell('');
+  const c={s:S(),n:shot,d,allowed:false,sample:null,stream:null};cam=c;
+  window.addEventListener('deviceorientation',onMotion,true);
+  const permission=askMotion();
   try{
-    c.allowed=await request;
-    if(cam!==c)return;
+    c.allowed=await permission;if(cam!==c)return;
     const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-    if(cam!==c){for(const t of stream.getTracks())t.stop();return;}
-    c.stream=stream;
-    for(const t of stream.getVideoTracks())t.onended=()=>{if(cam===c){closeCamera(c);tell('カメラが停止しました。');}};
-    const ref=c.n>0?c.s.photos[slot(0,d)]:c.s.photos[slot(0,d)]||Object.values(c.s.photos).filter(p=>p.n===0&&p.plain).sort((a,b)=>b.at.localeCompare(a.at))[0];
+    if(cam!==c){stream.getTracks().forEach(t=>t.stop());return;}c.stream=stream;
+    stream.getVideoTracks().forEach(t=>t.onended=()=>{if(cam===c){closeCamera(c);tell('カメラが停止しました。');}});
+    const ref=c.s.photos[slot(0,d)];
     if(ref?.plain){ghost.src=url(ref.plain);ghost.style.opacity=opacity;ghost.hidden=false;}
-    video.srcObject=stream;camBox.hidden=false;$('app').inert=true;
-    let limit;
-    try{await Promise.race([video.play(),new Promise((_,no)=>limit=setTimeout(()=>no(Error('映像の開始が時間切れになりました。')),8000))]);}
-    finally{clearTimeout(limit);}
-    if(cam!==c)return;
+    camBox.hidden=false;$('app').inert=true;video.srcObject=stream;
+    let timer;try{await Promise.race([video.play(),new Promise((_,no)=>timer=setTimeout(()=>no(Error('映像を開始できませんでした。')),8000))]);}finally{clearTimeout(timer);}
     const end=performance.now()+4000;
     while(cam===c&&video.readyState<2&&performance.now()<end)await new Promise(ok=>setTimeout(ok,60));
     if(cam!==c)return;
-    if(video.readyState<2||!video.videoWidth||!video.videoHeight)throw Error('カメラ映像を取得できませんでした。');
+    if(video.readyState<2||!video.videoWidth||!video.videoHeight)throw Error('映像を取得できませんでした。');
     shutter.disabled=false;ai().catch(()=>{});
-  }catch(e){
-    if(cam!==c)return;closeCamera(c);
-    tell(e.name==='NotAllowedError'?'カメラが許可されていません。Safariのサイト設定を確認してください。':e.message||'カメラを開けませんでした。');
-  }
+  }catch(e){if(cam===c){closeCamera(c);tell(e.name==='NotAllowedError'?'カメラが許可されていません。Safariのサイト設定を確認してください。':e.message||'カメラを開けませんでした。');}}
 }
 camBox.onpointerdown=e=>{
-  if(e.target===shutter||!cam)return;
+  if(e.target.closest('button')||!cam)return;
   camBox.setPointerCapture(e.pointerId);gesture={id:e.pointerId,x:e.clientX,y:e.clientY,opacity,axis:''};
 };
 camBox.onpointermove=e=>{
@@ -354,18 +280,16 @@ camBox.onpointermove=e=>{
   if(!gesture.axis&&Math.max(Math.abs(dx),Math.abs(dy))>14)gesture.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
   if(gesture.axis==='x'&&!ghost.hidden){opacity=clip(gesture.opacity+dx/Math.max(180,camBox.clientWidth),0,.9);ghost.style.opacity=opacity;$('opacity').value=Math.round(opacity*100);}
 };
-camBox.onpointerup=e=>{if(cam&&gesture?.id===e.pointerId&&gesture.axis==='y'&&e.clientY-gesture.y>65)closeCamera(cam);gesture=null;};
+camBox.onpointerup=e=>{if(gesture?.id===e.pointerId&&gesture.axis==='y'&&e.clientY-gesture.y>65)closeCamera(cam);gesture=null;};
 camBox.onpointercancel=()=>gesture=null;
 $('opacity').oninput=()=>{opacity=+$('opacity').value/100;ghost.style.opacity=opacity;};
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&cam)closeCamera(cam);});
-window.addEventListener('pagehide',()=>{if(cam)closeCamera(cam);});
+window.addEventListener('keydown',e=>{if(e.key==='Escape')closeCamera(cam);});
+window.addEventListener('pagehide',()=>closeCamera(cam));
 function leveled(i,down){
-  const w=i.naturalWidth||i.width,h=i.naturalHeight||i.height;
   if(!down)return i;
-  const r=Math.atan2(down.x,down.y),a=Math.abs(Math.cos(r)),b=Math.abs(Math.sin(r)),ratio=.75;
-  const h1=Math.max(1,Math.floor(Math.min(w/(ratio*a+b),h/(ratio*b+a),1200))-2);
-  const w1=Math.max(1,Math.floor(h1*ratio)),c=canvas(w1,h1),ctx=c.getContext('2d');
-  ctx.translate(w1/2,h1/2);ctx.rotate(r);ctx.drawImage(i,-w/2,-h/2);return c;
+  const w=i.naturalWidth||i.width,h=i.naturalHeight||i.height,r=Math.atan2(down.x,down.y),a=Math.abs(Math.cos(r)),b=Math.abs(Math.sin(r)),ratio=.75;
+  const h1=Math.max(1,Math.floor(Math.min(w/(ratio*a+b),h/(ratio*b+a),1200))-2),w1=Math.max(1,Math.floor(h1*ratio));
+  const c=canvas(w1,h1),ctx=c.getContext('2d');ctx.translate(w1/2,h1/2);ctx.rotate(r);ctx.drawImage(i,-w/2,-h/2);return c;
 }
 shutter.onclick=async()=>{
   const c=cam;if(!c||busy||shutter.disabled||video.readyState<2)return;
@@ -373,25 +297,17 @@ shutter.onclick=async()=>{
   try{
     const w=video.videoWidth,h=video.videoHeight,down=downAt(c,w,h),raw=canvas(w,h),at=now();
     raw.getContext('2d').drawImage(video,0,0);closeCamera(c);
-    const bytes=await jpeg(raw),k=slot(c.n,c.d);
-    const p={n:c.n,d:c.d,at,down,rev:0,original:null,plain:null,dotted:null,fixed:null,pts:null,fix:null,cal:null};
+    const bytes=await jpeg(raw),k=slot(c.n,c.d),view=leveled(raw,down);
+    const p={n:c.n,d:c.d,at,down,rev:0,original:null,plain:down?await jpeg(view):bytes,dotted:null,fixed:null,pts:null,fix:null,cal:null};
     p.original=mark(bytes,metadata(c.s,k,p,'original'));
-    // 原本を先に保存し、表示用の回転結果は別JPEGとして管理する。
-    free(c.s.photos[k]);c.s.photos[k]=p;p.plain=bytes;
-    await persist();
-    const view=leveled(raw,down);
-    if(down)p.plain=await jpeg(view);
-    if(page===1)frames();else render();
-    tell('撮影しました。AIで解析中…');
-    let error=false;
-    try{p.pts=await detect(view);if(p.pts)p.dotted=await pointsJPEG(view,p.pts);}
-    catch{error=true;}
+    release(c.s.photos[k]);c.s.photos[k]=p;after=null;direction=null;split=50;render();
+    if(await persist())tell('撮影しました。AIで解析中…');
+    let failed=false;try{p.pts=await detect(view);if(p.pts)p.dotted=await pointsJPEG(view,p.pts);}catch{failed=true;}
     render();
-    if(await persist())tell((p.dotted?'原本と点あり写真を保存しました。':error?'原本を保存しました。AI解析に失敗しました。':'原本を保存しました。姿勢点は検出されませんでした。')+(down?'':'\n垂直データなし。表示時に回転しません。'));
-  }catch(e){if(cam===c)closeCamera(c);tell(e.message||'撮影処理に失敗しました。');}
+    if(await persist())tell((p.dotted?'写真と姿勢点を保存しました。':failed?'写真を保存しました。AI解析に失敗しました。':'写真を保存しました。姿勢点は検出されませんでした。')+(down?'':'\n垂直データなし。表示時に回転しません。'));
+  }catch(e){closeCamera(c);tell(e.message||'撮影処理に失敗しました。');}
   finally{busy=false;drawEditor();}
 };
-
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 const lines=[[0,1],[1,2],[2,3],[3,7],[0,4],[4,5],[5,6],[6,8],[9,10],[11,12],[11,13],[13,15],[15,17],[15,19],[15,21],[17,19],[12,14],[14,16],[16,18],[16,20],[16,22],[18,20],[11,23],[12,24],[23,24],[23,25],[24,26],[25,27],[26,28],[27,29],[28,30],[29,31],[30,32],[27,31],[28,32]];
@@ -400,8 +316,7 @@ function ai(){
   if(!loading)loading=(async()=>{
     const m=await import(CDN+'/vision_bundle.mjs');
     return m.PoseLandmarker.createFromOptions(await m.FilesetResolver.forVisionTasks(CDN+'/wasm'),{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'IMAGE',numPoses:1});
-  })().catch(e=>{loading=null;throw e;});
-  return loading;
+  })().catch(e=>{loading=null;throw e;});return loading;
 }
 async function detect(c){
   let timer;
@@ -412,154 +327,118 @@ async function detect(c){
   }finally{clearTimeout(timer);}
 }
 function points(ctx,a,w,h){
-  if(!a)return;
-  ctx.strokeStyle='#40dfff';ctx.lineWidth=Math.max(2,w*.003);ctx.beginPath();
+  if(!a)return;ctx.strokeStyle='#40dfff';ctx.lineWidth=Math.max(2,w*.003);ctx.beginPath();
   for(const [i,j] of lines){ctx.moveTo(a[i].x*w,a[i].y*h);ctx.lineTo(a[j].x*w,a[j].y*h);}
   ctx.stroke();ctx.fillStyle='#ffdf58';
-  for(const q of a){ctx.beginPath();ctx.arc(q.x*w,q.y*h,Math.max(3,w*.006),0,Math.PI*2);ctx.fill();}
+  for(const q of a){ctx.beginPath();ctx.arc(q.x*w,q.y*h,Math.max(3,w*.006),0,2*Math.PI);ctx.fill();}
 }
 function pointsJPEG(i,a){
-  const w=i.naturalWidth||i.width,h=i.naturalHeight||i.height,c=canvas(w,h),ctx=c.getContext('2d');
-  ctx.drawImage(i,0,0);points(ctx,a,w,h);return jpeg(c);
+  const w=i.naturalWidth||i.width,h=i.naturalHeight||i.height,c=canvas(w,h),ctx=c.getContext('2d');ctx.drawImage(i,0,0);points(ctx,a,w,h);return jpeg(c);
 }
-
 let editKey='',editImage=null,editPoints=null,cal=null,step=0,drag=null,editVersion=0;
 const editor=$('editor');
-function analysis(){
-  const a=picks();fill($('analysisPick'),a.length?a:[['','写真がありません']],editKey);
-  editKey=$('analysisPick').value;$('height').value=S().height??'';loadEditor();
-}
+function analysis(){const a=picks();fill($('analysisPick'),a.length?a:[['','写真がありません']],editKey);editKey=$('analysisPick').value;$('height').value=S().height??'';loadEditor();}
 $('analysisPick').onchange=()=>{editKey=$('analysisPick').value;loadEditor();};
-$('height').onchange=()=>{
-  const v=$('height').valueAsNumber;S().height=finite(v)&&v>=30&&v<=300?v:null;
-  $('height').value=S().height??'';persist();drawEditor();
-};
+$('height').onchange=()=>{if(busy){$('height').value=S().height??'';return;}const v=$('height').valueAsNumber;S().height=finite(v)&&v>=30&&v<=300?v:null;$('height').value=S().height??'';persist();drawEditor();};
 async function loadEditor(){
   const v=++editVersion,p=S().photos[editKey];editImage=null;editPoints=null;cal=null;step=0;drag=null;editor.hidden=true;
-  for(const id of ['calibrate','redetect','reset','save'])$(id).disabled=true;
-  $('metrics').textContent=p?.plain?'読み込み中…':p?'解析には原本か点なしのJPEGが必要です。':'写真を選んでください。';
+  for(const k of ['calibrate','redetect','reset','save'])$(k).disabled=true;
+  $('metrics').textContent=p?.plain?'読み込み中…':p?'解析には点なしの写真が必要です。':'写真を選んでください。';
   if(!p?.plain)return;
   try{
     const i=await decode(p.plain);if(v!==editVersion||page!==3)return;
-    editImage=i;editPoints=clone(p.fix||p.pts);cal=clone(p.cal);
-    const z=Math.min(1,1200/Math.max(i.naturalWidth,i.naturalHeight));
-    editor.width=Math.max(1,Math.round(i.naturalWidth*z));editor.height=Math.max(1,Math.round(i.naturalHeight*z));editor.hidden=false;drawEditor();
+    editImage=i;editPoints=copy(p.fix||p.pts);cal=copy(p.cal);
+    const z=Math.min(1,1200/Math.max(i.naturalWidth,i.naturalHeight));editor.width=Math.max(1,Math.round(i.naturalWidth*z));editor.height=Math.max(1,Math.round(i.naturalHeight*z));editor.hidden=false;drawEditor();
   }catch(e){if(v===editVersion)$('metrics').textContent=e.message;}
 }
-function metricText(p,w,h){
-  const out=[];
+function metrics(p,w,h){
+  const a=editPoints,out=[];
   if(!p.down)out.push('垂直基準未確認：写真の縦・横を基準にした参考値です。');
-  if(!editPoints)return [...out,'姿勢点がありません。「AIで再解析」を試してください。'].join('\n');
-  const a=editPoints;
-  const mid=(i,j)=>({x:(a[i].x+a[j].x)/2,y:(a[i].y+a[j].y)/2});
-  const s=mid(11,12),b=mid(23,24),dy=(b.y-s.y)*h;
-  function lr(n,u){return Math.abs(n)<.05?'0.0 '+u:'画面'+(n<0?'左':'右')+'へ '+Math.abs(n).toFixed(1)+' '+u;}
+  if(!a)return [...out,'姿勢点がありません。「AIで再解析」を試してください。'].join('\n');
+  const mid=(i,j)=>({x:(a[i].x+a[j].x)/2,y:(a[i].y+a[j].y)/2}),s=mid(11,12),b=mid(23,24),dy=(b.y-s.y)*h;
+  const lr=(n,u)=>Math.abs(n)<.05?'0.0 '+u:'画面'+(n<0?'左':'右')+'へ '+Math.abs(n).toFixed(1)+' '+u;
   function line(i,j,cm){
-    let l=a[i],r=a[j];if(l.x>r.x)[l,r]=[r,l];
-    if(r.x-l.x<.015)return '算出対象外';
-    const y=(r.y-l.y)*h,n=cm?y*cm:Math.atan2(y,(r.x-l.x)*w)/radians;
+    let l=a[i],r=a[j];if(l.x>r.x)[l,r]=[r,l];if(r.x-l.x<.015)return '算出対象外';
+    const y=(r.y-l.y)*h,n=cm?y*cm:Math.atan2(y,(r.x-l.x)*w)/rad;
     return Math.abs(n).toFixed(1)+(cm?' cm':'°')+(Math.abs(n)<.05?'':'（画面右が'+(n<0?'上':'下')+'）');
   }
-  out.push('体幹中心線：'+(dy>h*.025?lr(Math.atan2((s.x-b.x)*w,dy)/radians,'°'):'算出対象外'),
-    '肩の傾き：'+line(11,12),'骨盤の傾き：'+line(23,24));
+  out.push('体幹中心線：'+(dy>h*.025?lr(Math.atan2((s.x-b.x)*w,dy)/rad,'°'):'算出対象外'),'肩の傾き：'+line(11,12),'骨盤の傾き：'+line(23,24));
   if(S().height&&cal?.length===2&&cal[1].y-cal[0].y>.05){
     const cm=S().height/((cal[1].y-cal[0].y)*h);
     out.push('鼻の位置：骨盤中心から '+lr((a[0].x-b.x)*w*cm,'cm'),'肩の高さの差：'+line(11,12,cm),'骨盤の高さの差：'+line(23,24,cm));
   }else out.push('cm表示には身長と頭頂・足底の指定が必要です。');
-  out.push('写真上の2D推定値です。左右は画面上の向きです。');return out.join('\n');
+  return [...out,'写真上の2D推定値です。左右は画面上の向きです。'].join('\n');
 }
 function drawEditor(){
-  if(page!==3||!editImage)return;
-  const p=S().photos[editKey];if(!p)return;
+  if(page!==3||!editImage)return;const p=S().photos[editKey];if(!p)return;
   const w=editor.width,h=editor.height,x=editor.getContext('2d');x.drawImage(editImage,0,0,w,h);
   if(p.down&&editPoints){const x0=(editPoints[23].x+editPoints[24].x)*w/2;x.save();x.strokeStyle='#55f39a';x.setLineDash([7,6]);x.beginPath();x.moveTo(x0,0);x.lineTo(x0,h);x.stroke();x.restore();}
   points(x,editPoints,w,h);x.fillStyle='#55f39a';for(const q of cal||[])x.fillRect(q.x*w-4,q.y*h-4,8,8);
-  $('metrics').textContent=(step===1?'頭頂をタップしてください。\n':step===2?'足底をタップしてください。\n':'')+metricText(p,w,h);
+  $('metrics').textContent=(step===1?'頭頂をタップしてください。\n':step===2?'足底をタップしてください。\n':'')+metrics(p,w,h);
   $('calibrate').disabled=busy;$('redetect').disabled=busy;$('reset').disabled=busy||!p.pts;$('save').disabled=busy||!!step||(!editPoints&&!cal);
 }
 function editorPos(e){const r=editor.getBoundingClientRect();return {x:clip((e.clientX-r.left)/r.width,0,1),y:clip((e.clientY-r.top)/r.height,0,1),w:r.width,h:r.height};}
 $('calibrate').onclick=()=>{cal=[];step=1;drawEditor();};
 editor.onpointerdown=e=>{
   if(busy||drag)return;const {x,y,w,h}=editorPos(e);
-  if(step){
-    if(step===1){cal=[{x,y}];step=2;}else if(y-cal[0].y>.05){cal.push({x,y});step=0;}else{tell('足底は頭頂より下を指定してください。');return;}
-    drawEditor();return;
-  }
-  let index=-1,min=26;
-  editPoints?.forEach((p,i)=>{const z=Math.hypot((x-p.x)*w,(y-p.y)*h);if(z<min){min=z;index=i;}});
+  if(step){if(step===1){cal=[{x,y}];step=2;}else if(y-cal[0].y>.05){cal.push({x,y});step=0;}else{tell('足底は頭頂より下を指定してください。');return;}drawEditor();return;}
+  let index=-1,min=26;editPoints?.forEach((p,i)=>{const z=Math.hypot((x-p.x)*w,(y-p.y)*h);if(z<min){min=z;index=i;}});
   if(index>=0){drag={id:e.pointerId,index};editor.setPointerCapture(e.pointerId);}
 };
 editor.onpointermove=e=>{if(drag?.id===e.pointerId&&editPoints){const {x,y}=editorPos(e);editPoints[drag.index]={x,y};drawEditor();}};
 editor.onpointerup=editor.onpointercancel=editor.onlostpointercapture=()=>drag=null;
-$('reset').onclick=()=>{editPoints=clone(S().photos[editKey]?.pts);drawEditor();};
+$('reset').onclick=()=>{editPoints=copy(S().photos[editKey]?.pts);drawEditor();};
 $('redetect').onclick=async()=>{
-  if(busy||!editImage)return;const p=S().photos[editKey],i=editImage,v=editVersion;
-  const c=canvas(editor.width,editor.height);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
-  busy=true;drawEditor();
+  if(busy||!editImage)return;const p=S().photos[editKey],i=editImage,v=editVersion,c=canvas(editor.width,editor.height);
+  c.getContext('2d').drawImage(i,0,0,c.width,c.height);busy=true;drawEditor();
   try{
     const a=await detect(c);if(!a){tell('姿勢点は検出されませんでした。');return;}
-    const b=await pointsJPEG(i,a);free(p);p.pts=a;p.dotted=b;p.rev=Date.now();
-    if(v===editVersion)editPoints=clone(p.fix||a);
-    if(await persist())tell('AIの点を保存しました。');
-  }catch{tell('AIで再解析できませんでした。');}
-  finally{busy=false;if(page===3)drawEditor();else render();}
+    const b=await pointsJPEG(i,a);release(p);p.pts=a;p.dotted=b;p.rev=Date.now();
+    if(v===editVersion)editPoints=copy(p.fix||a);if(await persist())tell('AIの点を保存しました。');
+  }catch{tell('AIで再解析できませんでした。');}finally{busy=false;if(page===3)drawEditor();else render();}
 };
 $('save').onclick=async()=>{
   if(busy||!editImage||step||(!editPoints&&!cal))return;
-  const p=S().photos[editKey],i=editImage,a=clone(editPoints),c=clone(cal);busy=true;drawEditor();
-  try{
-    const b=a?await pointsJPEG(i,a):null;free(p);p.fixed=b;p.fix=a;p.cal=c;p.rev=Date.now();
-    if(await persist())tell('補正を保存しました。');
-  }catch(e){tell(e.message||'補正を保存できませんでした。');}
-  finally{busy=false;if(page===3)drawEditor();else render();}
+  const p=S().photos[editKey],i=editImage,a=copy(editPoints),c=copy(cal);busy=true;drawEditor();
+  try{const b=a?await pointsJPEG(i,a):null;release(p);p.fixed=b;p.fix=a;p.cal=c;p.rev=Date.now();if(await persist())tell('補正を保存しました。');}
+  catch(e){tell(e.message||'補正を保存できませんでした。');}finally{busy=false;if(page===3)drawEditor();else render();}
 };
-
 const SIGN2='POSTURE-CAMERA/2\n',SIGN1='POSTURE-CAMERA/1\n',enc=new TextEncoder(),dec=new TextDecoder();
-function metadata(s,k,p,kind){
-  return {v:2,sid:s.id,start:s.at,at:p.at,n:p.n,d:p.d,order:p.d,single:p.n<0?k.slice(2):null,kind,down:p.down,crop:'center-3x4-v1',height:s.height,pts:p.pts,fix:p.fix,cal:p.cal,rev:p.rev||0};
-}
+function metadata(s,k,p,kind){return {v:2,sid:s.id,start:s.at,at:p.at,n:p.n,d:p.d,order:p.d,single:p.n<0?k.slice(2):null,kind,down:p.down,crop:'center-3x4-v1',height:s.height,pts:p.pts,fix:p.fix,cal:p.cal,rev:p.rev||0};}
 function mark(b,m){
-  const d=enc.encode(SIGN2+JSON.stringify(m)),len=d.length+2;
-  if(len>65535)throw Error('JPEGの印が大きすぎます。');
-  return new Blob([b.slice(0,2),new Uint8Array([255,239,len>>8,len&255]),d,b.slice(2)],{type:'image/jpeg'});
+  const d=enc.encode(SIGN2+JSON.stringify(m)),n=d.length+2;if(n>65535)throw Error('JPEGの復元情報が大きすぎます。');
+  return new Blob([b.slice(0,2),new Uint8Array([255,239,n>>8,n&255]),d,b.slice(2)],{type:'image/jpeg'});
 }
 const validID=v=>typeof v==='string'&&/^[A-Za-z0-9-]{1,90}$/.test(v);
 const validDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(v)&&finite(Date.parse(v));
 function inspect(u){
   if(u[0]!==255||u[1]!==216)throw Error('JPEG形式ではありません。');
-  let i=2,last=0,m=null;const pieces=[];
+  let i=2,last=0,m=null;const parts=[];
   while(i+3<u.length&&u[i]===255){
     const start=i++;while(u[i]===255)i++;
-    const type=u[i++];if(type===218||type===217)break;
-    if(type===1||(type>=208&&type<=215))continue;
-    const len=(u[i]<<8)|u[i+1];if(len<2||i+len>u.length)break;
+    const type=u[i++];if(type===218||type===217)break;if(type===1||(type>=208&&type<=215))continue;
+    const n=(u[i]<<8)|u[i+1];if(n<2||i+n>u.length)break;
     if(type===239){
-      const prefix=dec.decode(u.subarray(i+2,Math.min(i+len,i+2+SIGN2.length)));
-      if(prefix===SIGN2||prefix===SIGN1){
+      const sig=dec.decode(u.subarray(i+2,Math.min(i+n,i+2+SIGN2.length)));
+      if(sig===SIGN2||sig===SIGN1){
         if(!m){
-          try{m=JSON.parse(dec.decode(u.subarray(i+2+prefix.length,i+len)));}catch{throw Error('JPEGの印が壊れています。');}
-          if(!m||m.v!==(prefix===SIGN2?2:1)||!validID(m.sid)||!validDate(m.start)||!validDate(m.at)||!Number.isInteger(m.n)||m.n< -1||m.n>200||!Number.isInteger(m.d)||m.d<0||m.d>3||!['original','plain','dotted','fixed','corrected'].includes(m.kind)||(m.n<0&&!validID(m.single)))throw Error('JPEGの印が不正です。');
+          try{m=JSON.parse(dec.decode(u.subarray(i+2+sig.length,i+n)));}catch{throw Error('JPEGの復元情報が壊れています。');}
+          if(!m||m.v!==(sig===SIGN2?2:1)||!validID(m.sid)||!validDate(m.start)||!validDate(m.at)||!Number.isInteger(m.n)||m.n< -1||m.n>200||!dirs.includes(m.d)||!['original','plain','dotted','fixed','corrected'].includes(m.kind)||(m.n<0&&!validID(m.single)))throw Error('JPEGの復元情報が不正です。');
         }
-        pieces.push(u.subarray(last,start));last=i+len;
+        parts.push(u.subarray(last,start));last=i+n;
       }
     }
-    i+=len;
+    i+=n;
   }
-  pieces.push(u.subarray(last));return {m,b:new Blob(pieces,{type:'image/jpeg'})};
+  parts.push(u.subarray(last));return {m,b:new Blob(parts,{type:'image/jpeg'})};
 }
 function checkedPoints(a,n){return Array.isArray(a)&&a.length===n&&a.every(q=>q&&finite(q.x)&&finite(q.y)&&q.x>=0&&q.x<=1&&q.y>=0&&q.y<=1)?a.map(q=>({x:q.x,y:q.y})):null;}
-function checkedDown(a){
-  if(!a||!finite(a.x)||!finite(a.y))return null;const l=Math.hypot(a.x,a.y);
-  return l>.99&&l<1.01?{x:a.x/l,y:a.y/l}:null;
-}
+function checkedDown(a){if(!a||!finite(a.x)||!finite(a.y))return null;const l=Math.hypot(a.x,a.y);return l>.99&&l<1.01?{x:a.x/l,y:a.y/l}:null;}
 function fileControls(){
   fill($('sessions'),state.sessions.map((s,i)=>[s.id,'セット '+(i+1)+'：'+new Date(s.at).toLocaleString('ja-JP')]),state.active);
   const a=picks();fill($('exportPick'),a.length?a:[['','写真がありません']],$('exportPick').value);
 }
-function switchSession(id){
-  state.active=id;shot=0;detail='';editKey='';visit=false;
-  after=null;direction=null;mode=2;playKind='plain';fullPairGrid=false;split=50;fileControls();render();
-}
+function switchSession(id){state.active=id;shot=0;detail='';editKey='';mode=2;after=null;direction=null;playKind='plain';split=50;fileControls();render();}
 $('filesButton').onclick=()=>{if(!ready)return;fileControls();$('fileMessage').textContent='';$('filesDialog').showModal();};
 $('sessions').onchange=()=>{if(busy){$('sessions').value=state.active;return;}switchSession($('sessions').value);persist();};
 $('newSession').onclick=()=>{if(busy)return;const s=fresh();state.sessions.push(s);switchSession(s.id);persist();};
@@ -567,12 +446,10 @@ const stamp=s=>s.replace(/\D/g,'').slice(0,17);
 $('download').onclick=async()=>{
   try{
     const s=S(),k=$('exportPick').value,p=s.photos[k],kind=$('exportKind').value;
-    if(!p?.[kind])throw Error('選んだ形態のJPEGがありません。');
-    const base=inspect(new Uint8Array(await p[kind].arrayBuffer())).b;
-    const b=mark(base,metadata(s,k,p,kind)),a=E('a'),u=URL.createObjectURL(b);
+    if(!p?.[kind])throw Error('選んだ種類のJPEGがありません。');
+    const base=inspect(new Uint8Array(await p[kind].arrayBuffer())).b,b=mark(base,metadata(s,k,p,kind)),a=el('a'),u=URL.createObjectURL(b);
     const n=p.n===0?'B':p.n<0?'S':'A'+String(p.n).padStart(3,'0');
-    a.href=u;a.download=stamp(s.at)+'_'+s.id.slice(0,8)+'_'+n+'_'+(p.d+1)+'_'+stamp(p.at)+'_'+kind+'.jpg';
-    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+    a.href=u;a.download=stamp(s.at)+'_'+s.id.slice(0,8)+'_'+n+'_'+(p.d+1)+'_'+stamp(p.at)+'_'+kind+'.jpg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
     tell('Safariのダウンロード先を確認してください。');
   }catch(e){tell(e.message);}
 };
@@ -581,37 +458,33 @@ async function importFile(file){
   const {m,b}=inspect(new Uint8Array(await file.arrayBuffer())),i=await decode(b);
   if(i.naturalWidth*i.naturalHeight>24000000)throw Error('JPEGの画素数が大きすぎます。');
   if(!m){const s=S();s.photos['s:'+uid()]={n:-1,d:0,at:now(),down:null,original:b,plain:b,dotted:null,fixed:null,pts:null,fix:null,cal:null,rev:0};return s.id;}
-  let s=state.sessions.find(s=>s.id===m.sid);const create=!s;
-  if(!s)s={id:m.sid,at:m.start,height:null,max:0,photos:{}};
+  let s=state.sessions.find(x=>x.id===m.sid);const create=!s;if(!s)s={id:m.sid,at:m.start,height:null,max:0,photos:{}};
   const k=m.n<0?'s:'+m.single:slot(m.n,m.d),old=s.photos[k];
   if(old&&Date.parse(old.at)>Date.parse(m.at))return s.id;
-  const same=old?.at===m.at,kind=m.kind==='corrected'?'fixed':m.kind,rev=Number.isSafeInteger(m.rev)&&m.rev>=0?m.rev:0;
-  const p=same?{...old}:{n:m.n,d:m.d,at:m.at,down:checkedDown(m.down),original:null,plain:null,dotted:null,fixed:null,pts:null,fix:null,cal:null,rev:0};
+  const kind=m.kind==='corrected'?'fixed':m.kind,rev=Number.isSafeInteger(m.rev)&&m.rev>=0?m.rev:0;
+  const p=old?.at===m.at?{...old}:{n:m.n,d:m.d,at:m.at,down:checkedDown(m.down),original:null,plain:null,dotted:null,fixed:null,pts:null,fix:null,cal:null,rev:0};
   if(rev>=p.rev){
     if(rev>p.rev){p.dotted=null;p.fixed=null;}
     p.pts=checkedPoints(m.pts,33)||p.pts;p.fix=checkedPoints(m.fix,33)||p.fix;p.cal=checkedPoints(m.cal,2)||p.cal;p.rev=rev;
   }
-  if(kind==='original'){
-    p.down=checkedDown(m.down);p.original=mark(b,metadata(s,k,p,'original'));
-    p.plain=p.down?await jpeg(leveled(i,p.down)):b;
-  }else if(kind==='plain'||rev>=p.rev)p[kind]=b;
+  if(kind==='original'){p.down=checkedDown(m.down);p.original=b;p.plain=p.down?await jpeg(leveled(i,p.down)):b;}
+  else if(kind==='plain'||rev>=p.rev)p[kind]=b;
   if(p.plain&&((!p.dotted&&p.pts)||(!p.fixed&&p.fix))){
     const view=await decode(p.plain);if(!p.dotted&&p.pts)p.dotted=await pointsJPEG(view,p.pts);if(!p.fixed&&p.fix)p.fixed=await pointsJPEG(view,p.fix);
   }
   if(finite(m.height)&&m.height>=30&&m.height<=300&&(s.height==null||kind==='fixed'&&rev>=p.rev))s.height=m.height;
-  free(old);s.photos[k]=p;s.max=Math.max(s.max,p.n);if(create)state.sessions.push(s);return s.id;
+  release(old);s.photos[k]=p;s.max=Math.max(s.max,p.n);if(create)state.sessions.push(s);return s.id;
 }
 $('files').onchange=async e=>{
   const files=[...e.target.files];e.target.value='';if(!files.length||busy)return;
-  busy=true;let id=state.active,ok=0,err=[];
+  busy=true;let id=state.active,ok=0;const errors=[];
   try{
-    for(const f of files){try{id=await importFile(f);ok++;}catch(x){err.push(x.message);}}
-    switchSession(id);if(!ok||await persist())tell(ok+'枚を読み込みました。'+(err.length?'\n失敗 '+err.length+'枚：'+err[0]:''));
+    for(const f of files){try{id=await importFile(f);ok++;}catch(x){errors.push(x.message);}}
+    switchSession(id);if(!ok||await persist())tell(ok+'枚を読み込みました。'+(errors.length?'\n失敗 '+errors.length+'枚：'+errors[0]:''));
   }finally{busy=false;drawEditor();}
 };
 (async()=>{
-  try{db=await openDB();const old=await readDB();if(old?.sessions?.length)state=old;}
-  catch{db=null;}
+  try{db=await openDB();const old=await readDB();if(old?.sessions?.length)state=old;}catch{db=null;}
   if(!state.sessions.length)state.sessions.push(fresh());
   if(!S())state.active=state.sessions[0].id;
   ready=true;show(1);
