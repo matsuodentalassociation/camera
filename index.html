@@ -3,65 +3,82 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>姿勢カメラ V46.9</title>
+<title>姿勢カメラ V47.0</title>
 <style>
 :root{color-scheme:dark;font:16px system-ui;background:#111922;color:#f5f8fc}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0}main{max-width:920px;margin:auto;padding:12px 10px calc(20px + env(safe-area-inset-bottom))}
-header{text-align:center}h1,h2{font-size:1.12rem}h3{font-size:.95rem;margin:14px 0 5px}
-button,input,select{font:inherit;color:inherit;background:#202f40;border:1px solid #53687e;border-radius:9px;padding:8px;min-height:44px;min-width:0}
-button:disabled{opacity:.55}button:focus-visible{outline:2px solid white}
-nav,.tools{display:flex;gap:6px;flex-wrap:wrap}nav{justify-content:center}
-form,label,#peopleList{display:grid;gap:6px}#peopleList{margin-top:8px}#peopleList button{text-align:left}
-#cardPreview{display:block;width:100%;max-height:140px;object-fit:contain}
-.hint,figcaption{color:#bdcede}.status{color:#ffdf9a}.status:empty{display:none}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+main{max-width:920px;margin:auto;padding:12px 10px calc(16px + env(safe-area-inset-bottom))}
+header{text-align:center}
+h1,h2{font-size:1.1rem}
+h3{font-size:.95rem;margin:12px 0 5px}
+button,input,select{font:inherit;color:inherit;background:#202f40;border:1px solid #53687e;border-radius:9px;min-height:44px;min-width:0;padding:8px}
+button:disabled{opacity:.65}
+label,form,#list{display:grid;gap:6px}
+nav,.tools{display:flex;gap:6px;flex-wrap:wrap}
+nav{justify-content:center}
+#list{margin-top:8px}
+#list button{text-align:left}
+#badgePreview{width:100%;max-height:140px;object-fit:contain}
+.status{color:#ffdf9a}
+.status:empty{display:none}
+.dot{width:44px;padding:0;background:none;border:0}
+.dot::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:#fff}
 .grid,.pair,.four{display:grid;gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .four{grid-template-columns:repeat(4,minmax(0,1fr))}
-.historyRow{display:grid;grid-template-columns:44px minmax(0,1fr)}
-.dot{width:44px;border:0;background:none;padding:0}.dot::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:white}
-.frame{position:relative;display:block;width:100%;aspect-ratio:3/4;min-height:0;overflow:hidden;background:#1b2836;border:0;border-radius:7px;padding:0;user-select:none;-webkit-touch-callout:none}
-.frame img,.frame canvas,.frame svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.frame span{position:absolute;bottom:0;left:0;right:0;background:#000b;padding:3px;text-align:center;font-size:clamp(.65rem,2.8vw,.9rem)}
-.empty{display:grid;place-items:center;font-size:.78rem;color:#bdcede}
-.saved{outline:2px solid #8ce5ff}figure{margin:0;min-width:0}figcaption{font-size:clamp(.68rem,2.7vw,.95rem);margin:4px 0}
-.swipe,.wipe{touch-action:none}.wipe{max-width:490px;margin:auto}.wipe i{position:absolute;top:0;bottom:0;width:2px;background:white;pointer-events:none}
-#camera{position:fixed;inset:0;z-index:10;background:black;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 8px calc(10px + env(safe-area-inset-bottom))}
-#cameraStatus{text-align:center;margin:0;min-height:1.4em;font-size:.88rem}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr)}
+.frame{display:block;position:relative;width:100%;aspect-ratio:3/4;min-height:0;padding:0;border:0;border-radius:7px;overflow:hidden;background:#1b2836;user-select:none;-webkit-touch-callout:none}
+.frame img,.frame canvas,.frame svg,.wipeTop{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.frame span{position:absolute;left:0;right:0;bottom:0;background:#000b;text-align:center;padding:2px;font-size:clamp(.65rem,2.7vw,.9rem)}
+.empty{display:grid;place-items:center;text-align:center;font-size:.75rem;color:#bdcede}
+.saved{outline:2px solid #8ce5ff}
+figure{margin:0;min-width:0}
+figcaption{color:#bdcede;font-size:clamp(.68rem,2.7vw,.95rem);margin:4px 0}
+.swipe,.wipe{touch-action:none;user-select:none}
+.wipe{max-width:490px;margin:auto}
+.wipe i{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none}
+#camera{position:fixed;inset:0;z-index:10;background:#000;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 8px calc(10px + env(safe-area-inset-bottom))}
+#cameraBar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#cameraStatus{margin:0;font-size:.85rem}
 #finder{position:relative;min-height:0;display:grid;place-items:center;overflow:hidden}
-#previewBox{position:relative;width:100%;height:100%;overflow:hidden}
-#video,#guide,#marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#video{object-fit:cover}#guide{object-fit:contain;opacity:.27}
-#shutter{justify-self:center;width:66px;height:66px;padding:5px;border:3px solid white;border-radius:50%;background:black}
-#shutter::before{content:"";display:block;width:100%;height:100%;border-radius:50%;background:white}
-#flash{position:absolute;inset:0;background:white;opacity:0;pointer-events:none}
-#flash.on{animation:flash .2s ease-out}@keyframes flash{from{opacity:.6}to{opacity:0}}
+#previewBox{position:relative;overflow:hidden}
+#live,#ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#ghost{opacity:.27}
+#video{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none}
+#shutter{justify-self:center;width:66px;height:66px;padding:5px;border:3px solid #fff;border-radius:50%;background:#000}
+#shutter::before{content:"";display:block;width:100%;height:100%;border-radius:50%;background:#fff}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.on{animation:flash .2s ease-out}
+@keyframes flash{from{opacity:.6}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){#flash.on{animation:none}}
-dialog{max-width:min(92vw,420px);border:1px solid #53687e;border-radius:10px;background:#202f40;color:inherit}dialog::backdrop{background:#0009}
+dialog{max-width:min(92vw,420px);background:#202f40;color:inherit;border:1px solid #53687e;border-radius:10px}
+dialog::backdrop{background:#0009}
 </style>
 </head>
 <body>
 <main id="main">
   <header>
-    <button id="menu" class="dot" aria-label="メニュー" aria-expanded="false"></button>
-    <h1>姿勢カメラ V46.9</h1>
+    <button id="menu" class="dot" aria-label="メニュー" aria-controls="nav" aria-expanded="false"></button>
+    <h1>姿勢カメラ V47.0</h1>
     <nav id="nav" hidden>
-      <button id="toPeople">人物</button><button id="toShoot">撮影</button><button id="toHistory">再生</button><button id="toWipe" hidden>重ねて見る</button>
+      <button id="peopleNav">人物</button><button id="shootNav" hidden>撮影</button><button id="historyNav" hidden>再生</button><button id="wipeNav" hidden>重ねて見る</button>
     </nav>
   </header>
   <p id="message" class="status" role="status"></p>
   <section id="people">
     <h2>新規登録</h2>
-    <label>名札を撮って読み取る（任意）<input id="card" type="file" accept="image/*" capture="environment" disabled></label>
+    <label>名札を撮って読み取る（任意）<input id="badge" type="file" accept="image/*" capture="environment" disabled></label>
     <form id="registerForm">
-      <img id="cardPreview" alt="撮影した名札" hidden>
-      <p id="ocr" class="status" role="status"></p>
-      <label>名前<input id="personName" maxlength="80" required></label>
-      <label>番号<input id="number" inputmode="numeric" maxlength="30" required></label>
+      <img id="badgePreview" alt="撮影した名札" hidden>
+      <p id="ocrStatus" class="status" role="status"></p>
+      <label>名前<input id="name" maxlength="80" autocomplete="off" required></label>
+      <label>番号<input id="number" maxlength="30" inputmode="numeric" autocomplete="off" required></label>
       <button id="register" disabled>この名前と番号で登録</button>
     </form>
     <h2>登録済みの人物</h2>
     <label>人物を探す<input id="search" type="search" placeholder="名前または番号"></label>
-    <div id="peopleList"></div>
+    <div id="list"></div>
   </section>
   <section id="shoot" hidden>
     <h2 id="shootName"></h2>
@@ -69,18 +86,15 @@ dialog{max-width:min(92vw,420px);border:1px solid #53687e;border-radius:10px;bac
       <label>種類<select id="kind"><option value="before">ビフォー</option><option value="after">アフター</option></select></label>
       <label>撮影日<input id="date" type="date" required></label>
     </div>
-    <p class="hint">撮りたい方向をタップ</p>
     <div id="shootGrid" class="grid"></div>
   </section>
   <section id="history" hidden>
     <h2 id="historyName"></h2>
-    <p class="hint">ビフォー写真をタップで1枚比較。列の左端の白い点で4枚比較。写真を長押しで削除。</p>
     <div id="historyList"></div>
   </section>
   <section id="compare" hidden>
     <h2 id="compareName"></h2>
-    <p id="compareHint" class="hint"></p>
-    <div id="comparison"></div>
+    <div id="compareBody"></div>
     <p id="analysisStatus" class="status" role="status"></p>
   </section>
 </main>
@@ -89,289 +103,289 @@ dialog{max-width:min(92vw,420px);border:1px solid #53687e;border-radius:10px;bac
   <form method="dialog" class="tools"><button value="cancel" autofocus>キャンセル</button><button value="delete">削除</button></form>
 </dialog>
 <section id="camera" aria-label="姿勢撮影" hidden>
-  <p id="cameraStatus" class="status" role="status"></p>
+  <div id="cameraBar"><button id="close">閉じる</button><p id="cameraStatus" class="status" role="status"></p></div>
+  <video id="video" muted playsinline autoplay aria-hidden="true"></video>
   <div id="finder"><div id="previewBox">
-    <video id="video" autoplay muted playsinline></video>
-    <img id="guide" alt="" hidden>
-    <canvas id="marks" width="480" height="640" aria-hidden="true"></canvas>
+    <canvas id="live" width="480" height="640" aria-label="撮影プレビュー"></canvas>
+    <img id="ghost" alt="" hidden>
   </div></div>
-  <button id="shutter" aria-label="撮る" disabled></button>
+  <button id="shutter" aria-label="シャッター" disabled></button>
   <div id="flash" aria-hidden="true"></div>
 </section>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const dirs=['正面','背面','左側面','右側面'],order=[0,3,2,1];
-const kinds={before:'ビフォー',after:'アフター'};
-const DEG=Math.PI/180,ASPECT=3/4;
-const uid=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');
-const norm=s=>s.normalize('NFKC').trim().replace(/[ \t]+/g,' ');
-const nameOf=p=>`${p.name}（${p.number}）`;
-const keyOf=r=>r.photoId||`${r.key}:${r.savedAt}`;
-const say=s=>{$('message').textContent=s;};
-const status=s=>{if($('cameraStatus').textContent!==s)$('cameraStatus').textContent=s;};
-function node(tag,text,cls){
+function make(tag,text,cls){
   const e=document.createElement(tag);
   if(text!=null)e.textContent=text;
   if(cls)e.className=cls;
   return e;
 }
+const dirs=['正面','背面','左側面','右側面'],order=[0,3,2,1];
+const kinds={before:'ビフォー',after:'アフター'};
+const RAD=Math.PI/180,ASPECT=3/4;
+const clean=s=>s.normalize('NFKC').trim().replace(/[ \t]+/g,' ');
+const personLabel=p=>`${p.name}（${p.number}）`;
+const photoId=r=>r.photoId||`${r.key}:${r.savedAt}`;
+const uuid=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');
+const say=s=>{$('message').textContent=s;};
+function cameraStatus(s){if($('cameraStatus').textContent!==s)$('cameraStatus').textContent=s;}
 function today(){
-  const d=new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const d=new Date(),pad=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 }
-let db,people=[],person=null,photos=[],view='people',screenUrls=[];
-let cam=null,returning=false,audio,comparison=null,historyY=0,deleteTarget=null;
-let selection=0,registering=false,cardTicket=0,cardURL='',ocrLoader;
+let db,people=[],person=null,photos=[],view='people',selection=0,comparison=null,historyY=0;
+let camera=null,backPending=false,deleteTarget=null,registering=false,badgeJob=0,badgeURL='',audio=null;
+let viewURLs=[];
 function openDB(){
-  return new Promise((resolve,reject)=>{
+  return new Promise((ok,bad)=>{
     const q=indexedDB.open('posture-camera-v465',1);
     q.onupgradeneeded=()=>{
       q.result.createObjectStore('people',{keyPath:'id'}).createIndex('number','number',{unique:true});
       q.result.createObjectStore('photos',{keyPath:'key'}).createIndex('person','personId');
     };
-    q.onsuccess=()=>resolve(q.result);
-    q.onerror=()=>reject(q.error);
-    q.onblocked=()=>reject(new Error('別のタブを閉じてください。'));
+    q.onsuccess=()=>ok(q.result);
+    q.onerror=()=>bad(q.error);
+    q.onblocked=()=>bad(new Error('保存領域を使用中です'));
   });
 }
-function transaction(store,mode,fn){
-  return new Promise((resolve,reject)=>{
-    const tx=db.transaction(store,mode);
+function tx(store,mode,fn){
+  return new Promise((ok,bad)=>{
+    const t=db.transaction(store,mode);
     let value;
-    tx.oncomplete=()=>resolve(value);
-    tx.onabort=()=>reject(tx.error||new Error('保存処理が中断されました'));
+    t.oncomplete=()=>ok(value);
+    t.onabort=()=>bad(t.error||new Error('処理が中断されました'));
     try{
-      const q=fn(tx.objectStore(store));
+      const q=fn(t.objectStore(store));
       q.onsuccess=()=>{value=q.result;};
-      q.onerror=()=>reject(q.error);
-    }catch(e){tx.abort();reject(e);}
+      q.onerror=()=>bad(q.error);
+    }catch(e){t.abort();bad(e);}
   });
 }
-function writeAnalysis(r,analysis,markedPhoto){
-  return new Promise((resolve,reject)=>{
-    const tx=db.transaction('photos','readwrite'),store=tx.objectStore('photos');
-    let updated;
-    tx.oncomplete=()=>resolve(updated);
-    tx.onabort=()=>reject(tx.error||new Error('解析結果を保存できません'));
-    const q=store.get(r.key);
+function saveAnalysis(r,analysis,markedPhoto){
+  return new Promise((ok,bad)=>{
+    const t=db.transaction('photos','readwrite'),s=t.objectStore('photos'),q=s.get(r.key);
+    let result;
+    t.oncomplete=()=>ok(result);
+    t.onabort=()=>bad(t.error||new Error('解析保存に失敗しました'));
     q.onsuccess=()=>{
-      if(!q.result||keyOf(q.result)!==keyOf(r))return;
-      updated={...q.result,analysis,...(markedPhoto?{markedPhoto}:{})};store.put(updated);
+      if(!q.result||photoId(q.result)!==photoId(r))return;
+      result={...q.result,analysis,...(markedPhoto?{markedPhoto}:{})};
+      s.put(result);
     };
   });
 }
-function releaseImages(){
-  for(const u of screenUrls)URL.revokeObjectURL(u);
-  screenUrls=[];
-}
-function urlFor(blob){const u=URL.createObjectURL(blob);screenUrls.push(u);return u;}
-function menu(open){
-  $('nav').hidden=!open;$('menu').setAttribute('aria-expanded',String(open));
-}
+function viewURL(blob){const u=URL.createObjectURL(blob);viewURLs.push(u);return u;}
+function releaseImages(){for(const u of viewURLs)URL.revokeObjectURL(u);viewURLs=[];}
+function menu(open){$('nav').hidden=!open;$('menu').setAttribute('aria-expanded',String(open));}
 function show(next,{focus,restore}={}){
-  view=next;releaseImages();say('');menu(false);
+  view=next;menu(false);say('');releaseImages();
   for(const id of ['people','shoot','history','compare'])$(id).hidden=id!==next;
-  for(const id of ['shootGrid','historyList','comparison'])$(id).replaceChildren();
-  $('toShoot').hidden=$('toHistory').hidden=!person;
-  $('toWipe').hidden=next!=='compare'||comparison?.mode!=='one';
+  for(const id of ['shootGrid','historyList','compareBody'])$(id).replaceChildren();
+  $('shootNav').hidden=$('historyNav').hidden=!person;
+  $('wipeNav').hidden=next!=='compare'||comparison?.mode!=='one';
   if(next==='people')drawPeople();
-  if(next==='shoot'){$('shootName').textContent=nameOf(person);drawShoot();}
-  if(next==='history'){$('historyName').textContent=nameOf(person);drawHistory(focus);}
+  if(next==='shoot'){$('shootName').textContent=personLabel(person);drawShoot();}
+  if(next==='history'){$('historyName').textContent=personLabel(person);drawHistory(focus);}
   if(next==='compare')drawCompare();
   if(restore!=null)window.scrollTo(0,restore);
   else if(!focus)window.scrollTo(0,0);
 }
 $('menu').onclick=()=>menu($('nav').hidden);
-$('toPeople').onclick=()=>{++selection;show('people');};
-$('toShoot').onclick=()=>{if(person)show('shoot');};
-$('toHistory').onclick=()=>{if(person)show('history',{restore:view==='compare'?historyY:undefined});};
-$('toWipe').onclick=()=>{
+$('peopleNav').onclick=()=>{++selection;show('people');};
+$('shootNav').onclick=()=>{if(person)show('shoot');};
+$('historyNav').onclick=()=>{if(person)show('history',{restore:view==='compare'?historyY:undefined});};
+$('wipeNav').onclick=()=>{
   if(view!=='compare'||comparison?.mode!=='one')return;
   comparison.wipe=!comparison.wipe;menu(false);drawCompare();
 };
 function drawPeople(){
-  const q=norm($('search').value).toLowerCase(),root=$('peopleList');
+  const root=$('list'),query=clean($('search').value).toLowerCase();
   root.replaceChildren();
   for(const p of [...people].sort((a,b)=>a.name.localeCompare(b.name,'ja'))){
-    if(q&&!norm(`${p.name} ${p.number}`).toLowerCase().includes(q))continue;
-    const b=node('button',nameOf(p));b.onclick=()=>{if(!registering)openPerson(p);};root.append(b);
+    if(query&&!clean(`${p.name} ${p.number}`).toLowerCase().includes(query))continue;
+    const b=make('button',personLabel(p));
+    b.onclick=()=>{if(!registering)openPerson(p);};root.append(b);
   }
 }
 $('search').oninput=drawPeople;
-async function openPerson(p){
-  const id=++selection;
-  try{
-    const rows=await transaction('photos','readonly',s=>s.index('person').getAll(p.id));
-    if(id!==selection)return;
-    person=p;photos=rows;historyY=0;comparison=null;
-    $('date').value=today();$('kind').value='before';
-    clearCard();show('shoot');
-  }catch{if(id===selection)say('人物の写真を開けませんでした。');}
+function resetBadge(){
+  ++badgeJob;
+  if(badgeURL)URL.revokeObjectURL(badgeURL);
+  badgeURL='';$('badgePreview').hidden=true;$('badgePreview').removeAttribute('src');
+  $('badge').value='';$('ocrStatus').textContent='';$('registerForm').reset();
 }
-function clearCard(){
-  ++cardTicket;
-  if(cardURL)URL.revokeObjectURL(cardURL);
-  cardURL='';$('cardPreview').hidden=true;$('cardPreview').removeAttribute('src');
-  $('registerForm').reset();$('card').value='';$('ocr').textContent='';
+async function openPerson(p){
+  const job=++selection;
+  try{
+    const rows=await tx('photos','readonly',s=>s.index('person').getAll(p.id));
+    if(job!==selection)return;
+    person=p;photos=rows;comparison=null;historyY=0;
+    $('kind').value='before';$('date').value=today();
+    resetBadge();show('shoot');
+  }catch{if(job===selection)say('人物の写真を開けませんでした。');}
 }
 $('registerForm').onsubmit=async e=>{
   e.preventDefault();
   if(!db||registering)return;
-  const name=norm($('personName').value),number=norm($('number').value).replace(/\s+/g,'');
+  const name=clean($('name').value),number=clean($('number').value).replace(/\s+/g,'');
   if(!name||!/^\d{1,30}$/.test(number)){
-    $('ocr').textContent='名前と、数字だけの番号を入力してください。';return;
+    $('ocrStatus').textContent='名前と、数字だけの番号を入力してください。';return;
   }
-  registering=true;++cardTicket;$('register').disabled=$('card').disabled=true;
+  registering=true;++badgeJob;$('register').disabled=$('badge').disabled=true;
   try{
-    const p={id:uid(),name,number};
-    await transaction('people','readwrite',s=>s.add(p));
-    people.push(p);await openPerson(p);
+    const p={id:uuid(),name,number};
+    await tx('people','readwrite',s=>s.add(p));people.push(p);await openPerson(p);
   }catch(e){
     if(e.name==='ConstraintError'){
-      try{people=await transaction('people','readonly',s=>s.getAll());drawPeople();}catch{}
-      $('ocr').textContent='この番号は登録済みです。人物一覧から選んでください。';
-    }else $('ocr').textContent='登録できませんでした。入力内容は残っています。';
-  }finally{registering=false;$('register').disabled=$('card').disabled=false;}
+      try{people=await tx('people','readonly',s=>s.getAll());drawPeople();}catch{}
+      $('ocrStatus').textContent='この番号は登録済みです。人物一覧から選んでください。';
+    }else $('ocrStatus').textContent='登録できませんでした。入力内容は残っています。';
+  }finally{registering=false;$('register').disabled=$('badge').disabled=false;}
 };
-function loadImage(src){
-  return new Promise((resolve,reject)=>{
-    const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('画像を開けません'));
-    img.src=src;
+function decodeURL(url){
+  return new Promise((ok,bad)=>{
+    const img=new Image();img.onload=()=>ok(img);img.onerror=()=>bad(new Error('画像を開けません'));img.src=url;
   });
 }
 async function decode(blob){
   const u=URL.createObjectURL(blob);
-  try{return await loadImage(u);}finally{URL.revokeObjectURL(u);}
+  try{return await decodeURL(u);}finally{URL.revokeObjectURL(u);}
 }
-function loadScript(src,test){
-  if(test())return Promise.resolve();
-  return new Promise((resolve,reject)=>{
-    const s=node('script'),timer=setTimeout(fail,15000);
-    function fail(){clearTimeout(timer);s.remove();reject(new Error('読み込み失敗'));}
-    s.src=src;s.onload=()=>{if(test()){clearTimeout(timer);resolve();}else fail();};s.onerror=fail;
-    document.head.append(s);
-  });
-}
-function timeLimit(p,ms){
+function timeout(p,ms){
   let timer;
-  return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('タイムアウト')),ms);})])
+  return Promise.race([p,new Promise((_,bad)=>{timer=setTimeout(()=>bad(new Error('タイムアウト')),ms);})])
     .finally(()=>clearTimeout(timer));
 }
+function loadScript(url,ready){
+  if(ready())return Promise.resolve();
+  return new Promise((ok,bad)=>{
+    const s=make('script'),timer=setTimeout(fail,15000);
+    function fail(){clearTimeout(timer);s.remove();bad(new Error('読み込みに失敗しました'));}
+    s.onload=()=>{if(ready()){clearTimeout(timer);ok();}else fail();};
+    s.onerror=fail;s.src=url;document.head.append(s);
+  });
+}
 const ocrRoot='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';
-function parseCard(text){
-  const rows=text.split(/\r?\n/).map(norm).filter(Boolean);
-  const nt=/^(?:氏\s*名|お?\s*名\s*前|name)\s*[:：]?\s*/i;
-  const it=/(?:番\s*号|\bno\.?(?![a-z])|\bid\b)\s*[:：#]?\s*/i;
+let ocrLoader;
+function parseBadge(text){
+  const rows=text.split(/\r?\n/).map(clean).filter(Boolean);
+  const nameTag=/^(?:氏\s*名|お?\s*名\s*前|name)\s*[:：]?\s*/i;
+  const numberTag=/(?:番\s*号|\bno\.?(?![a-z])|\bid\b)\s*[:：#]?\s*/i;
   let name='',number='';
-  rows.forEach((r,i)=>{
-    if(!name&&nt.test(r)){
-      name=r.replace(nt,'').split(it)[0].trim();
-      if(!name&&rows[i+1]&&!it.test(rows[i+1])&&!/\d/.test(rows[i+1]))name=rows[i+1];
+  rows.forEach((row,i)=>{
+    if(!name&&nameTag.test(row)){
+      name=row.replace(nameTag,'').split(numberTag)[0].trim();
+      if(!name&&rows[i+1]&&!numberTag.test(rows[i+1])&&!/\d/.test(rows[i+1]))name=rows[i+1];
     }
-    if(!number&&it.test(r)){
-      const tail=r.split(it)[1]?.trim()||rows[i+1]||'';
+    if(!number&&numberTag.test(row)){
+      const tail=row.split(numberTag)[1]?.trim()||rows[i+1]||'';
       number=(tail.match(/^\d(?:[ -]*\d)*/)?.[0]||'').replace(/\D/g,'');
     }
   });
   if(!number)number=(rows.find(r=>/^\d[\d -]*$/.test(r))||'').replace(/\D/g,'');
   if(!name){
-    const a=rows.filter(r=>!nt.test(r)&&!it.test(r)&&!/\d/.test(r)&&/\p{L}/u.test(r));
-    if(a.length===1)name=a[0];
+    const names=rows.filter(r=>!nameTag.test(r)&&!numberTag.test(r)&&!/\d/.test(r)&&/\p{L}/u.test(r));
+    if(names.length===1)name=names[0];
   }
   return {name:name.slice(0,80),number:number.length<=30?number:''};
 }
-async function readCard(file,ticket){
+async function readBadge(file,job){
   let worker,finished=false;
+  const stop=()=>{if(worker){const w=worker;worker=null;w.terminate().catch(()=>{});}};
   try{
-    const result=await timeLimit((async()=>{
+    const result=await timeout((async()=>{
       const img=await decode(file);
-      if(finished||ticket!==cardTicket)return;
-      const s=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=node('canvas');
-      c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s));
-      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      if(finished||job!==badgeJob)return;
+      const c=scaledImage(img,img.naturalWidth,img.naturalHeight,1600);
       await (ocrLoader||=(loadScript(ocrRoot+'tesseract.min.js',()=>window.Tesseract?.createWorker).catch(e=>{ocrLoader=null;throw e;})));
-      if(finished||ticket!==cardTicket)return;
-      worker=await Tesseract.createWorker('jpn+eng',1,{
+      if(finished||job!==badgeJob)return;
+      worker=await window.Tesseract.createWorker('jpn+eng',1,{
         workerPath:ocrRoot+'worker.min.js',
         corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/',
         langPath:'https://tessdata.projectnaptha.com/4.0.0_best_int'
       });
-      if(finished||ticket!==cardTicket)return;
+      if(finished||job!==badgeJob)return;
       return worker.recognize(c);
-    })().finally(()=>{if(worker){worker.terminate().catch(()=>{});worker=null;}}),75000);
-    if(!result||ticket!==cardTicket)return;
-    const a=parseCard(result.data.text);
-    if(!$('personName').value.trim())$('personName').value=a.name;
-    if(!$('number').value.trim())$('number').value=a.number;
-    $('ocr').textContent=$('personName').value&&$('number').value?'名前と番号を確認して登録してください。':'空欄を手入力してください。';
-  }catch{if(ticket===cardTicket)$('ocr').textContent='読み取れませんでした。このまま手入力で登録できます。';}
-  finally{finished=true;if(worker){worker.terminate().catch(()=>{});worker=null;}}
+    })().finally(stop),75000);
+    if(!result||job!==badgeJob)return;
+    const values=parseBadge(result.data.text);
+    for(const id of ['name','number'])if(!$(id).value.trim())$(id).value=values[id];
+    $('ocrStatus').textContent=$('name').value&&$('number').value?'名前と番号を確認して登録してください。':'空欄を手入力してください。';
+  }catch{if(job===badgeJob)$('ocrStatus').textContent='読み取れませんでした。手入力で登録できます。';}
+  finally{finished=true;stop();}
 }
-$('card').onchange=()=>{
-  const file=$('card').files?.[0];
+$('badge').onchange=()=>{
+  const file=$('badge').files?.[0];
   if(!file||registering)return;
-  if(cardURL)URL.revokeObjectURL(cardURL);
-  cardURL=URL.createObjectURL(file);$('cardPreview').src=cardURL;
-  $('cardPreview').hidden=false;$('card').value='';
-  $('ocr').textContent='読み取り中です。待たずに手入力して登録できます。';
-  readCard(file,++cardTicket);
+  if(badgeURL)URL.revokeObjectURL(badgeURL);
+  badgeURL=URL.createObjectURL(file);$('badgePreview').src=badgeURL;$('badgePreview').hidden=false;
+  $('badge').value='';$('ocrStatus').textContent='読み取り中です。';
+  readBadge(file,++badgeJob);
 };
 
-// V46.9の原本だけに表示時補正を適用。旧版のJPEGは再回転しない。
-function replayAngle(r){
-  if(r?.captureFormat!=='raw-with-down-v1')return 0;
-  const d=r.down;
-  return d&&Number.isFinite(d.x)&&Number.isFinite(d.y)&&Math.hypot(d.x,d.y)>.5
-    ?Math.atan2(d.x,d.y):0;
+function encode(canvas){
+  return new Promise((ok,bad)=>canvas.toBlob(b=>b?ok(b):bad(new Error('画像を保存できません')),'image/jpeg',.91));
 }
-function coverTransform(w,h,sw,sh,r){
+function scaledImage(src,w,h,max){
+  const c=make('canvas'),s=Math.min(1,max/Math.max(w,h));
+  c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
+  c.getContext('2d',{alpha:false}).drawImage(src,0,0,c.width,c.height);
+  return c;
+}
+function rotation(down){
+  return down&&Number.isFinite(down.x)&&Number.isFinite(down.y)&&Math.hypot(down.x,down.y)>.5
+    ?Math.atan2(down.x,down.y):0;
+}
+function requiredScale(w,h,sw,sh,r){
   const a=Math.abs(Math.cos(r)),b=Math.abs(Math.sin(r));
-  return Math.max((a*w+b*h)/sw,(b*w+a*h)/sh);
+  return Math.max((w*a+h*b)/sw,(w*b+h*a)/sh);
 }
-function paintLeveled(c,img,r){
-  const w=c.width,h=c.height,sw=img.naturalWidth,sh=img.naturalHeight;
-  const s=coverTransform(w,h,sw,sh,r),g=c.getContext('2d',{alpha:false});
+function framing(w,h,sw,sh,r){
+  const base=requiredScale(w,h,sw,sh,0);
+  const required=requiredScale(w,h,sw,sh,r);
+  return Math.max(base*1.14,required)*1.002;
+}
+function paint(c,src,sw,sh,r){
+  const w=c.width,h=c.height,s=framing(w,h,sw,sh,r),g=c.getContext('2d',{alpha:false});
   g.setTransform(1,0,0,1,0,0);
   g.fillStyle='#000';g.fillRect(0,0,w,h);
   g.translate(w/2,h/2);g.rotate(r);g.scale(s,s);
-  g.drawImage(img,-sw/2,-sh/2);
+  g.drawImage(src,-sw/2,-sh/2,sw,sh);
   g.setTransform(1,0,0,1,0,0);
 }
-function displayGeometry(r,a){
-  const angle=replayAngle(r);
-  if(!angle)return {w:a.width,h:a.height,map:p=>({x:p.x*a.width,y:p.y*a.height})};
-  const w=480,h=640,s=coverTransform(w,h,a.width,a.height,angle);
-  const cos=Math.cos(angle),sin=Math.sin(angle);
-  return {w,h,map:p=>{
-    const x=(p.x-.5)*a.width*s,y=(p.y-.5)*a.height*s;
-    return {x:w/2+x*cos-y*sin,y:h/2+x*sin+y*cos};
-  }};
+function rawReplay(r){return r.captureFormat==='raw-with-down-v1';}
+function paintReplay(c,img,r){
+  const w=c.width,h=c.height,sw=img.naturalWidth,sh=img.naturalHeight;
+  const theta=rawReplay(r)?rotation(r.down):0;
+  if(theta){paint(c,img,sw,sh,theta);return;}
+  const s=Math.min(w/sw,h/sh),g=c.getContext('2d',{alpha:false});
+  g.fillStyle='#000';g.fillRect(0,0,w,h);
+  g.drawImage(img,(w-sw*s)/2,(h-sh*s)/2,sw*s,sh*s);
 }
 function picture(r,alt){
-  const angle=replayAngle(r);
-  if(!angle){
-    const img=node('img');img.alt=alt;img.draggable=false;img.src=urlFor(r.photo);return img;
+  if(!rawReplay(r)||!rotation(r.down)){
+    const img=make('img');img.alt=alt;img.draggable=false;img.src=viewURL(r.photo);return img;
   }
-  const canvas=node('canvas');
-  canvas.width=480;canvas.height=640;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',alt);
-  const img=new Image(),u=urlFor(r.photo);
-  img.onload=()=>{if(canvas.isConnected)paintLeveled(canvas,img,angle);};
-  img.onerror=()=>{if(canvas.isConnected)canvas.parentElement.append(node('span','写真を表示できません'));};
-  img.src=u;return canvas;
+  const c=make('canvas');c.width=480;c.height=640;
+  c.setAttribute('role','img');c.setAttribute('aria-label',alt);
+  decodeURL(viewURL(r.photo)).then(img=>{
+    if(c.isConnected)paintReplay(c,img,r);
+  }).catch(()=>{if(c.isConnected)c.parentElement.append(make('span','写真を表示できません'));});
+  return c;
 }
-function thumbnail(dir,r){
-  const b=node('button',null,'frame');b.type='button';
-  b.setAttribute('aria-label',`${dirs[dir]}${r?'の写真':'を撮影'}`);
+function thumb(dir,r){
+  const b=make('button',null,'frame');b.type='button';
+  b.setAttribute('aria-label',dirs[dir]+(r?'の写真':'を撮影'));
   if(r)b.append(picture(r,dirs[dir]));
-  b.append(node('span',dirs[dir]));return b;
+  b.append(make('span',dirs[dir]));return b;
 }
 function drawShoot(){
   releaseImages();
   const root=$('shootGrid'),kind=$('kind').value,date=$('date').value;
   root.replaceChildren();
   for(const dir of order){
-    const r=photos.find(p=>p.dir===dir&&p.kind===kind&&p.date===date),b=thumbnail(dir,r);
+    const r=photos.find(p=>p.kind===kind&&p.date===date&&p.dir===dir),b=thumb(dir,r);
     if(r)b.disabled=true;else b.onclick=()=>openCamera(kind,date,dir);
     root.append(b);
   }
@@ -379,35 +393,38 @@ function drawShoot(){
 $('kind').onchange=$('date').onchange=()=>{if(view==='shoot')drawShoot();};
 function drawHistory(focus){
   const root=$('historyList'),groups=new Map();
-  if(!photos.length){root.append(node('p','まだ写真がありません。','hint'));return;}
+  if(!photos.length){root.append(make('p','まだ写真がありません。'));return;}
   for(const r of [...photos].sort((a,b)=>(a.kind==='after')-(b.kind==='after')||a.date.localeCompare(b.date))){
-    const k=`${r.date} ${kinds[r.kind]}`;
-    if(!groups.has(k))groups.set(k,[]);
-    groups.get(k).push(r);
+    const title=`${r.date} ${kinds[r.kind]}`;
+    if(!groups.has(title))groups.set(title,[]);
+    groups.get(title).push(r);
   }
-  for(const [label,rows] of groups){
-    const line=node('div',null,'historyRow'),slot=node('div'),grid=node('div',null,'four');
+  for(const [title,rows] of groups){
+    const row=make('div',null,'row'),lead=make('div'),grid=make('div',null,'four');
     if(rows[0].kind==='before'){
-      const b=node('button',null,'dot');b.setAttribute('aria-label',`${rows[0].date}の4枚比較`);
-      b.onclick=()=>startCompare('four',rows[0]);slot.append(b);
+      const b=make('button',null,'dot');b.setAttribute('aria-label',`${rows[0].date}の4枚比較`);
+      b.onclick=()=>startCompare('four',rows[0]);lead.append(b);
     }
-    line.append(slot,grid);root.append(node('h3',label),line);
+    row.append(lead,grid);root.append(make('h3',title),row);
     for(const dir of order){
       const r=rows.find(x=>x.dir===dir);
-      if(!r){grid.append(node('div',dirs[dir],'frame empty'));continue;}
-      const b=thumbnail(dir,r);grid.append(b);
-      let timer,pointer,x,y,held=false;
+      if(!r){grid.append(make('div',dirs[dir],'frame empty'));continue;}
+      const b=thumb(dir,r);grid.append(b);
+      let timer,p=null,suppress=false;
+      const stop=()=>{clearTimeout(timer);p=null;};
       b.oncontextmenu=e=>e.preventDefault();
       b.onpointerdown=e=>{
         if(!e.isPrimary||e.button!==0)return;
-        held=false;pointer=e.pointerId;x=e.clientX;y=e.clientY;
-        clearTimeout(timer);timer=setTimeout(()=>{held=true;askDelete(r);},550);
+        stop();suppress=false;p={id:e.pointerId,x:e.clientX,y:e.clientY};
+        timer=setTimeout(()=>{suppress=true;askDelete(r);},550);
       };
-      b.onpointermove=e=>{if(e.pointerId===pointer&&Math.hypot(e.clientX-x,e.clientY-y)>10){clearTimeout(timer);held=true;}};
-      b.onpointerup=e=>{if(e.pointerId===pointer)clearTimeout(timer);};
-      b.onpointerleave=b.onpointercancel=e=>{if(e.pointerId===pointer){clearTimeout(timer);held=true;}};
+      b.onpointermove=e=>{
+        if(p?.id===e.pointerId&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>10){suppress=true;stop();}
+      };
+      b.onpointerup=e=>{if(p?.id===e.pointerId)stop();};
+      b.onpointercancel=b.onpointerleave=e=>{if(p?.id===e.pointerId){suppress=true;stop();}};
       b.onkeydown=e=>{if(e.key==='Delete'){e.preventDefault();askDelete(r);}};
-      b.onclick=e=>{if(!(held&&e.detail!==0)&&r.kind==='before')startCompare('one',r);};
+      b.onclick=e=>{if(!(suppress&&e.detail!==0)&&r.kind==='before')startCompare('one',r);};
       if(r.key===focus){
         b.classList.add('saved');
         requestAnimationFrame(()=>{if(b.isConnected)b.scrollIntoView({block:'center'});});
@@ -416,77 +433,68 @@ function drawHistory(focus){
   }
 }
 function askDelete(r){
-  if($('deletion').open)return;
-  deleteTarget=r;$('deletion').returnValue='';
+  const dialog=$('deletion');
+  if(dialog.open)return;
+  deleteTarget=r;dialog.returnValue='';
   $('deleteText').textContent=`${r.date}・${kinds[r.kind]}・${dirs[r.dir]}の写真を削除しますか？`;
-  $('deletion').showModal();
+  dialog.showModal();
 }
 $('deletion').onclose=async()=>{
   const r=deleteTarget;deleteTarget=null;
   if(!r||$('deletion').returnValue!=='delete')return;
   try{
-    await transaction('photos','readwrite',s=>s.delete(r.key));
+    await tx('photos','readwrite',s=>s.delete(r.key));
     if(person?.id!==r.personId)return;
     photos=photos.filter(p=>p.key!==r.key);
     if(view==='history'){
       const y=window.scrollY;
-      const row=[...$('historyList').querySelectorAll('.historyRow')]
-        .find(n=>n.previousElementSibling?.textContent===`${r.date} ${kinds[r.kind]}`);
-      row?.querySelector('.four')?.children[order.indexOf(r.dir)]?.replaceWith(node('div',dirs[r.dir],'frame empty'));
-      if(row&&!row.querySelector('.four button'))row.querySelector('.dot')?.remove();
-      window.scrollTo(0,y);say('写真を削除しました。');
+      const row=[...$('historyList').querySelectorAll('.row')].find(n=>n.previousElementSibling?.textContent===`${r.date} ${kinds[r.kind]}`);
+      const grid=row?.querySelector('.four');
+      grid?.children[order.indexOf(r.dir)]?.replaceWith(make('div',dirs[r.dir],'frame empty'));
+      if(grid&&!grid.querySelector('button'))row.querySelector('.dot')?.remove();
+      window.scrollTo(0,y);
     }
   }catch{say('写真を削除できませんでした。');}
 };
 
 const links=[[7,11],[8,12],[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[29,31],[28,30],[30,32]];
-const landmarkIds=[...new Set(links.flat())];
+const joints=[...new Set(links.flat())];
+const poseRoot='https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/';
+let poseLoader,poseModel,resolvePose,analysisBusy=false;
 const jobs=new Map(),failed=new Set(),temporary=new Map();
-let analysisBusy=false,poseLoader,poseModel,activeResult;
-const getAnalysis=r=>r&&(temporary.get(keyOf(r))||r.analysis);
-const encode=c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('写真を作成できません')),'image/jpeg',.9));
-function svg(tag,attrs){
-  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
-  for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
-  return e;
-}
-function overlay(r,a){
-  if(!a?.points)return null;
-  const {w,h,map}=displayGeometry(r,a),s=svg('svg',{viewBox:`0 0 ${w} ${h}`,preserveAspectRatio:'xMidYMid meet','aria-hidden':'true'});
-  const p=a.points.map(q=>q?map(q):null),stroke=Math.min(w,h);
-  for(const [i,j] of links){
-    if(!p[i]||!p[j])continue;
-    s.append(svg('line',{x1:p[i].x,y1:p[i].y,x2:p[j].x,y2:p[j].y,stroke:'#45fbd0','stroke-width':stroke*.007,'stroke-linecap':'round'}));
-  }
-  for(const i of landmarkIds){
-    if(p[i])s.append(svg('circle',{cx:p[i].x,cy:p[i].y,r:stroke*.012,fill:'#ffe46a'}));
-  }
-  return s;
-}
+const analysisOf=r=>r&&(temporary.get(photoId(r))||r.analysis);
 function loadPose(){
-  const base='https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/';
-  return poseLoader||=(loadScript(base+'pose.js',()=>typeof window.Pose==='function').then(()=>{
-    const model=new window.Pose({locateFile:file=>base+file});
+  return poseLoader||=(loadScript(poseRoot+'pose.js',()=>typeof window.Pose==='function').then(()=>{
+    const model=new window.Pose({locateFile:f=>poseRoot+f});
     model.setOptions({modelComplexity:0,smoothLandmarks:false,enableSegmentation:false,selfieMode:false,minDetectionConfidence:.55,minTrackingConfidence:.55});
-    model.onResults(r=>{if(poseModel===model)activeResult?.(r.poseLandmarks||[]);});
+    model.onResults(result=>{if(poseModel===model)resolvePose?.(result.poseLandmarks||[]);});
     poseModel=model;return model;
   }).catch(e=>{poseLoader=null;throw e;}));
 }
 async function detect(input){
   const model=await loadPose();
   try{
-    const output=new Promise(resolve=>{activeResult=resolve;});
-    const [,points]=await timeLimit(Promise.all([model.send({image:input}),output]),25000);
+    const output=new Promise(ok=>{resolvePose=ok;});
+    const [,points]=await timeout(Promise.all([model.send({image:input}),output]),25000);
     return points.map(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??0)>=.55&&
       p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1?{x:p.x,y:p.y}:null);
   }catch(e){
-    poseLoader=null;poseModel=null;
+    poseModel=null;poseLoader=null;
     try{Promise.resolve(model.close()).catch(()=>{});}catch{}
     throw e;
-  }finally{activeResult=null;}
+  }finally{resolvePose=null;}
 }
-function trunkAngle(r,a){
-  const {map,h}=displayGeometry(r,a),p=a.points.map(q=>q?map(q):null);
+function pointGeometry(r,a){
+  const w=a.width,h=a.height,angle=rawReplay(r)?rotation(r.down):0;
+  if(a.space==='leveled-v2'||!angle)return {w,h,map:p=>({x:p.x*w,y:p.y*h})};
+  const ow=480,oh=640,s=framing(ow,oh,w,h,angle),cos=Math.cos(angle),sin=Math.sin(angle);
+  return {w:ow,h:oh,map:p=>{
+    const x=(p.x-.5)*w*s,y=(p.y-.5)*h*s;
+    return {x:ow/2+x*cos-y*sin,y:oh/2+x*sin+y*cos};
+  }};
+}
+function trunk(r,a){
+  const {map,h}=pointGeometry(r,a),p=a.points.map(q=>q?map(q):null);
   const mid=(i,j)=>p[i]&&p[j]?{x:(p[i].x+p[j].x)/2,y:(p[i].y+p[j].y)/2}:null;
   let s=mid(11,12),t=mid(23,24);
   if((!s||!t)&&(r.dir===2||r.dir===3)){
@@ -496,397 +504,376 @@ function trunkAngle(r,a){
   }
   if(!s||!t)return null;
   const dx=s.x-t.x,dy=t.y-s.y;
-  return dy>0&&Math.hypot(dx,dy)>h*.035?Math.atan2(Math.abs(dx),dy)/DEG:null;
+  return dy>0&&Math.hypot(dx,dy)>h*.035?Math.atan2(Math.abs(dx),dy)/RAD:null;
 }
-function enqueue(r){
-  if(!r||getAnalysis(r)||failed.has(keyOf(r))||jobs.has(keyOf(r)))return;
-  jobs.set(keyOf(r),r);pump();
+function svg(tag,attrs){
+  const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+  return n;
+}
+function overlay(r,a){
+  if(!a?.points)return null;
+  const {w,h,map}=pointGeometry(r,a),pts=a.points.map(p=>p?map(p):null),size=Math.min(w,h);
+  const n=svg('svg',{viewBox:`0 0 ${w} ${h}`,preserveAspectRatio:'xMidYMid meet','aria-hidden':'true'});
+  for(const [i,j] of links){
+    const p=pts[i],q=pts[j];if(!p||!q)continue;
+    n.append(svg('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:'#45fbd0','stroke-width':size*.007,'stroke-linecap':'round'}));
+  }
+  for(const i of joints)if(pts[i])n.append(svg('circle',{cx:pts[i].x,cy:pts[i].y,r:size*.012,fill:'#ffe46a'}));
+  return n;
+}
+function drawMarks(c,points){
+  const g=c.getContext('2d'),w=c.width,h=c.height,size=Math.min(w,h);
+  g.strokeStyle='#45fbd0';g.lineWidth=size*.007;g.lineCap='round';
+  for(const [i,j] of links){
+    const a=points[i],b=points[j];if(!a||!b)continue;
+    g.beginPath();g.moveTo(a.x*w,a.y*h);g.lineTo(b.x*w,b.y*h);g.stroke();
+  }
+  g.fillStyle='#ffe46a';
+  for(const i of joints){
+    const p=points[i];if(!p)continue;
+    g.beginPath();g.arc(p.x*w,p.y*h,size*.012,0,Math.PI*2);g.fill();
+  }
 }
 async function analyze(r){
   let a;
   try{
-    const img=await decode(r.photo),w=img.naturalWidth,h=img.naturalHeight;
-    const input=node('canvas'),scale=Math.min(1,480/Math.max(w,h));
-    input.width=Math.max(1,Math.round(w*scale));input.height=Math.max(1,Math.round(h*scale));
-    input.getContext('2d').drawImage(img,0,0,input.width,input.height);
-    const points=await detect(input),usable=landmarkIds.filter(i=>points[i]).length>=2;
-    a=usable?{state:'ready',engine:'MediaPipe Pose',points,width:w,height:h}:{state:'no-pose',engine:'MediaPipe Pose'};
-    let markedPhoto;
-    if(usable){
-      a.trunkAngle=trunkAngle(r,a);
-      const g0=displayGeometry(r,a),c=node('canvas'),theta=replayAngle(r);
-      c.width=g0.w;c.height=g0.h;
-      if(theta)paintLeveled(c,img,theta);
-      const g=c.getContext('2d');
-      if(!theta)g.drawImage(img,0,0);
-      const p=points.map(q=>q?g0.map(q):null),size=Math.min(c.width,c.height);
-      g.strokeStyle='#45fbd0';g.lineWidth=size*.007;g.lineCap='round';
-      for(const [i,j] of links){
-        if(!p[i]||!p[j])continue;
-        g.beginPath();g.moveTo(p[i].x,p[i].y);g.lineTo(p[j].x,p[j].y);g.stroke();
-      }
-      g.fillStyle='#ffe46a';
-      for(const i of landmarkIds)if(p[i]){g.beginPath();g.arc(p[i].x,p[i].y,size*.012,0,2*Math.PI);g.fill();}
-      markedPhoto=await encode(c);
-    }
-    const updated=await writeAnalysis(r,a,markedPhoto);
-    if(updated)photos=photos.map(p=>keyOf(p)===keyOf(r)?updated:p);
+    const img=await decode(r.photo);
+    const leveled=rawReplay(r)&&!!rotation(r.down);
+    let input;
+    if(leveled){
+      input=make('canvas');input.width=480;input.height=640;paintReplay(input,img,r);
+    }else input=scaledImage(img,img.naturalWidth,img.naturalHeight,640);
+    const points=await detect(input),usable=links.some(([i,j])=>points[i]&&points[j]);
+    a=usable?{state:'ready',engine:'MediaPipe Pose',space:leveled?'leveled-v2':'photo',width:input.width,height:input.height,points}:
+      {state:'no-pose',engine:'MediaPipe Pose'};
+    let marked;
+    if(usable){a.trunkAngle=trunk(r,a);drawMarks(input,points);marked=await encode(input);}
+    const updated=await saveAnalysis(r,a,marked);
+    if(updated)photos=photos.map(p=>photoId(p)===photoId(r)?updated:p);
   }catch{
-    if(a?.points&&photos.some(p=>keyOf(p)===keyOf(r)))temporary.set(keyOf(r),{...a,state:'unsaved'});
-    else failed.add(keyOf(r));
+    if(a?.points&&photos.some(p=>photoId(p)===photoId(r)))temporary.set(photoId(r),{...a,state:'unsaved'});
+    else failed.add(photoId(r));
   }
 }
+function enqueue(r){
+  if(!r||analysisOf(r)||failed.has(photoId(r))||jobs.has(photoId(r)))return;
+  jobs.set(photoId(r),r);pump();
+}
 async function pump(){
-  if(cam||analysisBusy||!jobs.size)return;
-  const [key,r]=jobs.entries().next().value;
+  if(camera||analysisBusy||!jobs.size)return;
+  const [id,r]=jobs.entries().next().value;
   analysisBusy=true;
   try{await analyze(r);}
   finally{
-    jobs.delete(key);analysisBusy=false;
+    jobs.delete(id);analysisBusy=false;
     if(view==='compare')drawCompare(false);
     pump();
   }
 }
 function frame(r,stage,action,alt){
-  const box=node(action&&r?'button':'div',null,'frame');
+  const box=make(action&&r?'button':'div',null,'frame');
   if(!r){box.classList.add('empty');box.textContent='未撮影';return box;}
-  if(action){
-    box.type='button';box.setAttribute('aria-label',`${alt}の解析表示を切り替え`);box.onclick=action;
-  }
+  if(action){box.type='button';box.onclick=action;box.setAttribute('aria-label',`${alt}の解析表示を切り替え`);}
   box.append(picture(r,alt));
-  const s=stage&&overlay(r,getAnalysis(r));if(s)box.append(s);
+  const o=stage?overlay(r,analysisOf(r)):null;if(o)box.append(o);
   return box;
 }
 function figure(r,caption,stage,action){
-  const f=node('figure');f.append(node('figcaption',caption),frame(r,stage,action,caption));
+  const f=make('figure');f.append(make('figcaption',caption),frame(r,stage,action,caption));
   if(stage===2&&r){
-    const a=getAnalysis(r);
-    const value=a?.points?.length?trunkAngle(r,a):a?.trunkAngle;
-    if(Number.isFinite(value))f.append(node('figcaption',`体幹 ${value.toFixed(1)}°（参考）`));
+    const a=analysisOf(r),value=a?.points?.length?trunk(r,a):a?.trunkAngle;
+    if(Number.isFinite(value))f.append(make('figcaption',`体幹 ${value.toFixed(1)}°（参考）`));
   }
   return f;
 }
 function startCompare(mode,r){
-  historyY=window.scrollY;
-  comparison={mode,dir:r.dir,date:r.date,index:0,stage:0,wipe:false,boundary:50};
-  show('compare');
+  historyY=window.scrollY;comparison={mode,dir:r.dir,date:r.date,index:0,stage:0,wipe:false,boundary:50};show('compare');
 }
 function swipe(box,move){
-  box.classList.add('swipe');let p;
+  box.classList.add('swipe');let start;
   box.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return;
-    p={id:e.pointerId,x:e.clientX,y:e.clientY};box.setPointerCapture?.(p.id);
+    start={id:e.pointerId,x:e.clientX,y:e.clientY};box.setPointerCapture?.(e.pointerId);
   };
-  box.onpointercancel=()=>{p=null;};
+  box.onpointercancel=()=>{start=null;};
   box.onpointerup=e=>{
-    if(!p||p.id!==e.pointerId)return;
-    const dx=e.clientX-p.x,dy=e.clientY-p.y;p=null;
+    if(start?.id!==e.pointerId)return;
+    const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;
     if(Math.abs(dy)>30&&Math.abs(dy)>1.2*Math.abs(dx))move(dy<0?1:-1);
   };
 }
 function drawCompare(schedule=true){
   if(view!=='compare'||!comparison)return;
   releaseImages();
-  const c=comparison,root=$('comparison'),one=c.mode==='one';
-  root.replaceChildren();root.className='';
-  $('compareName').textContent=`${one?'1枚比較':'4枚比較'}：${nameOf(person)}`;
-  $('toWipe').textContent=c.wipe?'左右に並べる':'重ねて見る';
-  const base=photos.filter(r=>r.kind==='before'&&r.date===c.date);
+  const c=comparison,root=$('compareBody'),one=c.mode==='one';
+  root.className='';root.replaceChildren();
+  $('compareName').textContent=`${one?'1枚比較':'4枚比較'}：${personLabel(person)}`;
+  $('wipeNav').textContent=c.wipe?'左右に並べる':'重ねて見る';
+  const before=photos.filter(r=>r.kind==='before'&&r.date===c.date);
   const after=photos.filter(r=>r.kind==='after'&&(!one||r.dir===c.dir));
   const dates=[...new Set(after.map(r=>r.date))].sort();
   c.index=Math.max(0,Math.min(c.index,dates.length-1));
   const date=dates[c.index],current=after.filter(r=>r.date===date);
-  const b=dir=>base.find(r=>r.dir===dir),a=dir=>current.find(r=>r.dir===dir);
-  const toggle=()=>{c.stage=(c.stage+1)%3;drawCompare();};
-  const move=d=>{if(c.index+d>=0&&c.index+d<dates.length){c.index+=d;drawCompare();}};
+  const b=dir=>before.find(r=>r.dir===dir),a=dir=>current.find(r=>r.dir===dir);
   const dateLabel=date?`${date}（${c.index+1}/${dates.length}）`:'未撮影';
-  $('compareHint').textContent=c.wipe?'左右に指を動かすと境目が移動します。':'ビフォーをタップで解析表示を切り替え。アフターを上下にスワイプで撮影日を切り替え。';
+  const toggle=()=>{c.stage=(c.stage+1)%3;drawCompare();};
+  const move=d=>{const i=c.index+d;if(i>=0&&i<dates.length){c.index=i;drawCompare();}};
   if(one&&c.wipe){
-    root.append(node('h3',`${dirs[c.dir]}：ビフォー ${c.date} ／ アフター ${dateLabel}`));
+    root.append(make('h3',`${dirs[c.dir]}：ビフォー ${c.date} ／ アフター ${dateLabel}`));
     const box=frame(b(c.dir),0,null,'ビフォー');box.classList.add('wipe');
     if(a(c.dir)){
-      const top=picture(a(c.dir),'アフター'),bar=node('i');box.append(top,bar);
-      function update(x){
-        c.boundary=Math.max(0,Math.min(100,x));
+      const top=make('div',null,'wipeTop'),bar=make('i');top.append(picture(a(c.dir),'アフター'));box.append(top,bar);
+      const set=x=>{
+        c.boundary=Math.min(100,Math.max(0,x));
         top.style.clipPath=`inset(0 0 0 ${c.boundary}%)`;bar.style.left=`${c.boundary}%`;
-      }
-      let id;
-      const change=e=>{const r=box.getBoundingClientRect();update((e.clientX-r.left)*100/r.width);};
-      box.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;id=e.pointerId;box.setPointerCapture?.(id);change(e);};
-      box.onpointermove=e=>{if(id===e.pointerId)change(e);};
-      box.onpointerup=box.onpointercancel=()=>{id=null;};update(c.boundary);
+        bar.hidden=c.boundary===0||c.boundary===100;
+      };
+      let pointer;
+      const update=e=>{const r=box.getBoundingClientRect();set((e.clientX-r.left)*100/r.width);};
+      box.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;pointer=e.pointerId;box.setPointerCapture?.(pointer);update(e);};
+      box.onpointermove=e=>{if(pointer===e.pointerId)update(e);};
+      box.onpointerup=box.onpointercancel=()=>{pointer=null;};
+      set(c.boundary);
     }
     root.append(box);
   }else if(one){
     root.className='pair';
-    const l=figure(b(c.dir),`${dirs[c.dir]} ビフォー ${c.date}`,c.stage,toggle);
-    const r=figure(a(c.dir),`アフター ${dateLabel}`,c.stage);
-    swipe(r,move);root.append(l,r);
+    const left=figure(b(c.dir),`${dirs[c.dir]} ビフォー ${c.date}`,c.stage,toggle);
+    const right=figure(a(c.dir),`アフター ${dateLabel}`,c.stage);
+    swipe(right,move);root.append(left,right);
   }else{
-    const upper=node('div',null,'four'),lower=node('div',null,'four');
+    const up=make('div',null,'four'),down=make('div',null,'four');
     for(const dir of order){
-      upper.append(figure(b(dir),dirs[dir],c.stage,toggle));
-      lower.append(figure(a(dir),dirs[dir],c.stage));
+      up.append(figure(b(dir),dirs[dir],c.stage,toggle));
+      down.append(figure(a(dir),dirs[dir],c.stage));
     }
-    swipe(lower,move);
-    root.append(node('h3',`ビフォー ${c.date}`),upper,node('h3',`アフター ${dateLabel}`),lower);
+    swipe(down,move);
+    root.append(make('h3',`ビフォー ${c.date}`),up,make('h3',`アフター ${dateLabel}`),down);
   }
-  const visible=(one?[b(c.dir),a(c.dir)]:[...base,...current]).filter(Boolean);
+  const visible=(one?[b(c.dir),a(c.dir)]:[...before,...current]).filter(Boolean);
   if(schedule&&!c.wipe)visible.forEach(enqueue);
-  $('analysisStatus').textContent=c.wipe?'':visible.some(r=>jobs.has(keyOf(r)))?'姿勢を解析中…':
-    visible.some(r=>getAnalysis(r)?.state==='unsaved')?'解析結果を保存できませんでした。この画面では確認できます。':
-    visible.some(r=>failed.has(keyOf(r)))?'解析できない写真があります。原本はそのままです。':
-    visible.some(r=>getAnalysis(r)?.state==='no-pose')?'姿勢を検出できなかった写真があります。':'';
+  $('analysisStatus').textContent=c.wipe?'':visible.some(r=>jobs.has(photoId(r)))?'姿勢を解析中…':
+    visible.some(r=>analysisOf(r)?.state==='unsaved')?'解析結果を保存できませんでした。':
+    visible.some(r=>failed.has(photoId(r)))?'解析できない写真があります。':
+    visible.some(r=>analysisOf(r)?.state==='no-pose')?'姿勢を検出できなかった写真があります。':'';
 }
 
-// センサーの重力方向を画面の座標へ変換する。画像の原本は画面と同じ向きで取得する。
 function screenAngle(){
-  const raw=Number.isFinite(screen.orientation?.angle)?screen.orientation.angle:(window.orientation||0);
-  return ((raw%360)+360)%360;
+  const legacy=window.orientation;
+  const n=Number.isFinite(legacy)?legacy:screen.orientation?.angle??0;
+  return ((n%360)+360)%360;
 }
-function startSensor(c){
+function listenOrientation(c){
+  if(camera!==c)return;
+  c.sensor='waiting';c.wait=performance.now();
+  window.addEventListener('deviceorientation',c.onOrientation);
+}
+function requestOrientation(c){
   const D=window.DeviceOrientationEvent;
   if(!D){c.sensor='unsupported';return;}
-  c.sensor='waiting';c.waitSince=performance.now();
-  c.rotate=()=>{c.sample=null;c.waitSince=performance.now();};
-  c.orient=e=>{
-    if(cam!==c||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
-    const now=performance.now(),stamp=e.timeStamp;
-    if(stamp>0&&stamp<=now&&now-stamp>500)return;
-    c.sample={beta:e.beta,gamma:e.gamma,screenAngle:screenAngle(),receivedAt:now};c.sensor='active';
+  c.onOrientation=e=>{
+    if(camera!==c||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
+    const now=performance.now();
+    if(e.timeStamp>0&&e.timeStamp<=now&&now-e.timeStamp>500)return;
+    c.sample={beta:e.beta,gamma:e.gamma,screenAngle:screenAngle(),at:now};
+    c.sensor='ready';
   };
-  window.addEventListener('orientationchange',c.rotate);
-  screen.orientation?.addEventListener?.('change',c.rotate);
-  const listen=()=>{
-    if(cam!==c)return;
-    c.sensor='waiting';c.waitSince=performance.now();
-    window.addEventListener('deviceorientation',c.orient);
-  };
-  if(typeof D.requestPermission==='function'){
-    c.sensor='permission';
-    try{
-      D.requestPermission().then(value=>{
-        if(cam!==c)return;
-        if(value==='granted')listen();else c.sensor='denied';
-      }).catch(()=>{if(cam===c)c.sensor='denied';});
-    }catch{c.sensor='denied';}
-  }else listen();
+  c.onRotate=()=>{c.sample=null;c.wait=performance.now();fitPreview();};
+  window.addEventListener('orientationchange',c.onRotate);
+  screen.orientation?.addEventListener?.('change',c.onRotate);
+  if(typeof D.requestPermission!=='function'){listenOrientation(c);return;}
+  c.sensor='permission';
+  try{
+    const pending=D.requestPermission();
+    Promise.resolve(pending).then(p=>{
+      if(camera!==c)return;
+      if(p==='granted')listenOrientation(c);else c.sensor='denied';
+    }).catch(()=>{if(camera===c)c.sensor='denied';});
+  }catch{c.sensor='denied';}
 }
 function gravity(c){
-  const angle=screenAngle(),s=c.sample;
-  const no=reason=>({down:null,screenAngle:angle,reason});
-  if(s&&s.screenAngle===angle&&performance.now()-s.receivedAt<=700){
-    const b=s.beta*DEG,g=s.gamma*DEG,a=angle*DEG;
+  const a=screenAngle(),s=c.sample,now=performance.now();
+  const missing=reason=>({down:null,screenAngle:a,reason});
+  if(s&&s.screenAngle===a&&now-s.at<=700){
+    const b=s.beta*RAD,g=s.gamma*RAD,t=a*RAD;
     const x=-Math.cos(b)*Math.sin(g),y=Math.sin(b);
-    const sx=x*Math.cos(a)+y*Math.sin(a),sy=-x*Math.sin(a)+y*Math.cos(a);
-    const n=Math.hypot(sx,sy);
-    if(n<.22)return no('端末が水平に近いため垂直を判定できません');
-    return {down:{x:sx/n,y:sy/n},beta:s.beta,gamma:s.gamma,screenAngle:angle};
+    const dx=x*Math.cos(t)+y*Math.sin(t),dy=-x*Math.sin(t)+y*Math.cos(t);
+    const n=Math.hypot(dx,dy);
+    if(n<.22)return missing('垂直を判定できません');
+    return {down:{x:dx/n,y:dy/n},beta:s.beta,gamma:s.gamma,screenAngle:a};
   }
-  return no(c.sensor==='denied'?'センサーが許可されていません':
-    c.sensor==='unsupported'?'傾きセンサー非対応':
-    c.sensor==='permission'?'センサーの許可待ち':
-    performance.now()-c.waitSince<=2000?'センサーの取得待ち':'新しいセンサー値を取得できません');
+  if(c.sensor==='denied')return missing('傾きセンサーが許可されていません');
+  if(c.sensor==='unsupported')return missing('傾きセンサー非対応');
+  if(c.sensor==='permission')return missing('傾きセンサーの許可待ち');
+  return missing(now-(c.wait||0)<2000?'傾きセンサーの取得待ち':'傾きセンサーを取得できません');
 }
 function fitPreview(){
-  const f=$('finder'),b=$('previewBox');
-  const w=Math.min(f.clientWidth,f.clientHeight*ASPECT);
-  b.style.width=`${w}px`;b.style.height=`${w/ASPECT}px`;
+  const f=$('finder'),box=$('previewBox'),w=Math.min(f.clientWidth,f.clientHeight*ASPECT);
+  box.style.width=`${w}px`;box.style.height=`${w/ASPECT}px`;
 }
-function takeSource(video,max=1920){
-  const w=video.videoWidth,h=video.videoHeight;
-  if(!w||!h)throw new Error('カメラ映像がありません');
-  const scale=Math.min(1,max/Math.max(w,h)),c=node('canvas');
-  c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
-  c.getContext('2d',{alpha:false}).drawImage(video,0,0,c.width,c.height);
-  return c;
+function guideFor(c){
+  const rows=photos.filter(r=>r.kind==='before');
+  if(c.kind==='after')return rows.filter(r=>r.dir===c.dir&&r.date<=c.date)
+    .sort((a,b)=>b.date.localeCompare(a.date)||(b.savedAt||0)-(a.savedAt||0))[0];
+  return rows.filter(r=>r.date===c.date).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0))[0];
 }
-function fitGuideImage(c){
-  if(!c.guideRecord)return;
-  const r=c.guideRecord,img=$('guide');
-  if(view!=='shoot'||cam!==c)return;
-  // 位置合わせ用の見本も、撮影中は回転させない。
-  c.guideURL=URL.createObjectURL(r.photo);
-  img.src=c.guideURL;img.style.objectFit=r.captureFormat==='raw-with-down-v1'?'cover':'contain';img.hidden=false;
-}
-function sidePoints(points,dir){
-  if(!points)return [];
-  const sides=dir===2?[[7,29],[8,30]]:[[8,30],[7,29]];
-  const [ear,heel]=sides.find(([a,b])=>points[a]&&points[b])||sides.find(([a,b])=>points[a]||points[b])||sides[0];
-  return [points[ear],points[heel]];
-}
-function cropPoint(p,w,h,cover){
-  if(!p||!w||!h)return null;
-  const s=(cover?Math.max:Math.min)(480/w,640/h);
-  return {x:240+(p.x-.5)*w*s,y:320+(p.y-.5)*h*s};
-}
-function paintMarks(c){
-  const g=$('marks').getContext('2d');g.clearRect(0,0,480,640);
-  if(!c.side)return;
-  const a=getAnalysis(c.guideRecord),raw=c.guideRecord.captureFormat==='raw-with-down-v1';
-  const ref=sidePoints(a?.points,c.dir).map(p=>cropPoint(p,a.width,a.height,raw));
-  const live=performance.now()-c.liveAt<1000?sidePoints(c.livePoints,c.dir).map(p=>cropPoint(p,c.liveW,c.liveH,true)):[];
-  for(const [points,color] of [[ref,'#45fbd0'],[live,'#ffe46a']]){
-    g.fillStyle=color;
-    for(const p of points)if(p){g.beginPath();g.arc(p.x,p.y,6,0,Math.PI*2);g.fill();}
-  }
-  if(ref[1]&&live[1]){
-    g.font='15px system-ui';g.fillStyle='#ffe46a';
-    g.fillText(`かかと差 ${((live[1].y-ref[1].y)/6.4).toFixed(1)}%（下が＋）`,8,605);
-    if(ref[0]&&live[0]){
-      const gap=(live[1].y-live[0].y)-(ref[1].y-ref[0].y);
-      g.fillText(`耳〜かかとの高さ差 ${(gap/6.4).toFixed(1)}%`,8,626);
-    }
-  }
-}
-async function livePose(c,now){
-  if(!c.side||c.poseFailed||analysisBusy||now-(c.lastLive||0)<500)return;
-  c.lastLive=now;analysisBusy=true;
+async function loadGuide(c){
+  const r=guideFor(c);if(!r)return;
   try{
-    const angle=screenAngle(),sample=takeSource($('video'),320),points=await detect(sample);
-    if(cam===c&&!c.saving&&angle===screenAngle()&&performance.now()-now<1000){
-      c.liveAt=now;c.livePoints=points;c.liveW=sample.width;c.liveH=sample.height;
+    if(rawReplay(r)&&rotation(r.down)){
+      const img=await decode(r.photo);if(camera!==c)return;
+      const canvas=make('canvas');canvas.width=480;canvas.height=640;paintReplay(canvas,img,r);
+      const blob=await encode(canvas);if(camera!==c)return;
+      c.guide=URL.createObjectURL(blob);
+    }else{
+      if(camera!==c)return;
+      c.guide=URL.createObjectURL(r.photo);
     }
-  }catch{c.poseFailed=true;c.livePoints=null;}
-  finally{analysisBusy=false;pump();}
-}
-function liveLoop(c){
-  if(cam!==c||c.saving)return;
-  const v=$('video'),ready=v.readyState>=2&&v.videoWidth>0&&v.videoHeight>0;
-  $('shutter').disabled=!ready;
-  if(ready){
-    const now=performance.now(),angle=screenAngle();
-    if(angle!==c.previewAngle){c.previewAngle=angle;c.livePoints=null;fitPreview();}
-    paintMarks(c);livePose(c,now);
-    if(!c.error){
-      const g=gravity(c);
-      status(g.down?'再生時に垂直補正します':`補正情報なし：${g.reason}`);
-    }
-  }
-  c.raf=requestAnimationFrame(()=>liveLoop(c));
+    $('ghost').src=c.guide;$('ghost').hidden=false;
+  }catch{}
 }
 function warmSound(){
   try{
     const A=window.AudioContext||window.webkitAudioContext;
     if(!A)return;
     audio||=new A();
-    if(audio.state!=='running')audio.resume().catch(()=>{});
+    if(audio.state==='suspended')audio.resume().catch(()=>{});
   }catch{}
 }
-function shutterSound(){
+function clickSound(){
+  if(!audio)return;
   try{
-    if(!audio)return;
-    const rate=audio.sampleRate,buffer=audio.createBuffer(1,Math.ceil(rate*.12),rate),a=buffer.getChannelData(0);
+    const rate=audio.sampleRate,b=audio.createBuffer(1,Math.ceil(rate*.11),rate),a=b.getChannelData(0);
     for(let i=0;i<a.length;i++){
-      const t=i/rate;a[i]=(Math.random()*2-1)*.4*(Math.exp(-t/.009)+(t>=.04?.55*Math.exp(-(t-.04)/.012):0));
+      const t=i/rate;a[i]=(Math.random()*2-1)*.38*(Math.exp(-t/.009)+(t>=.037?.5*Math.exp(-(t-.037)/.013):0));
     }
     const s=audio.createBufferSource(),f=audio.createBiquadFilter();
-    s.buffer=buffer;f.type='bandpass';f.frequency.value=1800;s.connect(f);f.connect(audio.destination);s.start();
+    s.buffer=b;f.type='bandpass';f.frequency.value=1800;s.connect(f);f.connect(audio.destination);s.start();
   }catch{}
 }
-async function openCamera(kind,date,dir){
-  if(cam||returning||!person)return;
+function videoReady(v){return v.readyState>=2&&v.videoWidth>0&&v.videoHeight>0;}
+function liveLoop(c){
+  if(camera!==c||c.saving)return;
+  const v=$('video'),ready=videoReady(v);
+  $('shutter').disabled=!ready;
+  if(ready){
+    const level=gravity(c),angle=level.screenAngle,w=v.videoWidth,h=v.videoHeight;
+    if(c.frameAngle!==angle||c.frameW!==w||c.frameH!==h){
+      c.frameAngle=angle;c.frameW=w;c.frameH=h;fitPreview();
+    }
+    paint($('live'),v,w,h,rotation(level.down));
+    if(!c.error)cameraStatus(level.down?'':level.reason);
+  }
+  c.raf=requestAnimationFrame(()=>liveLoop(c));
+}
+function openCamera(kind,date,dir){
+  if(camera||backPending||!person)return;
   if(!date||!$('date').validity.valid){say('撮影日を選んでください。');return;}
-  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
-    say('HTTPSの公開ページをSafariで開いてください。');return;
-  }
-  const c={kind,date,dir,personId:person.id,token:uid(),saving:false,liveAt:0};
-  try{window.history.pushState({postureCamera:c.token},'');}
-  catch{say('撮影画面を開けませんでした。');return;}
-  cam=c;$('main').inert=true;$('camera').hidden=false;$('shutter').disabled=true;
-  $('marks').getContext('2d').clearRect(0,0,480,640);
-  status('カメラを起動中…');startSensor(c);warmSound();fitPreview();
-  c.resize=()=>fitPreview();
-  window.addEventListener('resize',c.resize);
-  window.visualViewport?.addEventListener('resize',c.resize);
-  c.guideRecord=kind==='after'?photos.filter(r=>r.kind==='before'&&r.dir===dir&&r.date<=date)
-    .sort((a,b)=>b.date.localeCompare(a.date)||(b.savedAt||0)-(a.savedAt||0))[0]:
-    photos.filter(r=>r.kind==='before'&&r.date===date).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0))[0];
-  if(c.guideRecord){
-    fitGuideImage(c);c.side=kind==='after'&&(dir===2||dir===3);
-    if(c.side)enqueue(c.guideRecord);
-  }
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){say('HTTPSの公開ページをSafariで開いてください。');return;}
+  const c={kind,date,dir,personId:person.id,token:uuid(),saving:false,wait:performance.now()};
+  try{window.history.pushState({postureCamera:c.token},'');}catch{say('撮影画面を開けませんでした。');return;}
+  camera=c;
+  requestOrientation(c);
+  let streamRequest;
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({
+    streamRequest=navigator.mediaDevices.getUserMedia({
       audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}
     });
-    if(cam!==c){stream.getTracks().forEach(t=>t.stop());return;}
+  }catch(e){streamRequest=Promise.reject(e);}
+  warmSound();
+  $('main').inert=true;$('camera').hidden=false;$('shutter').disabled=true;$('close').disabled=false;
+  const live=$('live');live.getContext('2d',{alpha:false}).clearRect(0,0,live.width,live.height);
+  cameraStatus('カメラを起動中…');fitPreview();
+  c.resize=()=>{if(camera===c)fitPreview();};
+  window.addEventListener('resize',c.resize);
+  window.visualViewport?.addEventListener('resize',c.resize);
+  loadGuide(c);
+  connectCamera(c,streamRequest);
+}
+async function connectCamera(c,streamRequest){
+  try{
+    const stream=await streamRequest;
+    if(camera!==c){stream.getTracks().forEach(t=>t.stop());return;}
     c.stream=stream;const v=$('video');v.srcObject=stream;
-    await timeLimit(v.play(),12000);
-    const start=performance.now();
-    while(cam===c&&!(v.readyState>=2&&v.videoWidth&&v.videoHeight)){
-      if(performance.now()-start>7000)throw new Error('カメラ映像がありません');
-      await new Promise(resolve=>setTimeout(resolve,80));
+    await timeout(v.play(),12000);
+    const end=performance.now()+7000;
+    while(camera===c&&!videoReady(v)){
+      if(performance.now()>end)throw new Error('映像を取得できません');
+      await new Promise(ok=>setTimeout(ok,60));
     }
-    if(cam===c)liveLoop(c);
+    if(camera===c)liveLoop(c);
   }catch(e){
-    if(cam!==c)return;
+    if(camera!==c)return;
     closeCamera(c,true);
     say(e.name==='NotAllowedError'?'SafariのWebサイト設定でカメラを許可してください。':'カメラを起動できませんでした。');
   }
 }
 function closeCamera(c,back){
-  if(cam!==c)return;
-  cam=null;cancelAnimationFrame(c.raf);
-  if(c.orient)window.removeEventListener('deviceorientation',c.orient);
-  if(c.rotate){
-    window.removeEventListener('orientationchange',c.rotate);
-    screen.orientation?.removeEventListener?.('change',c.rotate);
+  if(camera!==c)return;
+  camera=null;cancelAnimationFrame(c.raf);
+  if(c.onOrientation)window.removeEventListener('deviceorientation',c.onOrientation);
+  if(c.onRotate){
+    window.removeEventListener('orientationchange',c.onRotate);
+    screen.orientation?.removeEventListener?.('change',c.onRotate);
   }
-  window.removeEventListener('resize',c.resize);
-  window.visualViewport?.removeEventListener('resize',c.resize);
+  if(c.resize){
+    window.removeEventListener('resize',c.resize);
+    window.visualViewport?.removeEventListener('resize',c.resize);
+  }
   c.stream?.getTracks().forEach(t=>t.stop());
   $('video').pause();$('video').srcObject=null;
-  $('guide').hidden=true;$('guide').removeAttribute('src');
-  if(c.guideURL)URL.revokeObjectURL(c.guideURL);
+  $('ghost').hidden=true;$('ghost').removeAttribute('src');
+  if(c.guide)URL.revokeObjectURL(c.guide);
   $('camera').hidden=true;$('main').inert=false;
   if(back&&window.history.state?.postureCamera===c.token){
-    returning=true;window.history.back();
+    backPending=true;window.history.back();
   }
   pump();
 }
+$('close').onclick=()=>{if(camera&&!camera.saving)closeCamera(camera,true);};
 window.addEventListener('popstate',()=>{
-  returning=false;
-  if(cam&&window.history.state?.postureCamera!==cam.token)closeCamera(cam,false);
+  backPending=false;
+  if(camera&&window.history.state?.postureCamera!==camera.token)closeCamera(camera,false);
 });
-window.addEventListener('pagehide',()=>{if(cam)closeCamera(cam,false);returning=false;});
+window.addEventListener('pagehide',()=>{if(camera)closeCamera(camera,false);backPending=false;});
 $('shutter').onclick=async()=>{
-  const c=cam,v=$('video');
-  if(!c||c.saving||v.readyState<2||!v.videoWidth||!v.videoHeight)return;
-  c.saving=true;c.error='';$('shutter').disabled=true;cancelAnimationFrame(c.raf);
+  const c=camera,v=$('video');
+  if(!c||c.saving||!videoReady(v))return;
+  c.saving=true;c.error='';$('shutter').disabled=$('close').disabled=true;cancelAnimationFrame(c.raf);
   try{
-    // シャッターの同じ処理内で傾きとフレームを取得する。原本には回転も切り抜きもかけない。
-    const level=gravity(c),source=takeSource(v);
-    warmSound();shutterSound();
+    const level=gravity(c),sw=v.videoWidth,sh=v.videoHeight,angle=rotation(level.down);
+    const output=make('canvas');output.width=1080;output.height=1440;
+    paint(output,v,sw,sh,angle);
+    warmSound();clickSound();
     const flash=$('flash');flash.classList.remove('on');void flash.offsetWidth;flash.classList.add('on');
-    status('保存しています…');
-    const photo=await encode(source),{personId,kind,date,dir}=c;
-    const r={
-      personId,kind,date,dir,key:JSON.stringify([personId,kind,date,dir]),photoId:uid(),
-      photo,captureFormat:'raw-with-down-v1',down:level.down,
-      leveling:{...level,applied:false,applyOnDisplay:!!level.down,sourceWidth:source.width,sourceHeight:source.height,aspect:'3:4'},
-      savedAt:Date.now()
-    };
-    await transaction('photos','readwrite',s=>s.add(r));
+    cameraStatus('保存しています…');
+    const photo=await encode(output),{personId,kind,date,dir}=c;
+    const r={personId,kind,date,dir,key:JSON.stringify([personId,kind,date,dir]),photoId:uuid(),photo,
+      captureFormat:'leveled-with-down-v2',down:level.down,
+      leveling:{...level,rotation:angle,applied:!!level.down,sourceWidth:sw,sourceHeight:sh,outputWidth:1080,outputHeight:1440,aspect:'3:4'},
+      savedAt:Date.now()};
+    await tx('photos','readwrite',s=>s.add(r));
     if(person?.id===personId){
       photos=photos.filter(p=>p.key!==r.key);photos.push(r);
-      const message=level.down?'保存しました。再生時に垂直補正します。':`補正情報なしで保存しました：${level.reason}`;
-      if(cam===c){closeCamera(c,true);show('history',{focus:r.key});say(message);}
-      else if(!cam&&view==='shoot'){drawShoot();say(message);}
-    }
+      if(camera===c){closeCamera(c,true);show('history',{focus:r.key});}
+      else if(!camera&&view==='shoot')drawShoot();
+      if(!camera&&!level.down)say(`垂直補正なしで保存しました：${level.reason}`);
+    }else if(camera===c)closeCamera(c,true);
     enqueue(r);
   }catch(e){
-    const msg=e.name==='ConstraintError'?'この枠はすでに撮影済みです。':'保存できませんでした。履歴には追加されていません。';
-    if(cam===c){c.saving=false;c.error=msg;status(msg);liveLoop(c);}
-    else if(!cam)say(msg);
+    const msg=e.name==='ConstraintError'?'この枠はすでに撮影済みです。':'写真を保存できませんでした。';
+    if(camera===c){
+      c.saving=false;c.error=msg;$('close').disabled=false;
+      cameraStatus(msg);liveLoop(c);
+    }else if(!camera)say(msg);
   }
 };
-$('toShoot').hidden=$('toHistory').hidden=true;
 (async()=>{
   try{
-    db=await openDB();people=await transaction('people','readonly',s=>s.getAll());
-    drawPeople();$('register').disabled=$('card').disabled=false;
-  }catch{say('保存領域を開けませんでした。公開ページを通常のSafariタブで開き直してください。');}
+    db=await openDB();people=await tx('people','readonly',s=>s.getAll());
+    drawPeople();$('register').disabled=$('badge').disabled=false;
+  }catch{say('保存領域を開けませんでした。');}
 })();
 </script>
 </body>
