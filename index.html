@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>姿勢カメラ V43</title>
+<title>姿勢カメラ V44</title>
 <style>
 :root{color-scheme:dark;font:16px system-ui,sans-serif;background:#10141b;color:#f1f4fa}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}
@@ -30,11 +30,48 @@ h2,h3,p{margin:.55rem 0}#metrics,#message,#fileMessage{white-space:pre-line}#mes
 #shutter{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:72px;height:72px;border:5px double #444;border-radius:50%;background:white}
 dialog{width:min(92vw,620px);max-height:84dvh;overflow:auto;color:inherit;background:#182230;border:1px solid #52627b;border-radius:12px}dialog::backdrop{background:#000b}input[type=number]{width:7rem}
 body.demo footer,body.demo #message{display:none}
+
+    /* V44: 撮影画面の外で、スクロールしても見つかるメニュー入口 */
+    #top {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      min-height: calc(44px + env(safe-area-inset-top));
+      height: auto;
+      padding: env(safe-area-inset-top) .75rem 0;
+      border: 0;
+      border-bottom: 1px solid #40516a;
+      border-radius: 0;
+      background: #182331;
+      color: #fff;
+      font-size: .8rem;
+    }
+    #top .menu-dot {
+      width: .65rem;
+      height: .65rem;
+      flex: 0 0 .65rem;
+      border: 1px solid #fff;
+      border-radius: 50%;
+      background: #fff;
+    }
+    #top[aria-expanded="true"] .menu-dot { background: transparent; }
+    #top:focus-visible { outline: 2px solid #a9d8ff; outline-offset: -3px; }
+    #nav {
+      position: sticky;
+      top: calc(44px + env(safe-area-inset-top));
+      z-index: 5;
+    }
+    #app[inert] #top, #app[inert] #nav { visibility: hidden; }
+  
 </style>
 </head>
 <body>
 <div id="app">
-  <button id="top" aria-label="上の帯を開閉" aria-controls="nav" aria-expanded="false"></button>
+  <button type="button" id="top" aria-label="メニューを開閉" aria-controls="nav" aria-expanded="false"><span class="menu-dot" aria-hidden="true"></span><span>メニュー</span></button>
   <nav id="nav" aria-label="画面切り替え" hidden>
     <button data-page="1">撮影</button> <button data-page="2">確認</button>
     <button data-page="3">解析</button> <button data-page="4">再生</button>
