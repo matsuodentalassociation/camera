@@ -1,92 +1,71 @@
-<!doctype html>
+A<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111922">
-<title>姿勢カメラ V46.5</title>
+<title>姿勢カメラ V46.6</title>
 <style>
-:root{color-scheme:dark;background:#111922;color:#f5f8fc;font:16px system-ui,sans-serif}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0}
-main{max-width:760px;margin:auto;padding:16px 12px calc(20px + env(safe-area-inset-bottom))}
-header,nav,.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-header{justify-content:space-between;margin-bottom:16px}
-h1{font-size:1.16rem;margin:0}
-h2{font-size:1.12rem;margin:14px 0 8px;overflow-wrap:anywhere}
-h3{font-size:.94rem;margin:16px 0 6px}
-p{line-height:1.5}
-button,input,select{font:inherit;color:inherit}
-button,select,input:not([type=file]),.cardControl{min-height:44px;border:1px solid #4e6277;border-radius:10px;background:#202f40;padding:8px 12px}
-button,.cardControl{cursor:pointer}
-button:disabled{cursor:default;opacity:.6}
-button[aria-current=true]{background:#34516d}
-label:not(.cardControl){display:grid;gap:4px}
-input,select{max-width:100%;min-width:0}
-.cardControl{display:block;position:relative;text-align:center;background:#285477;font-weight:700;margin:12px 0}
-.cardControl input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.cardControl:focus-within{outline:2px solid white}
-#form{display:grid;gap:8px;margin-bottom:16px}
-#cardPreview{width:100%;max-height:180px;object-fit:contain}
-#peopleList{display:grid;gap:6px;margin-top:10px}
-#peopleList button{text-align:left;overflow-wrap:anywhere}
-.hint{color:#bacbdd;font-size:.88rem}
-#message,#ocrStatus,#cameraStatus{color:#ffdf9a}
-#message:empty,#ocrStatus:empty,#cameraStatus:empty{display:none}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.tile{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:3/4;overflow:hidden;padding:0;background:#18232f;border-radius:8px;touch-action:pan-y}
-.tile img{width:100%;height:100%;min-height:0;object-fit:contain;pointer-events:none;-webkit-touch-callout:none}
-.tile span{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:4px;background:#000b;font-size:.82rem}
-.tile.saved{outline:2px solid #8ce5ff}
-.tile.empty{border:1px dashed #536678}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px}
-.pair figure{margin:0;min-width:0}
-.pair img{width:100%;height:clamp(180px,60dvh,650px);object-fit:contain;background:#000}
-#camera{position:fixed;inset:0;z-index:10;background:#000;overflow:hidden}
-#viewfinder{position:absolute;inset:0;display:grid;place-items:center}
-#viewfinder video,#guide{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+:root{color-scheme:dark;font:16px system-ui;background:#111922;color:#f5f8fc}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0}main{max-width:760px;margin:auto;padding:16px 12px calc(16px + env(safe-area-inset-bottom))}
+h1,h2{font-size:1.15rem;overflow-wrap:anywhere}h3{font-size:1rem}
+form,#peopleList{display:grid;gap:8px}label{display:grid;gap:4px}
+button,input,select,.card{font:inherit;color:inherit;min-height:44px;border:1px solid #53687e;border-radius:9px;background:#202f40;padding:8px 12px;min-width:0}
+button:disabled,input:disabled{opacity:.65}button,.card{cursor:pointer}
+nav,.tools{display:flex;gap:6px;flex-wrap:wrap}
+.card{position:relative;display:block;text-align:center;margin:8px 0;background:#285477}
+.card input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.card:focus-within{outline:2px solid white}
+small,.hint{color:#bdcede}.status{color:#ffdf9a}.status:empty{display:none}
+#peopleList{margin-top:8px}#peopleList button{text-align:left;overflow-wrap:anywhere}
+#preview{width:100%;max-height:150px;object-fit:contain}
+.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tile{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:3/4;overflow:hidden;padding:0;background:#1b2836;touch-action:pan-y;user-select:none;-webkit-touch-callout:none}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.tile span{position:absolute;bottom:0;left:0;right:0;background:#000b;text-align:center;padding:5px}
+.saved{outline:2px solid #8ce5ff}.pair figure{margin:0}.pair img{width:100%;max-height:65vh;object-fit:contain}
+#camera{position:fixed;inset:0;background:#000;z-index:10;overflow:hidden}
+#video,#guide{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #guide{opacity:.27;pointer-events:none}
-#cameraStatus{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;text-align:center;background:#000b;padding:8px;border-radius:8px;margin:0}
+#cameraStatus{position:absolute;top:env(safe-area-inset-top);left:12px;right:12px;background:#000b;padding:8px;text-align:center}
 #shutter{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:70px;height:70px;padding:5px;border:3px solid white;border-radius:50%;background:#0006}
-#shutter::before{content:"";display:block;width:100%;height:100%;background:white;border-radius:50%}
+#shutter::before{content:"";display:block;width:100%;height:100%;border-radius:50%;background:white}
 #flash{position:absolute;inset:0;background:white;opacity:0;pointer-events:none}
-#flash.on{animation:flash .18s ease-out}
-@keyframes flash{from{opacity:.62}to{opacity:0}}
+#flash.on{animation:flash .2s ease-out}@keyframes flash{from{opacity:.6}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){#flash.on{animation:none}}
 </style>
 </head>
 <body>
 <main id="main">
-  <header>
-    <h1>姿勢カメラ V46.5</h1>
-    <nav id="nav" hidden aria-label="画面切り替え">
-      <button id="peopleNav">人物</button><button id="shootNav">撮影</button><button id="historyNav">履歴</button>
-    </nav>
-  </header>
-  <p id="message" role="status"></p>
+  <h1>姿勢カメラ V46.6</h1>
+  <nav id="nav" hidden>
+    <button id="toPeople">人物</button><button id="toShoot">撮影</button><button id="toHistory">履歴</button>
+  </nav>
+  <p id="message" class="status" role="status"></p>
   <section id="people">
-    <h2>人物ファイル</h2>
-    <label class="cardControl">名前と番号の名札を撮る
+    <h2>新規登録</h2>
+    <p class="hint">名前と番号を入力して登録できます。名札の撮影は任意です。</p>
+    <label class="card">名札を撮って読み取る
       <input id="card" type="file" accept="image/*" capture="environment" disabled>
     </label>
-    <form id="form" hidden>
-      <img id="cardPreview" alt="読み取り前の名札">
-      <p id="ocrStatus" role="status"></p>
-      <label>名前<input id="personName" maxlength="80" required autocomplete="off"></label>
-      <label>番号<input id="personNumber" maxlength="30" inputmode="numeric" required autocomplete="off"></label>
-      <button id="register">この名前と番号で登録</button>
+    <form id="form">
+      <img id="preview" alt="撮影した名札" hidden>
+      <p id="ocr" class="status" role="status"></p>
+      <label>名前<input id="name" maxlength="80" autocomplete="off" required></label>
+      <label>番号<input id="number" maxlength="30" inputmode="numeric" autocomplete="off" required></label>
+      <button id="register" disabled>この名前と番号で登録</button>
     </form>
+    <h2>登録済みの人物</h2>
     <label>人物を探す<input id="search" type="search" placeholder="名前または番号"></label>
     <div id="peopleList"></div>
   </section>
   <section id="shoot" hidden>
     <h2 id="shootName"></h2>
-    <div class="toolbar">
+    <div class="tools">
       <label>種類<select id="kind"><option value="before">ビフォー</option><option value="after">アフター</option></select></label>
       <label>撮影日<input id="date" type="date" required></label>
     </div>
-    <p class="hint">撮りたい方向の枠をタップ</p>
+    <p class="hint">撮りたい方向をタップ</p>
     <div id="shootGrid" class="grid"></div>
   </section>
   <section id="history" hidden>
@@ -101,11 +80,9 @@ input,select{max-width:100%;min-width:0}
   </section>
 </main>
 <section id="camera" aria-label="姿勢撮影" hidden>
-  <div id="viewfinder">
-    <video id="video" autoplay muted playsinline></video>
-    <img id="guide" alt="" hidden>
-  </div>
-  <p id="cameraStatus" role="status"></p>
+  <video id="video" autoplay muted playsinline></video>
+  <img id="guide" alt="" hidden>
+  <p id="cameraStatus" class="status" role="status"></p>
   <button id="shutter" aria-label="撮る" disabled></button>
   <div id="flash" aria-hidden="true"></div>
 </section>
@@ -117,26 +94,25 @@ const kinds={before:'ビフォー',after:'アフター'};
 const views=['people','shoot','history','compare'];
 const norm=s=>s.normalize('NFKC').trim().replace(/[ \t]+/g,' ');
 const label=p=>`${p.name}（${p.number}）`;
+const say=s=>{$('message').textContent=s;};
+const status=s=>{$('cameraStatus').textContent=s;};
+const node=(tag,text,cls)=>{
+  const e=document.createElement(tag);
+  if(text!=null)e.textContent=text;
+  if(cls)e.className=cls;
+  return e;
+};
 const today=()=>{
   const d=new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 };
-const say=s=>{$('message').textContent=s;};
-const status=s=>{$('cameraStatus').textContent=s;};
-const key=(personId,kind,date,dir)=>JSON.stringify([personId,kind,date,dir]);
-const make=(tag,text,cls)=>{
-  const n=document.createElement(tag);
-  if(text!=null)n.textContent=text;
-  if(cls)n.className=cls;
-  return n;
-};
-let db, profiles=[], person=null, photos=[], active='people', base=null;
-let renderURLs=[], cardURL='', cardJob=0, personJob=0, cardSaving=false;
-let cam=null, returning=false, audio=null, ocrLoader=null;
-$('date').value=today();
+const uid=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');
+let db,profiles=[],person=null,photos=[],view='people',urls=[];
+let cardURL='',cardJob=0,ocrLoader,opening=0,registering=false;
+let cam=null,returning=false,audio;
 
 function openDB(){
-  return new Promise((resolve,reject)=>{
+  return new Promise((ok,fail)=>{
     const r=indexedDB.open('posture-camera-v465',1);
     r.onupgradeneeded=()=>{
       const p=r.result.createObjectStore('people',{keyPath:'id'});
@@ -144,253 +120,248 @@ function openDB(){
       const s=r.result.createObjectStore('photos',{keyPath:'key'});
       s.createIndex('person','personId');
     };
-    r.onsuccess=()=>resolve(r.result);
-    r.onerror=()=>reject(r.error);
-    r.onblocked=()=>reject(new Error('別のタブを閉じて開き直してください。'));
+    r.onsuccess=()=>ok(r.result);
+    r.onerror=()=>fail(r.error);
+    r.onblocked=()=>fail(new Error('別のタブを閉じて開き直してください。'));
   });
 }
-function run(store,mode,action){
-  return new Promise((resolve,reject)=>{
+function run(store,mode,work){
+  return new Promise((ok,fail)=>{
     const t=db.transaction(store,mode);
-    let result;
-    t.oncomplete=()=>resolve(result);
-    t.onabort=()=>reject(t.error||new Error('保存処理を完了できませんでした。'));
+    let value;
+    t.oncomplete=()=>ok(value);
+    t.onabort=()=>fail(t.error||new Error('処理が中断されました。'));
     try{
-      const q=action(t.objectStore(store));
-      q.onsuccess=()=>{result=q.result;};
-      q.onerror=()=>reject(q.error);
-    }catch(e){t.abort();reject(e);}
+      const r=work(t.objectStore(store));
+      r.onsuccess=()=>{value=r.result;};
+      r.onerror=()=>fail(r.error);
+    }catch(e){t.abort();fail(e);}
   });
-}
-function uuid(){
-  if(crypto.randomUUID)return crypto.randomUUID();
-  return Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,'0')).join('');
-}
-function image(photo,alt){
-  const img=make('img');
-  img.alt=alt;
-  img.draggable=false;
-  img.src=URL.createObjectURL(photo);
-  renderURLs.push(img.src);
-  return img;
-}
-function releaseRender(){
-  for(const url of renderURLs)URL.revokeObjectURL(url);
-  renderURLs=[];
-  for(const id of ['shootGrid','historyList','pair'])$(id).replaceChildren();
-}
-async function refreshPeople(){
-  profiles=await run('people','readonly',s=>s.getAll());
-  profiles.sort((a,b)=>a.name.localeCompare(b.name,'ja')||a.number.localeCompare(b.number));
-  drawPeople();
 }
 function drawPeople(){
-  const q=norm($('search').value).toLowerCase();
-  const list=$('peopleList');
+  const q=norm($('search').value).toLowerCase(),list=$('peopleList');
   list.replaceChildren();
-  for(const p of profiles){
+  for(const p of [...profiles].sort((a,b)=>a.name.localeCompare(b.name,'ja'))){
     if(q&&!norm(`${p.name} ${p.number}`).toLowerCase().includes(q))continue;
-    const b=make('button',label(p));
-    b.onclick=()=>selectPerson(p);
+    const b=node('button',label(p));
+    b.onclick=()=>{if(!registering)openPerson(p);};
     list.append(b);
   }
 }
-async function selectPerson(p){
-  if(cam||returning)return;
-  const job=++personJob;
+async function openPerson(p){
+  const job=++opening;
   try{
-    const list=await run('photos','readonly',s=>s.index('person').getAll(p.id));
-    if(job!==personJob)return;
-    person=p;photos=list;base=null;
-    $('kind').value='before';$('date').value=today();
+    const rows=await run('photos','readonly',s=>s.index('person').getAll(p.id));
+    if(job!==opening)return;
+    person=p;photos=rows;
+    $('date').value=today();$('kind').value='before';
+    clearCard();
     show('shoot');
-  }catch{if(job===personJob)say('人物ファイルを開けませんでした。');}
+  }catch{if(job===opening)say('人物ファイルを開けませんでした。人物一覧から選び直してください。');}
 }
-function show(view,focusKey){
-  if(!person)view='people';
-  if(active==='people'&&view!=='people')clearCard();
-  active=view;
-  releaseRender();
-  for(const v of views)$(v).hidden=v!==view;
-  $('nav').hidden=view==='people';
-  for(const [id,v] of [['peopleNav','people'],['shootNav','shoot'],['historyNav','history']]){
-    $(id).setAttribute('aria-current',String(view===v||v==='history'&&view==='compare'));
-  }
-  say('');
-  if(view==='people')drawPeople();
-  if(view==='shoot'){ $('shootName').textContent=label(person);drawShoot(); }
-  if(view==='history'){ $('historyName').textContent=label(person);drawHistory(focusKey); }
-  if(view==='compare'){ $('compareName').textContent=label(person);drawCompare(); }
-  if(!focusKey)window.scrollTo(0,0);
-}
-$('peopleNav').onclick=()=>{++personJob;show('people');};
-$('shootNav').onclick=()=>show('shoot');
-$('historyNav').onclick=()=>show('history');
-$('search').oninput=drawPeople;
-
 function clearCard(){
   ++cardJob;
   if(cardURL)URL.revokeObjectURL(cardURL);
   cardURL='';
-  $('card').value='';
-  $('cardPreview').removeAttribute('src');
-  $('form').reset();
-  $('form').hidden=true;
-  $('ocrStatus').textContent='';
+  $('preview').hidden=true;
+  $('preview').removeAttribute('src');
+  $('form').reset();$('card').value='';
+  $('ocr').textContent='';
 }
+function clearPhotos(){
+  for(const u of urls)URL.revokeObjectURL(u);
+  urls=[];
+  for(const id of ['shootGrid','historyList','pair'])$(id).replaceChildren();
+}
+function show(next,record){
+  if(!person&&next!=='people')return;
+  view=next;clearPhotos();say('');
+  for(const id of views)$(id).hidden=id!==next;
+  $('nav').hidden=next==='people';
+  if(next==='people')drawPeople();
+  if(next==='shoot'){$('shootName').textContent=label(person);drawShoot();}
+  if(next==='history'){$('historyName').textContent=label(person);drawHistory(record?.key);}
+  if(next==='compare'){$('compareName').textContent=label(person);drawCompare(record);}
+  if(next!=='history'||!record)window.scrollTo(0,0);
+}
+$('toPeople').onclick=()=>show('people');
+$('toShoot').onclick=()=>show('shoot');
+$('toHistory').onclick=()=>show('history');
+$('search').oninput=drawPeople;
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  if(!db||registering)return;
+  const name=norm($('name').value);
+  const number=norm($('number').value).replace(/\s+/g,'');
+  if(!name||!/^\d{1,30}$/.test(number)){
+    $('ocr').textContent='名前と、数字だけの番号を入力してください。';return;
+  }
+  registering=true;
+  $('register').disabled=true;$('card').disabled=true;
+  ++cardJob;
+  try{
+    const p={id:uid(),name,number};
+    await run('people','readwrite',s=>s.add(p));
+    profiles.push(p);drawPeople();
+    await openPerson(p);
+  }catch(e){
+    if(e.name==='ConstraintError'){
+      try{profiles=await run('people','readonly',s=>s.getAll());drawPeople();}catch{}
+      $('ocr').textContent='この番号は登録済みです。下の人物一覧から選んでください。';
+    }else $('ocr').textContent='登録できませんでした。入力内容はそのまま残っています。';
+  }finally{
+    registering=false;$('register').disabled=false;$('card').disabled=false;
+  }
+};
 function loadOCR(){
   if(window.Tesseract?.createWorker)return Promise.resolve();
   if(ocrLoader)return ocrLoader;
-  ocrLoader=new Promise((resolve,reject)=>{
+  ocrLoader=new Promise((ok,fail)=>{
     const s=document.createElement('script');
-    const t=setTimeout(fail,15000);
-    function fail(){clearTimeout(t);s.remove();reject(new Error('OCRの取得に失敗しました。'));}
+    function bad(){clearTimeout(timer);s.remove();fail(new Error('OCRの読み込み失敗'));}
+    const timer=setTimeout(bad,15000);
     s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-    s.onload=()=>{clearTimeout(t);window.Tesseract?.createWorker?resolve():fail();};
-    s.onerror=fail;
+    s.onload=()=>{clearTimeout(timer);window.Tesseract?.createWorker?ok():bad();};
+    s.onerror=bad;
     document.head.append(s);
   }).catch(e=>{ocrLoader=null;throw e;});
   return ocrLoader;
 }
 function parseCard(text){
-  const lines=text.split(/\r?\n/).map(norm).filter(Boolean);
-  const nameTag=/^(?:氏\s*名|お?\s*名\s*前|name)\s*[:：]?\s*/i;
-  const numTag=/(?:番\s*号|\bno\.?|\bid)\s*[:：#]?\s*/i;
+  const rows=text.split(/\r?\n/).map(norm).filter(Boolean);
+  const nt=/^(?:氏\s*名|お?\s*名\s*前|name)\s*[:：]?\s*/i;
+  const it=/(?:番\s*号|\bno\.?|\bid)\s*[:：#]?\s*/i;
   let name='',number='';
-  for(let i=0;i<lines.length;i++){
-    const line=lines[i];
-    if(!name&&nameTag.test(line)){
-      name=line.replace(nameTag,'').split(numTag)[0].trim();
-      if(!name&&lines[i+1]&&!numTag.test(lines[i+1])&&!/\d/.test(lines[i+1]))name=lines[i+1];
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i];
+    if(!name&&nt.test(r)){
+      name=r.replace(nt,'').split(it)[0].trim();
+      if(!name&&rows[i+1]&&!it.test(rows[i+1])&&!/\d/.test(rows[i+1]))name=rows[i+1];
     }
-    if(!number&&numTag.test(line)){
-      const tail=line.split(numTag)[1]||lines[i+1]||'';
-      number=(tail.match(/^\s*\d(?:[ \t-]*\d)*/)?.[0]||'').replace(/\D/g,'');
+    if(!number&&it.test(r)){
+      const tail=r.split(it)[1]||rows[i+1]||'';
+      number=(tail.match(/^\s*\d(?:[ -]*\d)*/)?.[0]||'').replace(/\D/g,'');
     }
   }
-  if(!number)number=(lines.find(x=>/^\d[\d \t-]*$/.test(x))||'').replace(/\D/g,'');
+  if(!number)number=(rows.find(r=>/^\d[\d -]*$/.test(r))||'').replace(/\D/g,'');
   if(!name){
-    const options=lines.filter(x=>!nameTag.test(x)&&!numTag.test(x)&&!/\d/.test(x)&&/\p{L}/u.test(x));
-    if(options.length===1)name=options[0];
+    const candidates=rows.filter(r=>!nt.test(r)&&!it.test(r)&&!/\d/.test(r)&&/\p{L}/u.test(r));
+    if(candidates.length===1)name=candidates[0];
   }
   return {name:name.slice(0,80),number:number.length<=30?number:''};
 }
-async function readCard(job){
-  let worker,timeout,expired=false;
+async function readCard(url,job){
+  let worker,timer,expired=false;
   try{
-    const img=$('cardPreview');
-    await new Promise((resolve,reject)=>{
-      if(img.complete&&img.naturalWidth){resolve();return;}
-      img.onload=resolve;
-      img.onerror=reject;
-    });
-    if(job!==cardJob)return;
-    const scale=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));
-    const c=document.createElement('canvas');
-    c.width=Math.max(1,Math.round(img.naturalWidth*scale));
-    c.height=Math.max(1,Math.round(img.naturalHeight*scale));
-    const ctx=c.getContext('2d');
-    ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
-    await loadOCR();
-    if(job!==cardJob)return;
     const result=await Promise.race([
       (async()=>{
+        const img=new Image();
+        await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url;});
+        if(job!==cardJob||expired)return null;
+        const ratio=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));
+        const c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(img.naturalWidth*ratio));
+        c.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+        const ctx=c.getContext('2d');
+        ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img,0,0,c.width,c.height);
+        await loadOCR();
+        if(job!==cardJob||expired)return null;
         worker=await window.Tesseract.createWorker('jpn+eng',1,{
           workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
           corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/',
           langPath:'https://tessdata.projectnaptha.com/4.0.0_best_int'
         });
-        if(expired||job!==cardJob){await worker.terminate();worker=null;return null;}
+        if(job!==cardJob||expired){await worker.terminate();worker=null;return null;}
         return worker.recognize(c);
       })(),
-      new Promise((_,reject)=>{timeout=setTimeout(()=>{expired=true;reject(new Error('timeout'));},90000);})
+      new Promise((_,fail)=>{timer=setTimeout(()=>{expired=true;fail(new Error('timeout'));},75000);})
     ]);
     if(!result||job!==cardJob)return;
     const found=parseCard(result.data.text);
-    if(!$('personName').dataset.edited)$('personName').value=found.name;
-    if(!$('personNumber').dataset.edited)$('personNumber').value=found.number;
-    $('ocrStatus').textContent=found.name&&found.number
+    for(const id of ['name','number'])if(!$(id).value.trim())$(id).value=found[id];
+    $('ocr').textContent=$('name').value&&$('number').value
       ?'名前と番号を確認して登録してください。'
-      :'読み取れなかった欄を入力してください。';
+      :'空欄を手入力して登録してください。';
   }catch{
-    if(job===cardJob)$('ocrStatus').textContent='読み取れませんでした。画像を見ながら入力できます。';
+    if(job===cardJob)$('ocr').textContent='読み取れませんでした。このまま名前と番号を入力して登録できます。';
   }finally{
-    clearTimeout(timeout);
+    clearTimeout(timer);
     if(worker)worker.terminate().catch(()=>{});
   }
 }
-for(const id of ['personName','personNumber'])$(id).oninput=()=>{$(id).dataset.edited='1';};
 $('card').onchange=()=>{
-  const file=$('card').files[0];
-  if(!file||cardSaving)return;
-  clearCard();
-  delete $('personName').dataset.edited;delete $('personNumber').dataset.edited;
+  const file=$('card').files?.[0];
+  if(!file||registering)return;
+  const job=++cardJob;
+  if(cardURL)URL.revokeObjectURL(cardURL);
   cardURL=URL.createObjectURL(file);
-  $('cardPreview').src=cardURL;
-  $('form').hidden=false;
-  $('ocrStatus').textContent='名札を読み取り中です。手入力もできます。';
-  readCard(cardJob);
-};
-$('form').onsubmit=async e=>{
-  e.preventDefault();
-  if(cardSaving)return;
-  const name=norm($('personName').value);
-  const number=norm($('personNumber').value).replace(/\s+/g,'');
-  if(!name||!/^\d{1,30}$/.test(number)){
-    $('ocrStatus').textContent='名前と数字の番号を入力してください。先頭のゼロは残ります。';
-    return;
-  }
-  cardSaving=true;$('register').disabled=true;$('card').disabled=true;
-  const job=cardJob;
-  try{
-    const p={id:uuid(),name,number};
-    await run('people','readwrite',s=>s.add(p));
-    await refreshPeople();
-    if(job===cardJob)await selectPerson(p);
-  }catch(err){
-    if(job===cardJob)$('ocrStatus').textContent=err.name==='ConstraintError'
-      ?'この番号は登録済みです。人物一覧から選んでください。'
-      :'人物ファイルを登録できませんでした。';
-  }finally{cardSaving=false;$('register').disabled=false;$('card').disabled=false;}
+  $('preview').src=cardURL;$('preview').hidden=false;
+  $('card').value='';
+  $('ocr').textContent='読み取り中です。待たずに手入力して登録できます。';
+  readCard(cardURL,job);
 };
 
-function tile(record,dir){
-  const b=make('button',null,'tile'+(record?'':' empty'));
-  b.type='button';
-  b.setAttribute('aria-label',dirs[dir]+(record?'の写真':'を撮影'));
-  if(record)b.append(image(record.photo,dirs[dir]));
-  b.append(make('span',dirs[dir]));
+function image(blob,alt){
+  const img=node('img');img.alt=alt;img.draggable=false;
+  const url=URL.createObjectURL(blob);urls.push(url);img.src=url;
+  return img;
+}
+function tile(dir,r){
+  const b=node('button',null,'tile');
+  b.type='button';b.setAttribute('aria-label',dirs[dir]+(r?'の写真':'を撮影'));
+  if(r)b.append(image(r.photo,dirs[dir]));
+  b.append(node('span',dirs[dir]));
   return b;
 }
 function drawShoot(){
-  releaseRender();
-  const grid=$('shootGrid'), kind=$('kind').value, date=$('date').value;
+  const kind=$('kind').value,date=$('date').value;
   dirs.forEach((_,dir)=>{
-    const r=photos.find(x=>x.kind===kind&&x.date===date&&x.dir===dir);
-    const b=tile(r,dir);
-    if(r){b.disabled=true;b.setAttribute('aria-label',`${dirs[dir]}・撮影済み`);}
-    else b.onclick=()=>openCamera(kind,date,dir);
-    grid.append(b);
+    const r=photos.find(p=>p.kind===kind&&p.date===date&&p.dir===dir);
+    const b=tile(dir,r);
+    if(r)b.disabled=true;else b.onclick=()=>openCamera(kind,date,dir);
+    $('shootGrid').append(b);
   });
 }
-$('date').onchange=$('kind').onchange=()=>{if(active==='shoot')drawShoot();};
-function longPress(b,r){
-  let timer=0,x=0,y=0,suppress=0;
-  const stop=()=>{clearTimeout(timer);timer=0;};
-  b.oncontextmenu=e=>e.preventDefault();
-  b.onpointerdown=e=>{
-    if(e.button!==0||!e.isPrimary)return;
-    x=e.clientX;y=e.clientY;stop();
-    timer=setTimeout(()=>{suppress=Date.now()+1200;removePhoto(r);},650);
-  };
-  b.onpointermove=e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>12)stop();};
-  b.onpointerup=b.onpointercancel=b.onpointerleave=stop;
-  b.onkeydown=e=>{if(e.key==='Delete'){e.preventDefault();removePhoto(r);}};
-  b.onclick=()=>{
-    if(Date.now()<suppress)return;
-    if(r.kind==='before'){base=r;show('compare');}
-    else say('比較するには、同じ方向のビフォー写真をタップしてください。');
-  };
+$('kind').onchange=$('date').onchange=()=>{if(view==='shoot'){clearPhotos();drawShoot();}};
+function drawHistory(focus){
+  const list=$('historyList');
+  if(!photos.length){list.append(node('p','まだ写真がありません。','hint'));return;}
+  const groups=new Map();
+  for(const r of [...photos].sort((a,b)=>b.date.localeCompare(a.date)||a.kind.localeCompare(b.kind))){
+    const k=`${r.date} ${kinds[r.kind]}`;
+    if(!groups.has(k))groups.set(k,[]);
+    groups.get(k).push(r);
+  }
+  for(const [title,rows] of groups){
+    list.append(node('h3',title));
+    const grid=node('div',null,'grid');list.append(grid);
+    dirs.forEach((d,dir)=>{
+      const r=rows.find(p=>p.dir===dir);
+      if(!r){grid.append(node('div',d,'tile hint'));return;}
+      const b=tile(dir,r);grid.append(b);
+      let timer,x,y,held=false;
+      const stop=()=>clearTimeout(timer);
+      b.oncontextmenu=e=>e.preventDefault();
+      b.onpointerdown=e=>{
+        if(e.button!==0||!e.isPrimary)return;
+        stop();held=false;x=e.clientX;y=e.clientY;
+        timer=setTimeout(()=>{held=true;removePhoto(r);},650);
+      };
+      b.onpointermove=e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>12)stop();};
+      b.onpointerup=b.onpointercancel=b.onpointerleave=stop;
+      b.onkeydown=e=>{if(e.key==='Delete'){e.preventDefault();removePhoto(r);}};
+      b.onclick=()=>{
+        if(held){held=false;return;}
+        if(r.kind==='before')show('compare',r);
+        else say('比較するには、同じ方向のビフォー写真をタップしてください。');
+      };
+      if(r.key===focus){
+        b.classList.add('saved');
+        requestAnimationFrame(()=>{if(b.isConnected)b.scrollIntoView({block:'center'});});
+      }
+    });
+  }
 }
 async function removePhoto(r){
   if(!confirm(`${r.date}・${kinds[r.kind]}・${dirs[r.dir]}の写真を削除しますか？`))return;
@@ -401,56 +372,28 @@ async function removePhoto(r){
     show('history');say('写真を削除しました。');
   }catch{say('写真を削除できませんでした。');}
 }
-function drawHistory(focusKey){
-  const el=$('historyList');
-  if(!photos.length){el.append(make('p','まだ写真がありません。','hint'));return;}
-  const groups=new Map();
-  for(const r of [...photos].sort((a,b)=>b.date.localeCompare(a.date)||a.kind.localeCompare(b.kind))){
-    const group=`${r.date} ${kinds[r.kind]}`;
-    if(!groups.has(group))groups.set(group,[]);
-    groups.get(group).push(r);
-  }
-  let focus;
-  for(const [group,items] of groups){
-    el.append(make('h3',group));
-    const grid=make('div',null,'grid');
-    for(let dir=0;dir<dirs.length;dir++){
-      const r=items.find(p=>p.dir===dir);
-      if(!r){grid.append(make('div',dirs[dir],'tile empty hint'));continue;}
-      const b=tile(r,dir);
-      longPress(b,r);
-      if(r.key===focusKey){b.classList.add('saved');focus=b;}
-      grid.append(b);
-    }
-    el.append(grid);
-  }
-  if(focus)requestAnimationFrame(()=>{if(active==='history')focus.scrollIntoView({block:'center'});});
-}
-function drawCompare(){
-  const after=photos.filter(r=>r.kind==='after'&&r.dir===base.dir)
+function drawCompare(base){
+  const options=photos.filter(r=>r.kind==='after'&&r.dir===base.dir)
     .sort((a,b)=>b.date.localeCompare(a.date));
   const select=$('afterDate');
-  select.replaceChildren();
-  for(const a of after){
-    const option=make('option',a.date);option.value=a.key;select.append(option);
-  }
-  select.disabled=!after.length;
-  if(!after.length)select.append(make('option','同じ方向のアフターがありません'));
+  select.replaceChildren();select.disabled=!options.length;
+  for(const r of options){const o=node('option',r.date);o.value=r.key;select.append(o);}
+  if(!options.length)select.append(node('option','同じ方向のアフターがありません'));
   function render(){
-    for(const url of renderURLs)URL.revokeObjectURL(url);
-    renderURLs=[];
-    const pair=$('pair');pair.replaceChildren();
-    for(const [r,title] of [[base,'ビフォー'],[after.find(a=>a.key===select.value),'アフター']]){
-      const f=make('figure');
-      f.append(make('figcaption',r?`${title} ${r.date} ${dirs[r.dir]}`:title));
-      if(r)f.append(image(r.photo,title));else f.append(make('p','未撮影','hint'));
+    const pair=$('pair');
+    for(const u of urls)URL.revokeObjectURL(u);
+    urls=[];pair.replaceChildren();
+    for(const [r,title] of [[base,'ビフォー'],[options.find(p=>p.key===select.value),'アフター']]){
+      const f=node('figure');
+      f.append(node('figcaption',r?`${title} ${r.date}`:title));
+      f.append(r?image(r.photo,title):node('p','未撮影','hint'));
       pair.append(f);
     }
   }
   select.onchange=render;render();
 }
 
-function warmAudio(){
+function warm(){
   try{
     const Audio=window.AudioContext||window.webkitAudioContext;
     if(!Audio)return;
@@ -461,12 +404,10 @@ function warmAudio(){
 function sound(){
   try{
     if(!audio)return;
-    const rate=audio.sampleRate,b=audio.createBuffer(1,Math.ceil(rate*.14),rate);
-    const samples=b.getChannelData(0);
-    for(let i=0;i<samples.length;i++){
+    const rate=audio.sampleRate,b=audio.createBuffer(1,Math.ceil(rate*.14),rate),a=b.getChannelData(0);
+    for(let i=0;i<a.length;i++){
       const t=i/rate;
-      const a=Math.exp(-t/.009)+(t>=.042?.62*Math.exp(-(t-.042)/.012):0);
-      samples[i]=(Math.random()*2-1)*a*.52;
+      a[i]=(Math.random()*2-1)*.52*(Math.exp(-t/.009)+(t>=.042?.62*Math.exp(-(t-.042)/.012):0));
     }
     const s=audio.createBufferSource(),f=audio.createBiquadFilter();
     s.buffer=b;f.type='bandpass';f.frequency.value=1800;f.Q.value=.65;
@@ -476,17 +417,17 @@ function sound(){
 async function openCamera(kind,date,dir){
   if(cam||returning||!person)return;
   if(!date||!$('date').validity.valid){say('撮影日を選んでください。');return;}
-  if(!navigator.mediaDevices?.getUserMedia){say('カメラを使用するにはHTTPSで開いてください。');return;}
-  warmAudio();
-  const c={kind,date,dir,personId:person.id,token:uuid(),stream:null,guideURL:'',saving:false};
+  if(!navigator.mediaDevices?.getUserMedia){say('HTTPSの公開ページを開いてください。');return;}
+  warm();
+  const c={kind,date,dir,personId:person.id,token:uid(),saving:false};
   try{window.history.pushState({postureCamera:c.token},'');}
-  catch{say('撮影画面を開けませんでした。ページを開き直してください。');return;}
+  catch{say('撮影画面を開けませんでした。');return;}
   cam=c;$('main').inert=true;$('camera').hidden=false;$('shutter').disabled=true;
   status('カメラを起動中…');
   if(kind==='after'){
     const r=photos.filter(p=>p.kind==='before'&&p.dir===dir&&p.date<=date)
       .sort((a,b)=>b.date.localeCompare(a.date))[0];
-    if(r){c.guideURL=URL.createObjectURL(r.photo);$('guide').src=c.guideURL;$('guide').hidden=false;}
+    if(r){c.guide=URL.createObjectURL(r.photo);$('guide').src=c.guide;$('guide').hidden=false;}
   }
   try{
     const stream=await navigator.mediaDevices.getUserMedia({
@@ -494,76 +435,70 @@ async function openCamera(kind,date,dir){
     });
     if(cam!==c){stream.getTracks().forEach(t=>t.stop());return;}
     c.stream=stream;
-    $('video').srcObject=stream;
-    await $('video').play();
-    if(cam!==c)return;
-    if($('video').readyState<2){
-      await new Promise((resolve,reject)=>{
-        const t=setTimeout(()=>{ $('video').removeEventListener('loadeddata',done);reject(new Error('video timeout')); },7000);
-        function done(){clearTimeout(t);resolve();}
-        $('video').addEventListener('loadeddata',done,{once:true});
-      });
+    const v=$('video');v.srcObject=stream;
+    await v.play();
+    const start=Date.now();
+    while(cam===c&&(v.readyState<2||!v.videoWidth)){
+      if(Date.now()-start>7000)throw new Error('video timeout');
+      await new Promise(ok=>setTimeout(ok,80));
     }
-    if(cam!==c)return;
-    status('');$('shutter').disabled=false;
+    if(cam===c){status('');$('shutter').disabled=false;}
   }catch(e){
     if(cam!==c)return;
-    endCamera(c,true);
-    say(e.name==='NotAllowedError'
-      ?'カメラの使用が許可されていません。ブラウザーの設定を確認してください。'
-      :'カメラを起動できませんでした。');
+    closeCamera(c,true);
+    say(e.name==='NotAllowedError'?'カメラの使用を許可してください。':'カメラを起動できませんでした。');
   }
 }
-function endCamera(c,goBack){
+function closeCamera(c,back){
   if(cam!==c)return;
   cam=null;
   c.stream?.getTracks().forEach(t=>t.stop());
   $('video').pause();$('video').srcObject=null;
   $('guide').hidden=true;$('guide').removeAttribute('src');
-  if(c.guideURL)URL.revokeObjectURL(c.guideURL);
+  if(c.guide)URL.revokeObjectURL(c.guide);
   $('camera').hidden=true;$('main').inert=false;
-  if(goBack&&window.history.state?.postureCamera===c.token){
-    returning=true;
-    window.history.back();
+  if(back&&window.history.state?.postureCamera===c.token){
+    returning=true;window.history.back();
   }
 }
 window.addEventListener('popstate',()=>{
   returning=false;
-  if(cam&&window.history.state?.postureCamera!==cam.token)endCamera(cam,false);
+  if(cam&&window.history.state?.postureCamera!==cam.token)closeCamera(cam,false);
 });
-window.addEventListener('pagehide',()=>{if(cam)endCamera(cam,false);returning=false;});
+window.addEventListener('pagehide',()=>{if(cam)closeCamera(cam,false);returning=false;});
 $('shutter').onclick=async()=>{
   const c=cam,v=$('video');
   if(!c||c.saving||v.readyState<2||!v.videoWidth||!v.videoHeight)return;
   c.saving=true;$('shutter').disabled=true;
   try{
-    const canvas=document.createElement('canvas'),scale=Math.min(1,1920/Math.max(v.videoWidth,v.videoHeight));
-    canvas.width=Math.max(1,Math.round(v.videoWidth*scale));
-    canvas.height=Math.max(1,Math.round(v.videoHeight*scale));
+    const canvas=document.createElement('canvas'),ratio=Math.min(1,1920/Math.max(v.videoWidth,v.videoHeight));
+    canvas.width=Math.max(1,Math.round(v.videoWidth*ratio));
+    canvas.height=Math.max(1,Math.round(v.videoHeight*ratio));
     canvas.getContext('2d').drawImage(v,0,0,canvas.width,canvas.height);
-    warmAudio();sound();
-    const flash=$('flash');
-    flash.classList.remove('on');void flash.offsetWidth;flash.classList.add('on');
+    warm();sound();
+    const flash=$('flash');flash.classList.remove('on');void flash.offsetWidth;flash.classList.add('on');
     status('保存しています…');
-    const photo=await new Promise((resolve,reject)=>canvas.toBlob(
-      b=>b?resolve(b):reject(new Error('画像の作成に失敗しました。')),'image/jpeg',.9));
-    const r={personId:c.personId,kind:c.kind,date:c.date,dir:c.dir,
-      key:key(c.personId,c.kind,c.date,c.dir),photo};
+    const photo=await new Promise((ok,fail)=>canvas.toBlob(b=>b?ok(b):fail(new Error('画像作成失敗')),'image/jpeg',.9));
+    const {personId,kind,date,dir}=c;
+    const r={personId,kind,date,dir,key:JSON.stringify([personId,kind,date,dir]),photo};
     await run('photos','readwrite',s=>s.add(r));
-    if(person?.id===c.personId){
+    if(person?.id===personId){
       photos=photos.filter(p=>p.key!==r.key);photos.push(r);
-      if(cam===c){endCamera(c,true);show('history',r.key);say('写真を保存しました。');}
-      else if(!cam&&active==='shoot'){drawShoot();say('写真を保存しました。');}
+      if(cam===c){closeCamera(c,true);show('history',r);say('写真を保存しました。');}
+      else if(!cam&&view==='shoot'){clearPhotos();drawShoot();say('写真を保存しました。');}
     }
   }catch(e){
-    const msg=e.name==='ConstraintError'?'この枠にはすでに写真があります。':'保存できませんでした。履歴には追加されていません。';
+    const msg=e.name==='ConstraintError'?'この枠はすでに撮影済みです。':'保存できませんでした。履歴には追加されていません。';
     if(cam===c){c.saving=false;$('shutter').disabled=false;status(msg);}
     else if(!cam)say(msg);
   }
 };
 (async()=>{
-  try{db=await openDB();await refreshPeople();$('card').disabled=false;}
-  catch{say('保存領域を開けませんでした。このページを通常のブラウザータブで開き直してください。');}
+  try{
+    db=await openDB();
+    profiles=await run('people','readonly',s=>s.getAll());
+    drawPeople();$('register').disabled=false;$('card').disabled=false;
+  }catch{say('保存領域を開けませんでした。公開ページを通常のブラウザータブで開き直してください。');}
 })();
 </script>
 </body>
