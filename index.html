@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>姿勢カメラ V46.6</title>
+<title>姿勢カメラ V46.7</title>
 <style>
 :root{color-scheme:dark;--bg:#10151d;--panel:#1c2634;--ink:#f2f6fc;--green:#a9e6bc}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -50,7 +50,7 @@ input[type=range]{width:100%}
 </head>
 <body>
 <div id="app">
-  <header><button id="menuButton" aria-haspopup="dialog">姿勢カメラ V46.6 ▾</button><button id="helpButton" aria-haspopup="dialog">使い方</button></header>
+  <header><button id="menuButton" aria-haspopup="dialog">姿勢カメラ V46.7 ▾</button><button id="helpButton" aria-haspopup="dialog">使い方</button></header>
   <main id="scroll"><div class="page">
     <p id="notice" role="status" hidden></p>
     <section id="home"><h1>最後の撮影</h1><div id="homePhoto"></div></section>
@@ -62,6 +62,7 @@ input[type=range]{width:100%}
         <button type="button" id="scan">名前・番号を撮影して入力</button>
         <p id="ocrStatus" role="status"></p><pre id="ocrText" class="fine" hidden></pre>
       </form>
+      <div class="bar"><button type="button" id="skipProfile">登録せずに撮影</button></div>
     </section>
     <section id="shoot" hidden><h1 id="who"></h1><p id="progress"></p><div id="slots" class="grid"></div><p id="partial"></p></section>
     <section id="review" hidden>
@@ -89,8 +90,8 @@ input[type=range]{width:100%}
 <dialog id="help" aria-label="使い方"><h2>使い方</h2><p id="helpNow"></p>
   <details><summary>最初からの流れ</summary><ol>
     <li>最後の写真をタップして続けるか、「新規撮影」で別の撮影を始めます。</li>
-    <li>名前・番号は手入力か撮影で入力します。不要なら両方空欄のまま「撮影へ」。</li>
-    <li>下の案内ボタンに沿って撮影します。シャッターごとに自動保存します。</li>
+    <li>名前・番号は手入力か撮影で入力します。不要なら「登録せずに撮影」を押します。</li>
+    <li>どの方向の枠からでも撮影できます。シャッターごとに自動保存し、1枚から「写真を見る」に進めます。</li>
     <li>「写真を見る」で確認。解析・比較・ZIP書き出しは写真画面にあります。</li>
   </ol></details>
   <details><summary>ライセンス</summary><p>MediaPipe Tasks Vision 0.10.21、Tesseract.js 5.1.1、Tesseract.js-core および日本語・英語OCRデータ：Apache License 2.0。</p>
@@ -179,7 +180,7 @@ function go(next){
   for(const v of views)$(v).hidden=v!==view;
   $('scroll').scrollTop=0;render();queueFit();
 }
-function render(){({home:renderHome,setup:()=>primary('撮影へ',()=> $('profileForm').requestSubmit()),shoot:renderShoot,review:renderReview,analysis:loadEditor,play:renderPlay}[view])();}
+function render(){({home:renderHome,setup:()=>primary('名前・番号を登録して撮影',()=> $('profileForm').requestSubmit()),shoot:renderShoot,review:renderReview,analysis:loadEditor,play:renderPlay}[view])();}
 function openGroup(r){sessionId=sessionOf(r);person=r.person??null;detail=null;kind='plain';go('shoot');}
 function renderHome(){
   const r=latest(),root=$('homePhoto');root.replaceChildren();
@@ -194,12 +195,17 @@ function renderHome(){
 $('profileForm').onsubmit=e=>{
   e.preventDefault();if(busy||writing)return;
   const name=$('personName').value.trim(),number=$('personNumber').value.normalize('NFKC').trim();
-  if(Boolean(name)!==Boolean(number)){
-    $('ocrStatus').textContent='両方入力するか、両方空欄にしてください。';$(name?'personNumber':'personName').focus();return;
+  if(!name||!number){
+    $('ocrStatus').textContent='登録する場合は名前と番号を入力してください。登録しない場合は「登録せずに撮影」を押してください。';$(name?'personNumber':'personName').focus();return;
   }
-  person=name?{name,number,key:personKey(name,number)}:null;sessionId=uid();detail=null;kind='plain';
-  document.activeElement?.blur();go('shoot');
+  startSession({name,number,key:personKey(name,number)});
 };
+function startSession(profile){
+  if(!db||busy||writing)return;
+  person=profile;sessionId=uid();detail=null;kind='plain';
+  document.activeElement?.blur();go('shoot');
+}
+$('skipProfile').onclick=()=>startSession(null);
 $('scan').onclick=e=>openCamera(-1,e.currentTarget);
 $('menuButton').onclick=()=>{
   if(writing||busy)return;$('menuBack').hidden=view!=='analysis';$('menu').showModal();
@@ -209,8 +215,8 @@ $('menuBack').onclick=()=>{$('menu').close();go('review');};
 $('helpButton').onclick=()=>{
   $('helpNow').textContent={
     home:'前回の続きは写真をタップ。別の撮影を始めるなら、画面下の「新規撮影」を押します。',
-    setup:'名前と番号を入力するか、撮影して読み取ります。登録しない場合は両方空欄で、画面下の「撮影へ」を押します。',
-    shoot:'画面下の大きなボタンに沿って撮影します。別の方向は枠をタップ。表示中の写真を消すには枠を長押しします。写真は撮影ごとに自動保存されます。',
+    setup:'名前と番号を入力するか、撮影して読み取ります。登録しない場合は「登録せずに撮影」を押します。入力済みの名前・番号も登録されません。',
+    shoot:'撮りたい方向の枠をタップします。1枚保存したら画面下の「写真を見る」で確認でき、ほかの枠を押せば続けて撮影できます。表示中の写真を消すには枠を長押しします。写真は撮影ごとに自動保存されます。',
     review:'写真と表示の種類を選んで確認します。点の補正、比較、ZIP書き出しは「解析・比較・ファイル書き出し」を開きます。',
     analysis:'点をドラッグして調整します。まだ点がない場合は、案内された肩や腰をタップします。終わったら下の「補正を保存」を押します。',
     play:'撮影方向と写真の表示を選びます。同じ撮影回で同じ方向を追加撮影すると、ビフォーとアフターを比較できます。'
@@ -245,9 +251,8 @@ $('deleteDialog').onclose=async()=>{
 function renderShoot(){
   $('who').textContent=person?who(person):'姿勢を撮影';
   const taken=dirs.map((_,d)=>ordered(d)),count=taken.filter(a=>a.length).length;
-  const next=taken.findIndex(a=>!a.length);
-  $('progress').textContent=next<0?'4方向とも保存済み。枠をタップすると追加撮影できます。':`次は${dirs[next]} · ${count}/4方向 保存済み`;
-  primary(next<0?'写真を見る':`${dirs[next]}を撮る`,()=>next<0?openReview():openCamera(next,$('primary')));
+  $('progress').textContent=count?`${count}/4方向 保存済み。枠をタップして追加撮影できます。`:'撮りたい方向の枠をタップしてください。';
+  primary(count?'写真を見る':'撮影する方向を選んでください',count?openReview:null,!count);
   $('slots').replaceChildren(...dirs.map((name,d)=>{
     const r=taken[d].at(-1);let timer=null,start=null,blocked=false;
     const stop=()=>{clearTimeout(timer);start=null;};
@@ -270,7 +275,7 @@ function renderShoot(){
     }
     b.append(node('span',name));return b;
   }));
-  $('partial').replaceChildren(...(count&&next>=0?[btn('撮影した写真を見る',openReview)]:[]));
+  $('partial').hidden=true;
 }
 const screenAngle=()=>((screen.orientation?.angle??Number(window.orientation||0))%360+360)%360;
 addEventListener('deviceorientation',e=>{
@@ -364,7 +369,7 @@ function photoTransform(source,r){
 }
 function meta(r){
   const {raw,plain,dots,marked,meta:unused,...data}=r;
-  return new Blob([JSON.stringify({...data,version:'46.6',pointFrame:{width:W,height:H,coordinates:'normalized'},angles2DDegrees:metrics(r.points||[])},null,2)],{type:'application/json'});
+  return new Blob([JSON.stringify({...data,version:'46.7',pointFrame:{width:W,height:H,coordinates:'normalized'},angles2DDegrees:metrics(r.points||[])},null,2)],{type:'application/json'});
 }
 async function variants(r,source,rewritePlain=false){
   const a=cv(W,H),b=cv(W,H),p=r.points||[];
@@ -478,7 +483,7 @@ async function scanCard(raw){
     const {data:{text}}=await limit(worker.recognize(input),45000),f=readFields(text);
     if(f.name)$('personName').value=f.name.slice(0,100);if(f.number)$('personNumber').value=f.number.slice(0,50);
     $('ocrText').textContent=text.trim();$('ocrText').hidden=!text.trim();
-    $('ocrStatus').textContent=f.name&&f.number?'候補を入力しました。内容を確認して「撮影へ」。':'読み取れなかった項目を入力してください。';
+    $('ocrStatus').textContent=f.name&&f.number?'候補を入力しました。内容を確認して「名前・番号を登録して撮影」を押してください。':'読み取れなかった項目を入力してください。';
   }catch(e){console.warn(e);$('ocrStatus').textContent='読み取れませんでした。撮り直すか、手入力してください。';}
   finally{ended=true;if(worker)worker.terminate().catch(()=>{});}
 }
@@ -645,7 +650,7 @@ async function exportSession(){
   const list=scope();if(!list.length||writing||$('exportDialog').open)return;
   writing=true;renderReview();status('今回の撮影をZIPにまとめています…');
   try{
-    const entries=[],manifest={version:'46.6',sessionId,person,photos:[]};
+    const entries=[],manifest={version:'46.7',sessionId,person,photos:[]};
     for(const [i,r] of list.entries()){
       const folder=`${String(i+1).padStart(3,'0')}-${dirs[r.dir]}`,files={};
       for(const [k,n] of Object.entries({plain:'点なし.jpg',dots:'基準点のみ.jpg',marked:'点・線・計測値.jpg',raw:'原本.jpg'})){
