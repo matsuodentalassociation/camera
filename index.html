@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>姿勢カメラ V46.14</title>
+<title>姿勢カメラ V46.15</title>
 <style>
 :root{color-scheme:dark;--bg:#10151d;--panel:#1c2634;--ink:#f2f6fc;--green:#a9e6bc}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -59,11 +59,43 @@ input[type=range]{display:block;width:min(100%,520px);margin:10px auto}
   .align4614-line{position:absolute;pointer-events:none;z-index:3;filter:drop-shadow(0 0 2px #000)}
   .align4614-h{left:0;right:0;border-top:2px dashed #ffdb59}
   .align4614-v{top:0;bottom:0;left:50%;border-left:2px dashed #9de8dd}
-  </style>
+  
+  .a4615-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;
+    width:min(100vw,1050px);max-width:100vw;height:100vh;height:100dvh;
+    max-height:100vh;max-height:100dvh;border:0;background:#121720;color:#fff;overflow:auto;
+    padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right))
+      max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+  .a4615-dialog::backdrop{background:#080b10}
+  .a4615-dialog [hidden]{display:none!important}
+  .a4615-frame{height:100%;min-height:0;display:flex;flex-direction:column;gap:4px}
+  .a4615-top,.a4615-tabs,.a4615-control{display:flex;align-items:center;gap:4px}
+  .a4615-top,.a4615-tabs{flex-wrap:wrap}
+  .a4615-stage{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px;
+    flex:1 1 0;min-height:64px}
+  .a4615-slot{min-width:0;min-height:0;display:grid;place-items:center}
+  .a4615-side{display:flex;flex-direction:column;justify-content:center;gap:4px}
+  .a4615-dialog button:not(.a4615-guide){box-sizing:border-box;min-height:44px;
+    min-width:44px;padding:4px 8px;margin:0;border:1px solid #687483;
+    border-radius:8px;background:#222b38;color:#fff;font:inherit;white-space:nowrap}
+  .a4615-dialog button[aria-pressed="true"],.a4615-dialog button[aria-expanded="true"]{
+    background:#365377;border-color:#b6d6ff}
+  .a4615-control input{flex:1;min-width:0;min-height:44px;margin:0}
+  .a4615-value{min-width:4.5em;text-align:right;font-variant-numeric:tabular-nums}
+  .a4615-status{margin:0;font-size:12px}
+  .a4615-active-photo{position:relative!important;margin:0!important;
+    max-width:none!important;max-height:none!important;min-height:0!important;
+    min-width:0!important;box-sizing:border-box;touch-action:none}
+  button.a4615-guide{position:absolute;z-index:4;left:0;right:0;width:100%;
+    height:28px;min-height:0;margin:0;padding:0;transform:translateY(-50%);
+    background:transparent;border:0;border-radius:0;touch-action:none;cursor:ns-resize}
+  .a4615-guide::before{content:'';position:absolute;top:50%;left:0;right:0;
+    border-top:2px dashed #ffdb59;filter:drop-shadow(0 1px 1px #000)}
+
+</style>
 </head>
 <body>
 <div id="app">
-  <header><button id="menuButton" aria-haspopup="dialog">姿勢カメラ V46.14 ▾</button><button id="helpButton" aria-haspopup="dialog">使い方</button></header>
+  <header><button id="menuButton" aria-haspopup="dialog">姿勢カメラ V46.15 ▾</button><button id="helpButton" aria-haspopup="dialog">使い方</button></header>
   <main id="scroll"><div class="page">
     <p id="notice" role="status" hidden></p>
     <section id="home"><h1>最後の撮影</h1><div id="homePhoto"></div></section>
@@ -119,7 +151,7 @@ input[type=range]{display:block;width:min(100%,520px);margin:10px auto}
 <dialog id="exportDialog" aria-label="ファイル書き出し"><h2>ファイルに書き出す</h2><div id="exportBody"></div><form method="dialog"><button>閉じる</button></form></dialog>
 <script type="module">
 const $=id=>document.getElementById(id);
-const VERSION='46.14',W=900,H=1200;
+const VERSION='46.15',W=900,H=1200;
 const dirs=['正面','右側面','左側面','背面'],views=['home','setup','shoot','review','analysis','play'];
 const types=[['plain','点なし'],['dots','基準点のみ'],['marked','点・線・計測値']];
 const anchors=[11,12,23,24],anchorNames=['左肩','右肩','左腰','右腰'];
@@ -781,117 +813,235 @@ function comparisonPhoto(r,k,alt){
   return image(r,r[k]?k:'plain',alt);
 }
 function attachAlignment4614(box, afterPhoto, beforePhoto, a, b) {
-  // 撮影直後で保存処理中の写真には操作を出さない。
   if (a.canvas || b.canvas || !a.id || !b.id) return null;
 
   const key = 'posture-camera:alignment:v1:' + JSON.stringify([a.id,b.id]);
-  const defaults = () => ({line:80, y:0, zoom:100, x:0});
-  const clamp = (v,min,max) => Math.min(max,Math.max(min,v));
-  const specs = [
-    ['line','基準線の高さ',0,100,0.25,'%'],
-    ['y','Aの上下',-60,60,0.25,'%'],
-    ['zoom','Aの拡大・縮小',40,250,0.5,'%'],
-    ['x','Aの左右',-60,60,0.25,'%']
-  ];
-  let state = defaults(), opened = false;
+  const defaults = () => ({line:80,y:0,zoom:100,x:0});
+  const limits = {line:[0,100,0.25],y:[-60,60,0.25],zoom:[40,250,0.5],x:[-60,60,0.25]};
+  const labels = {x:'左右',zoom:'拡大・縮小',y:'上下'};
+  const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
+  let state = defaults(), mode = 'x', dragging = null, session = null;
   try {
     const saved = JSON.parse(localStorage.getItem(key));
-    for (const [name,,min,max] of specs) {
+    for (const [name,[min,max]] of Object.entries(limits)) {
       if (Number.isFinite(saved?.[name])) state[name] = clamp(saved[name],min,max);
     }
   } catch {}
 
-  box.style.overflow = 'hidden';
-  const panel = node('div',undefined,'align4614');
-  const form = node('div');
-  form.hidden = true;
-  const toggle = btn('位置合わせ', () => {
-    opened = !opened;
-    form.hidden = !opened;
-    toggle.setAttribute('aria-expanded',String(opened));
-    toggle.textContent = opened ? '位置合わせを閉じる' : '位置合わせ';
-    draw();
+  function el(tag,text,cls) {
+    const e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function button(text,action,label) {
+    const e = el('button',text);
+    e.type = 'button';
+    if (label) e.setAttribute('aria-label',label);
+    e.addEventListener('click',action);
+    return e;
+  }
+
+  const launcher = el('div',null,'a4615-launch');
+  const openButton = button('位置合わせ',open);
+  launcher.append(openButton);
+
+  const dialog = el('dialog',null,'a4615-dialog');
+  dialog.setAttribute('aria-label','B／Aの位置合わせ');
+  const frame = el('div',null,'a4615-frame');
+  const top = el('div',null,'a4615-top');
+  const stage = el('div',null,'a4615-stage');
+  const slot = el('div',null,'a4615-slot');
+  const side = el('div',null,'a4615-side');
+  const fine = el('div',null,'a4615-fine');
+  const tabs = el('div',null,'a4615-tabs');
+  const control = el('div',null,'a4615-control');
+  const status = el('p',null,'a4615-status');
+  status.setAttribute('role','status');
+  status.hidden = true;
+  fine.hidden = true;
+
+  const guide = el('button',null,'a4615-guide');
+  guide.type = 'button';
+  guide.setAttribute('aria-label','黄色い基準線。上下にドラッグして移動');
+  guide.hidden = true;
+  box.append(guide);
+
+  const guideButton = button('基準線',() => {
+    guide.hidden = !guide.hidden;
+    guideButton.setAttribute('aria-pressed',String(!guide.hidden));
   });
-  toggle.setAttribute('aria-expanded','false');
-  const hint = node('p','Bの目印に基準線を置く → Aの上下 → 拡大・縮小 → 左右。写真を左右にスワイプするとB／Aを確認できます。','fine');
-  const feedback = node('p',undefined,'fine');
-  feedback.setAttribute('role','status');
-  feedback.hidden = true;
+  const fineButton = button('● 微調整',() => {
+    fine.hidden = !fine.hidden;
+    fineButton.setAttribute('aria-expanded',String(!fine.hidden));
+    fit();
+  });
+  guideButton.setAttribute('aria-pressed','false');
+  fineButton.setAttribute('aria-expanded','false');
+  top.append(
+    button('◀',() => nudge('x',-1),'Aを少し左へ'),
+    button('▶',() => nudge('x',1),'Aを少し右へ'),
+    guideButton,fineButton,button('完了',() => dialog.close())
+  );
+  side.append(
+    button('▲',() => nudge('zoom',1),'Aを少し拡大'),
+    button('▼',() => nudge('zoom',-1),'Aを少し縮小')
+  );
 
-  const horizontal = node('div',undefined,'align4614-line align4614-h');
-  const vertical = node('div',undefined,'align4614-line align4614-v');
-  horizontal.setAttribute('aria-hidden','true');
-  vertical.setAttribute('aria-hidden','true');
-  box.append(horizontal,vertical);
+  const choices = {};
+  for (const [name,label] of Object.entries(labels)) {
+    choices[name] = button(label,() => { mode = name; draw(); });
+    tabs.append(choices[name]);
+  }
+  const range = el('input');
+  range.type = 'range';
+  range.addEventListener('input',() => set(mode,Number(range.value)));
+  const output = el('output',null,'a4615-value');
+  control.append(
+    button('−',() => nudge(mode,-1),'選択した項目を少し減らす'),
+    range,
+    button('＋',() => nudge(mode,1),'選択した項目を少し増やす'),
+    output
+  );
+  fine.append(tabs,control);
+  stage.append(slot,side);
+  frame.append(top,stage,fine,status);
+  dialog.append(frame);
+  launcher.append(dialog);
 
-  const controls = [];
+  box.style.overflow = 'hidden';
+  box.style.background = '#080b10';
+  afterPhoto.style.zIndex = '0';
+  beforePhoto.style.zIndex = '1';
+  const divider = box.querySelector('.divider');
+  if (divider) divider.style.zIndex = '2';
+
   function draw() {
-    const scale = state.zoom/100;
-    const active = state.x !== 0 || state.y !== 0 || state.zoom !== 100;
-    // 基準線を原点に拡大し、先に行った上下合わせも同じ倍率で変換する。
-    // これにより、上下移動で基準線に合わせた画像上の点が動かない。
+    const s = state.zoom/100;
     afterPhoto.style.transformOrigin = '50% ' + state.line + '%';
-    afterPhoto.style.transform = active
-      ? 'translate(' + state.x + '%,' + state.y*scale + '%) scale(' + scale + ')'
+    afterPhoto.style.transform = state.x || state.y || s !== 1
+      ? 'translate(' + state.x + '%,' + state.y*s + '%) scale(' + s + ')'
       : '';
-    // Aを縮小したとき、はみ出した領域からBが見えないようにする。
-    box.style.background = '#080b10';
-    // transformでAが前に出ても、Bと比較境界は元の重なり順を保つ。
-    afterPhoto.style.zIndex = '0';
-    beforePhoto.style.zIndex = '1';
-    const divider = box.querySelector('.divider');
-    if (divider) divider.style.zIndex = '2';
-    horizontal.style.top = state.line + '%';
-    horizontal.hidden = vertical.hidden = !opened;
-    for (const [name,slider,value,suffix] of controls) {
-      slider.value = state[name];
-      value.textContent = slider.value + suffix;
+    guide.style.top = state.line + '%';
+    const [min,max,step] = limits[mode];
+    range.min = min;
+    range.max = max;
+    range.step = step;
+    range.value = state[mode];
+    range.setAttribute('aria-label','Aの' + labels[mode]);
+    output.textContent = Number(state[mode].toFixed(2)) + '%';
+    for (const name of Object.keys(choices)) {
+      choices[name].setAttribute('aria-pressed',String(name === mode));
     }
   }
   function save() {
     try {
       localStorage.setItem(key,JSON.stringify(state));
-      feedback.hidden = true;
+      status.hidden = true;
     } catch {
-      feedback.textContent = '位置合わせは表示中のみ有効です。このブラウザーには保存できませんでした。';
-      feedback.hidden = false;
+      status.textContent = 'このブラウザーには位置合わせを保存できません。';
+      status.hidden = false;
     }
+    if (session) fit();
   }
-  function set(name,v,min,max) {
+  function set(name,v) {
+    const [min,max] = limits[name];
     state[name] = clamp(v,min,max);
     draw();
     save();
   }
-
-  form.append(hint);
-  for (const [name,title,min,max,step,suffix] of specs) {
-    const row = node('div',undefined,'align4614-row');
-    const heading = node('div',undefined,'align4614-heading');
-    const value = node('output');
-    heading.append(node('span',title),value);
-    const line = node('div',undefined,'align4614-controls');
-    const slider = node('input');
-    slider.type = 'range';
-    slider.min = min; slider.max = max; slider.step = step;
-    slider.setAttribute('aria-label',title);
-    slider.oninput = () => set(name,Number(slider.value),min,max);
-    const minus = btn('−', () => set(name,state[name]-step,min,max));
-    const plus = btn('＋', () => set(name,state[name]+step,min,max));
-    minus.setAttribute('aria-label',title+'を少し減らす');
-    plus.setAttribute('aria-label',title+'を少し増やす');
-    line.append(minus,slider,plus);
-    row.append(heading,line);
-    form.append(row);
-    controls.push([name,slider,value,suffix]);
+  function nudge(name,direction) {
+    set(name,state[name] + direction*limits[name][2]);
   }
-  form.append(btn('位置合わせをリセット', () => {
-    state = defaults();
+  function moveGuide(next) {
+    const s = state.zoom/100;
+    // 支点だけ変える。すでに拡大したAは、線を動かしている間もその場に残す。
+    state.y += (s-1)/s*(next-state.line);
+    state.line = next;
     draw();
+  }
+  function dragGuide(event) {
+    const rect = box.getBoundingClientRect();
+    if (!rect.height) return;
+    const next = (event.clientY-dragging.offset-rect.top)/rect.height*100;
+    moveGuide(clamp(next,2,98));
+  }
+  guide.addEventListener('pointerdown',event => {
+    if (dragging || event.button !== 0) return;
+    event.stopPropagation();
+    const rect = box.getBoundingClientRect();
+    dragging = {
+      id:event.pointerId,
+      offset:event.clientY-(rect.top+rect.height*state.line/100)
+    };
+    guide.setPointerCapture(event.pointerId);
+  });
+  guide.addEventListener('pointermove',event => {
+    if (dragging?.id !== event.pointerId) return;
+    event.stopPropagation();
+    dragGuide(event);
+  });
+  function endDrag(event) {
+    if (dragging?.id !== event.pointerId) return;
+    event.stopPropagation();
+    dragging = null;
     save();
-  }),feedback);
-  panel.append(toggle,form);
+  }
+  guide.addEventListener('pointerup',endDrag);
+  guide.addEventListener('pointercancel',endDrag);
+  guide.addEventListener('lostpointercapture',endDrag);
+  guide.addEventListener('click',event => event.stopPropagation());
+  guide.addEventListener('keydown',event => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    event.stopPropagation();
+    moveGuide(clamp(state.line+(event.key === 'ArrowUp' ? -0.25 : 0.25),2,98));
+    save();
+  });
+
+  function fit() {
+    if (!session || !dialog.open) return;
+    const w = Math.floor(Math.min(slot.clientWidth,slot.clientHeight*session.ratio));
+    if (w < 1) return;
+    box.style.setProperty('width',w+'px','important');
+    box.style.setProperty('height',Math.floor(w/session.ratio)+'px','important');
+  }
+  function open() {
+    if (session) return;
+    const rect = box.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const marker = document.createComment('比較写真の元の位置');
+    box.before(marker);
+    session = {marker,ratio:rect.width/rect.height,style:box.getAttribute('style')};
+    slot.append(box);
+    box.classList.add('a4615-active-photo');
+    try { dialog.showModal(); }
+    catch { restore(); return; }
+    window.addEventListener('resize',fit);
+    window.visualViewport?.addEventListener('resize',fit);
+    fit();
+    requestAnimationFrame(fit);
+  }
+  function restore() {
+    if (!session) return;
+    window.removeEventListener('resize',fit);
+    window.visualViewport?.removeEventListener('resize',fit);
+    box.classList.remove('a4615-active-photo');
+    if (session.style === null) box.removeAttribute('style');
+    else box.setAttribute('style',session.style);
+    session.marker.replaceWith(box);
+    session = null;
+    dragging = null;
+    guide.hidden = true;
+    fine.hidden = true;
+    guideButton.setAttribute('aria-pressed','false');
+    fineButton.setAttribute('aria-expanded','false');
+    draw();
+    if (openButton.isConnected) openButton.focus({preventScroll:true});
+  }
+  dialog.addEventListener('close',restore);
   draw();
-  return panel;
+  return launcher;
 }
 function renderPlay(){
   primary(playFrom==='shoot'?'撮影一覧へ':'写真に戻る',()=>go(playFrom));
