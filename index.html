@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>姿勢カメラ V46.12</title>
+<title>姿勢カメラ V46.13</title>
 <style>
 :root{color-scheme:dark;--bg:#10151d;--panel:#1c2634;--ink:#f2f6fc;--green:#a9e6bc}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -53,7 +53,7 @@ input[type=range]{display:block;width:min(100%,520px);margin:10px auto}
 </head>
 <body>
 <div id="app">
-  <header><button id="menuButton" aria-haspopup="dialog">姿勢カメラ V46.12 ▾</button><button id="helpButton" aria-haspopup="dialog">使い方</button></header>
+  <header><button id="menuButton" aria-haspopup="dialog">姿勢カメラ V46.13 ▾</button><button id="helpButton" aria-haspopup="dialog">使い方</button></header>
   <main id="scroll"><div class="page">
     <p id="notice" role="status" hidden></p>
     <section id="home"><h1>最後の撮影</h1><div id="homePhoto"></div></section>
@@ -109,7 +109,7 @@ input[type=range]{display:block;width:min(100%,520px);margin:10px auto}
 <dialog id="exportDialog" aria-label="ファイル書き出し"><h2>ファイルに書き出す</h2><div id="exportBody"></div><form method="dialog"><button>閉じる</button></form></dialog>
 <script type="module">
 const $=id=>document.getElementById(id);
-const VERSION='46.12',W=900,H=1200;
+const VERSION='46.13',W=900,H=1200;
 const dirs=['正面','右側面','左側面','背面'],views=['home','setup','shoot','review','analysis','play'];
 const types=[['plain','点なし'],['dots','基準点のみ'],['marked','点・線・計測値']];
 const anchors=[11,12,23,24],anchorNames=['左肩','右肩','左腰','右腰'];
@@ -555,11 +555,13 @@ $('shot').onclick=async()=>{
       camStatus('文字読み取りを準備しています…');stopStream();await scanCard(raw);
       busy=false;closeCamera();return;
     }
-    const plain=photoTransform(raw,g.rotation),savedBefore=before(d),previous=savingHere();
+    const confirmed=await rotation4613.confirmCapture(raw,g);
+    if(!confirmed)return;
+    const plain=confirmed.plain,savedBefore=before(d),previous=savingHere();
     const provisionalBefore=!savedBefore&&previous?.dir===d&&previous.phase==='before'?previous:null;
     const shot={id:uid(),time,dir:d,sessionId,person:person?{...person}:null,
       phase:savedBefore||provisionalBefore?'after':'before',rawSize:{width:raw.width,height:raw.height},
-      down:g.down,orientation:g,rotation:g.rotation,manualQuarterTurns:0};
+      down:g.down,orientation:g,rotation:g.rotation+confirmed.turn*Math.PI/2,manualQuarterTurns:confirmed.turn};
     const item={...shot,canvas:plain,reference:savedBefore||provisionalBefore};
     pending=item;cancelAnimationFrame(frame);
     showCaptured(plain);
@@ -580,10 +582,11 @@ $('shot').onclick=async()=>{
       const [rawBlob,plainBlob]=await Promise.all([encode(raw),encode(plain)]);
       const initial={...shot,raw:rawBlob,plain:plainBlob,points:[],warning:''};initial.meta=meta(initial);
       await io('readwrite',s=>s.put(initial));rows.push(initial);
+      rotation4613.remember(confirmed.turn);
       if(pending===item){
         pending=null;
         refreshSavedCapture(item,shot.phase===item.phase
-          ?['写真を保存しました。',g.levelStatus==='applied'?'':'傾きが取得できず、回転補正なしで保存しました。'].filter(Boolean).join(' ')
+          ?['写真を保存しました。',g.levelStatus==='applied'||confirmed.turn?'':'端末の傾き情報は使わずに保存しました。'].filter(Boolean).join(' ')
           :'先のBを保存できなかったため、今回の写真をBとして保存しました。');
       }
       try{
@@ -1039,6 +1042,232 @@ async function exportSession(){
       save.disabled = cancel.disabled = input.disabled = false;
     }
   }
+})();
+const rotation4613=(function installRotation4613() {
+  const memory = new Map();
+  const norm = n => ((n % 4) + 4) % 4;
+  const prefsKey = () => 'posture-camera:orientation:' + JSON.stringify([sessionId, keyOf(person)]);
+  const readTurn = () => {
+    const key = prefsKey();
+    if (memory.has(key)) return memory.get(key);
+    try {
+      const n = Number(localStorage.getItem(key));
+      return Number.isInteger(n) ? norm(n) : 0;
+    } catch { return 0; }
+  };
+  function remember(turn) {
+    const key = prefsKey();
+    memory.set(key, norm(turn));
+    try { localStorage.setItem(key, String(norm(turn))); } catch {}
+  }
+  function rotateBar(left, right) {
+    const bar = node('div', undefined, 'bar');
+    bar.append(btn('左へ90°', left), btn('右へ90°', right));
+    return bar;
+  }
+
+  // シャッターを押した写真を、アプリ内に書き込む前に確認する。
+  function confirmCapture(raw, g) {
+    const bar = $('cameraBar'), shutter = $('shot'), close = $('closeCamera');
+    const preview = btn('この向きで保存', () => finish({plain, turn}));
+    const retry = btn('撮り直す', () => finish(null));
+    const rotate = rotateBar(() => step(-1), () => step(1));
+    const reset = btn('補正をリセット', () => { turn = 0; draw(); });
+    let turn = readTurn(), plain, resolve;
+    const answer = new Promise(r => { resolve = r; });
+    bar.style.flexWrap = 'wrap';
+    rotate.style.margin = '0';
+    function step(n) { turn = norm(turn + n); draw(); }
+    function draw() {
+      plain = photoTransform(raw, g.rotation + turn * Math.PI / 2);
+      showCaptured(plain);
+      camStatus('保存される向きです。合っていれば「この向きで保存」を押してください。');
+    }
+    function keys(e) {
+      if (e.key === 'Escape') {
+        e.preventDefault(); e.stopImmediatePropagation(); finish(null);
+      } else if (e.key === 'Tab') {
+        e.preventDefault(); e.stopImmediatePropagation();
+        const controls = [...rotate.querySelectorAll('button'), reset, preview, retry];
+        const i = controls.indexOf(document.activeElement);
+        controls[(i + (e.shiftKey ? -1 : 1) + controls.length) % controls.length].focus();
+      }
+    }
+    function finish(value) {
+      document.removeEventListener('keydown', keys, true);
+      for (const el of [rotate, reset, preview, retry]) el.remove();
+      shutter.hidden = close.hidden = false;
+      if (!value) {
+        $('captured').hidden = true;
+        $('captured').width = $('captured').height = 1;
+        $('live').hidden = $('overlay').hidden = false;
+        camStatus('撮り直せます。');
+        shutter.disabled = false;
+        shutter.focus();
+      }
+      resolve(value);
+    }
+    draw();
+    shutter.hidden = close.hidden = true;
+    bar.append(rotate, reset, preview, retry);
+    document.addEventListener('keydown', keys, true);
+    preview.focus();
+    return answer;
+  }
+
+  const dialog = node('dialog');
+  dialog.setAttribute('aria-label', '写真をまとめて回転');
+  const hint = node('p', '回す写真だけにチェックを入れてください。原本は残ります。適用した写真の基準点は再検出され、手動で直した点は置き換わります。', 'fine');
+  const info = node('p');
+  info.setAttribute('role', 'status');
+  const preview = cv(W, H);
+  preview.className = 'photo';
+  preview.style.maxHeight = '30vh';
+  preview.setAttribute('role', 'img');
+  const pick = node('select');
+  pick.setAttribute('aria-label', 'プレビューする写真');
+  const checks = node('div');
+  checks.style.maxHeight = '23vh';
+  checks.style.overflow = 'auto';
+  const rotation = rotateBar(() => adjust(-1), () => adjust(1));
+  const rememberLabel = node('label', 'この補正を次の撮影にも引き継ぐ');
+  const carry = node('input');
+  carry.type = 'checkbox';
+  rememberLabel.prepend(carry);
+  const run = btn('適用', apply), close = btn('キャンセル', () => dialog.close());
+  const actions = node('div', undefined, 'bar');
+  actions.append(run, close);
+  dialog.append(node('h2', '写真をまとめて回転'), hint, checks, pick, rotation,
+    preview, info, rememberLabel, actions);
+  document.body.append(dialog);
+
+  let entries = [], turns = 0, token = 0, locked = false, ready = false, total = 0;
+  for (const [section, target] of [['shoot','slots'], ['review','reviewBody'], ['play','comparison']]) {
+    const bar = node('div', undefined, 'bar');
+    bar.append(btn('写真をまとめて回転', open));
+    $(section).insertBefore(bar, $(target));
+  }
+  const selected = () => entries.filter(e => e.box.checked);
+  const angle = (r, steps) => (r.rotation || 0) + norm(steps) * Math.PI / 2;
+  function open() {
+    if (busy || writing || dialog.open) return;
+    if (savingHere()) { status('撮影した写真の保存が終わってからお試しください。'); return; }
+    const all = scope();
+    total = all.length;
+    const available = all.filter(r => r.raw instanceof Blob);
+    if (!available.length) { status('回転できる原本付きの写真がありません。'); return; }
+    entries = available.map(r => {
+      const box = node('input');
+      box.type = 'checkbox'; box.checked = true; box.onchange = rebuild;
+      const line = node('label', label(r));
+      line.style.display = 'block';
+      line.prepend(box);
+      return {id:r.id, label:label(r), box, line};
+    });
+    checks.replaceChildren(...entries.map(e => e.line));
+    turns = 0; carry.checked = true;
+    dialog.showModal();
+    rebuild();
+  }
+  function rebuild() {
+    const old = pick.value;
+    options(pick, selected().map(e => [e.id, e.label]));
+    if ([...pick.options].some(o => o.value === old)) pick.value = old;
+    void redraw();
+  }
+  function adjust(n) { turns = norm(turns + n); void redraw(); }
+  pick.onchange = redraw;
+  dialog.addEventListener('cancel', e => { if (locked) e.preventDefault(); });
+  dialog.addEventListener('close', () => {
+    token++; preview.width = W; preview.height = H;
+  });
+
+  async function redraw() {
+    const t = ++token, n = selected().length;
+    ready = false; run.disabled = true; preview.hidden = true;
+    run.textContent = n === total ? `全${n}枚に適用` : `選んだ${n}枚に適用`;
+    const r = scope().find(item => item.id === pick.value);
+    if (!r) { info.textContent = '回転する写真を選んでください。'; return; }
+    const directionText = ['回転なし', '右へ90°', '180°', '左へ90°'][turns];
+    const excluded = total - entries.length;
+    info.textContent = `${directionText} ／ 対象${n}枚` +
+      (excluded ? `（原本のない${excluded}枚は対象外）` : '');
+    try {
+      const im = await load(url(r, 'raw'));
+      if (t !== token || !dialog.open) return;
+      const c = photoTransform(im, angle(r, turns));
+      preview.getContext('2d').drawImage(c, 0, 0);
+      c.width = c.height = 1;
+      preview.setAttribute('aria-label', label(r) + 'の回転プレビュー');
+      preview.hidden = false; ready = true;
+      run.disabled = !turns;
+    } catch {
+      if (t === token) info.textContent = 'プレビューを読み込めませんでした。別の写真を選んでください。';
+    }
+  }
+  function lock(on) {
+    locked = on;
+    for (const el of dialog.querySelectorAll('button,input,select')) el.disabled = on;
+    if (!on) run.disabled = !ready || !turns || !selected().length;
+  }
+  async function apply() {
+    if (locked || writing || busy || !ready || !turns || savingHere()) return;
+    const ids = new Set(selected().map(e => e.id));
+    if (!ids.size) return;
+    const steps = turns, keep = carry.checked;
+    lock(true);
+    let success = false;
+    try {
+      info.textContent = '撮影時の処理が終わるのを待っています…';
+      await captureQueue;
+      writing = true;
+      const list = scope().filter(r => ids.has(r.id));
+      if (list.length !== ids.size) throw Error('対象が変わりました');
+      const updates = new Map();
+      let missed = 0;
+      for (const r of list) {
+        info.textContent = `回転中… ${updates.size + 1}/${list.length}枚`;
+        const rotation = angle(r, steps);
+        const c = photoTransform(await load(url(r, 'raw')), rotation);
+        try {
+          const result = await analyze(c);
+          if (result.warning) missed++;
+          updates.set(r.id, await variants({
+            ...r, ...result, rotation,
+            manualQuarterTurns: (r.manualQuarterTurns || 0) + steps,
+            editedAt: Date.now()
+          }, c, true));
+        } finally { c.width = c.height = 1; }
+      }
+      info.textContent = '変更を保存しています…';
+      // 一括で確定。書き込みが失敗した場合は途中の写真も変更しない。
+      await io('readwrite', store => {
+        let last;
+        for (const r of updates.values()) last = store.put(r);
+        return last;
+      });
+      rows = rows.map(r => updates.get(r.id) || r);
+      for (const id of ids) invalidate(id);
+      if (keep) remember(readTurn() + steps);
+      success = true;
+      kind = 'plain';
+      $('playType').value = 'plain';
+      status(`${updates.size}枚を回転しました。` +
+        (missed ? ` ${missed}枚は基準点を検出できませんでした。` : '') +
+        (keep ? ' 次の撮影にも補正を引き継ぎます。' : ''));
+    } catch (e) {
+      console.warn(e);
+      info.textContent = '一括回転を保存できませんでした。今回の変更は適用されていません。';
+    } finally {
+      writing = false;
+      lock(false);
+      if (success) {
+        dialog.close();
+        if (view === 'play') refreshPlay(); else render();
+      }
+    }
+  }
+  return {confirmCapture, remember};
 })();
 renderHome();
 try{db=await openDB();rows=await io('readonly',s=>s.getAll());renderHome();}
