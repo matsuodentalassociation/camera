@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>姿勢カメラ V46.10</title>
+<title>姿勢カメラ V46.12</title>
 <style>
 :root{color-scheme:dark;--bg:#10151d;--panel:#1c2634;--ink:#f2f6fc;--green:#a9e6bc}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -53,7 +53,7 @@ input[type=range]{display:block;width:min(100%,520px);margin:10px auto}
 </head>
 <body>
 <div id="app">
-  <header><button id="menuButton" aria-haspopup="dialog">姿勢カメラ V46.10 ▾</button><button id="helpButton" aria-haspopup="dialog">使い方</button></header>
+  <header><button id="menuButton" aria-haspopup="dialog">姿勢カメラ V46.12 ▾</button><button id="helpButton" aria-haspopup="dialog">使い方</button></header>
   <main id="scroll"><div class="page">
     <p id="notice" role="status" hidden></p>
     <section id="home"><h1>最後の撮影</h1><div id="homePhoto"></div></section>
@@ -109,7 +109,7 @@ input[type=range]{display:block;width:min(100%,520px);margin:10px auto}
 <dialog id="exportDialog" aria-label="ファイル書き出し"><h2>ファイルに書き出す</h2><div id="exportBody"></div><form method="dialog"><button>閉じる</button></form></dialog>
 <script type="module">
 const $=id=>document.getElementById(id);
-const VERSION='46.10',W=900,H=1200;
+const VERSION='46.12',W=900,H=1200;
 const dirs=['正面','右側面','左側面','背面'],views=['home','setup','shoot','review','analysis','play'];
 const types=[['plain','点なし'],['dots','基準点のみ'],['marked','点・線・計測値']];
 const anchors=[11,12,23,24],anchorNames=['左肩','右肩','左腰','右腰'];
@@ -870,6 +870,176 @@ async function exportSession(){
   }catch(e){console.warn(e);status('ZIPを作成できませんでした。アプリ内の写真は残っています。');}
   finally{writing=false;renderReview();}
 }
+// V46.12 PHOTO SAVE
+(function installPhotoSave() {
+  const dialog = node('dialog');
+  dialog.setAttribute('aria-label', '写真を保存');
+  const field = node('label', 'フォルダー名（任意）', 'field');
+  const input = node('input');
+  input.type = 'text';
+  input.maxLength = 100;
+  input.autocomplete = 'off';
+  input.placeholder = '空欄なら今日の日付';
+  field.append(input);
+  const message = node('p');
+  message.setAttribute('role', 'status');
+  const actions = node('div', undefined, 'bar');
+  const result = node('div', undefined, 'bar');
+  const save = btn('保存', () => store(false));
+  const cancel = btn('キャンセル', () => dialog.close());
+  actions.append(save, cancel);
+  dialog.append(node('h2', '写真を保存'), field, message, actions, result);
+  document.body.append(dialog);
+
+  let list = [], fixedName = '', locked = false, objectURL = null;
+  for (const [section, target] of [
+    ['shoot', 'slots'], ['review', 'reviewBody'], ['play', 'comparison']
+  ]) {
+    const bar = node('div', undefined, 'bar');
+    bar.append(btn('写真を保存', open));
+    $(section).insertBefore(bar, $(target));
+  }
+
+  function dateName() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function folderName(value) {
+    let name = Array.from(value.trim().replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_'))
+      .slice(0, 75).join('').replace(/[. ]+$/g, '');
+    if (!name) return dateName();
+    if (/^(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\.|$)/i.test(name)) name = '_' + name;
+    return name;
+  }
+
+  function open() {
+    if (busy || writing || dialog.open) return;
+    if (savingHere()) {
+      status('撮影した写真の処理が終わってから、もう一度「写真を保存」を押してください。');
+      return;
+    }
+    list = scope().filter(r => r.plain instanceof Blob || r.raw instanceof Blob);
+    if (!list.length) {
+      status('保存できる写真がまだありません。');
+      return;
+    }
+    fixedName = person?.name?.trim() || '';
+    input.value = '';
+    field.hidden = !!fixedName;
+    save.hidden = false;
+    cancel.textContent = 'キャンセル';
+    result.replaceChildren();
+    message.textContent = `撮影済みの写真${list.length}枚を保存します。`;
+    dialog.showModal();
+    if (fixedName) void store(false);
+    else input.focus();
+  }
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing && !save.hidden) {
+      e.preventDefault();
+      void store(false);
+    }
+  });
+  dialog.addEventListener('cancel', e => { if (locked) e.preventDefault(); });
+  dialog.addEventListener('close', () => {
+    if (objectURL) {
+      const previous = objectURL;
+      objectURL = null;
+      setTimeout(() => URL.revokeObjectURL(previous), 60000);
+    }
+  });
+
+  async function unusedName(folder, filename) {
+    for (let i = 1; ; i++) {
+      const candidate = i === 1 ? filename : `${filename.slice(0, -4)}-${i}.jpg`;
+      try { await folder.getFileHandle(candidate); }
+      catch (e) {
+        if (e.name === 'NotFoundError') return candidate;
+        if (e.name !== 'TypeMismatchError') throw e;
+      }
+    }
+  }
+
+  async function store(forceZip) {
+    if (locked || !dialog.open || !list.length) return;
+    locked = true;
+    const name = folderName(fixedName || input.value);
+    const entries = list.map((r, i) => [
+      `${String(i + 1).padStart(3, '0')}-${dirs[r.dir]}-${r.phase === 'after' ? 'A' : 'B'}.jpg`,
+      r.plain instanceof Blob ? r.plain : r.raw
+    ]);
+    save.disabled = cancel.disabled = input.disabled = true;
+    result.replaceChildren();
+    let count = 0, choosing = false;
+    try {
+      if (!forceZip && typeof window.showDirectoryPicker === 'function') {
+        message.textContent = 'ピクチャやダウンロードなど、保存先を選んでください。';
+        choosing = true;
+        const parent = await window.showDirectoryPicker({mode: 'readwrite'});
+        choosing = false;
+        const folder = await parent.getDirectoryHandle(name, {create: true});
+        for (const [filename, data] of entries) {
+          message.textContent = `写真を保存中… ${count}/${entries.length}枚`;
+          const filenameToUse = await unusedName(folder, filename);
+          const file = await folder.getFileHandle(filenameToUse, {create: true});
+          let writer;
+          try {
+            writer = await file.createWritable();
+            await writer.write(data);
+            await writer.close();
+          } catch (e) {
+            try { if (writer) await writer.abort(); } catch {}
+            try { await folder.removeEntry(filenameToUse); } catch {}
+            throw e;
+          }
+          count++;
+        }
+        message.textContent = `「${parent.name}」内の「${name}」に写真${count}枚を保存しました。`;
+      } else {
+        message.textContent = '写真をZIPにまとめています…';
+        const blob = await zip(entries.map(([filename, data]) => [`${name}/${filename}`, data]));
+        const filename = `${name}.zip`;
+        const link = node('a', 'ZIPをダウンロード', 'download');
+        objectURL = URL.createObjectURL(blob);
+        link.href = objectURL;
+        link.download = filename;
+        result.append(link);
+        if (typeof File === 'function' && typeof navigator.share === 'function') {
+          const file = new File([blob], filename, {type: 'application/zip'});
+          let supported = false;
+          try { supported = !!navigator.canShare?.({files: [file]}); } catch {}
+          if (supported) result.append(btn('共有／ファイルに保存', async () => {
+            try { await navigator.share({files: [file]}); }
+            catch (e) {
+              if (e.name !== 'AbortError') message.textContent = '共有できませんでした。ZIPをダウンロードしてください。';
+            }
+          }));
+        }
+        message.textContent = `ZIPを用意しました。解凍すると「${name}」のフォルダーに写真が入ります。`;
+      }
+      field.hidden = save.hidden = true;
+      cancel.textContent = '閉じる';
+    } catch (e) {
+      if (choosing && e.name === 'AbortError') {
+        message.textContent = '保存先の選択を中止しました。写真は書き出していません。';
+      } else {
+        console.warn(e);
+        message.textContent = count
+          ? `${count}枚を保存したところで中断しました。ZIPなら全写真をまとめ直せます。`
+          : '写真を書き出せませんでした。アプリ内の写真は残っています。';
+      }
+      if (!forceZip && typeof window.showDirectoryPicker === 'function') {
+        result.append(btn('ZIPで保存', () => store(true)));
+      }
+    } finally {
+      locked = false;
+      save.disabled = cancel.disabled = input.disabled = false;
+    }
+  }
+})();
 renderHome();
 try{db=await openDB();rows=await io('readonly',s=>s.getAll());renderHome();}
 catch(e){console.warn(e);db=null;$('homePhoto').replaceChildren();status('写真の保存領域を開けません。ブラウザの設定を確認してください。');}
