@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>姿勢カメラ V46.11</title>
+<title>姿勢カメラ V46.10</title>
 <style>
 :root{color-scheme:dark;--bg:#10151d;--panel:#1c2634;--ink:#f2f6fc;--green:#a9e6bc}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -46,9 +46,6 @@ dialog::backdrop{background:#000b}
 .wipe img,.wipe canvas{position:absolute;inset:0}
 .wipe img,.wipe canvas,.pairPhoto img,.pairPhoto canvas{pointer-events:none}
 .pairPhoto{touch-action:manipulation}
-    .ankle-layer{position:relative;width:min(100%,520px);aspect-ratio:3/4;margin:auto;overflow:hidden;background:#080b10}
-    .wipe>.ankle-layer{position:absolute;inset:0}
-    .ankle-layer>.photo{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:contain}
 .divider{position:absolute;top:0;bottom:0;width:2px;background:white;pointer-events:none}
 input[type=range]{display:block;width:min(100%,520px);margin:10px auto}
 .download{display:inline-flex;align-items:center}
@@ -56,7 +53,7 @@ input[type=range]{display:block;width:min(100%,520px);margin:10px auto}
 </head>
 <body>
 <div id="app">
-  <header><button id="menuButton" aria-haspopup="dialog">姿勢カメラ V46.11 ▾</button><button id="helpButton" aria-haspopup="dialog">使い方</button></header>
+  <header><button id="menuButton" aria-haspopup="dialog">姿勢カメラ V46.10 ▾</button><button id="helpButton" aria-haspopup="dialog">使い方</button></header>
   <main id="scroll"><div class="page">
     <p id="notice" role="status" hidden></p>
     <section id="home"><h1>最後の撮影</h1><div id="homePhoto"></div></section>
@@ -100,7 +97,7 @@ input[type=range]{display:block;width:min(100%,520px);margin:10px auto}
   <li>名前・番号は任意です。どちらか一方だけでも、両方空欄でも「撮影へ」で進めます。撮影して読み取った内容は編集できます。</li>
   <li>撮影枠の B はビフォー、B / A はビフォーとアフターが保存済みです。枠をタップすると撮影、長押しすると表示中の写真を削除できます。</li>
   <li>同じ方向の2枚目以降を撮ると、アフターとしてすぐに比較が開きます。左右にスワイプすると比較できます。写真をダブルタップすると、同じ方向の撮影に戻ります。</li>
-    <li>アフター撮影では、黄色（B）と緑（ライブ）のくるぶしを目安にします。正面・背面は左右を結ぶ線の真ん中、側面は手前の足を基準にします。合図がなくても撮影できます。比較ではAを上下左右にずらすだけで、写真の大きさや保存画像は変えません。</li>
+    <li>アフター撮影では、半透明の写真と画面の案内を目安に構図を合わせます。緑の枠は「構図OK」の合図です。合図がなくても撮影できます。</li>
   <li>「写真を見る」から写真を選んでも比較できます。点の補正、原本の表示、ZIP書き出しは写真画面から利用できます。</li>
 </ol>
 <details><summary>ライセンス</summary><p>MediaPipe Tasks Vision 0.10.21、Tesseract.js 5.1.1、Tesseract.js-core、日本語・英語OCRデータ：Apache License 2.0。</p>
@@ -112,7 +109,7 @@ input[type=range]{display:block;width:min(100%,520px);margin:10px auto}
 <dialog id="exportDialog" aria-label="ファイル書き出し"><h2>ファイルに書き出す</h2><div id="exportBody"></div><form method="dialog"><button>閉じる</button></form></dialog>
 <script type="module">
 const $=id=>document.getElementById(id);
-const VERSION='46.11',W=900,H=1200;
+const VERSION='46.10',W=900,H=1200;
 const dirs=['正面','右側面','左側面','背面'],views=['home','setup','shoot','review','analysis','play'];
 const types=[['plain','点なし'],['dots','基準点のみ'],['marked','点・線・計測値']];
 const anchors=[11,12,23,24],anchorNames=['左肩','右肩','左腰','右腰'];
@@ -371,71 +368,27 @@ async function analyze(source){
   }catch(e){console.warn(e);return {points:[],warning:`姿勢解析を利用できませんでした（${e.message||'画像解析'}）。`};}
 }
 
-  function ankleSample(points,d){
-      const ids=d===1?[28]:d===2?[27]:[27,28];
-      const joints=ids.map(i=>points?.[i]);
-      if(!joints.every(valid))return null;
-      return {joints,x:joints.reduce((s,p)=>s+p.x,0)/joints.length,
-        y:joints.reduce((s,p)=>s+p.y,0)/joints.length};
-    }
-    function drawAnkles(ctx,sample,x,y,w,h,color){
-      if(!sample)return;
-      const pts=sample.joints.map(p=>[x+p.x*w,y+p.y*h]);
-      ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=3;
-      if(pts.length===2){
-        ctx.beginPath();ctx.moveTo(...pts[0]);ctx.lineTo(...pts[1]);ctx.stroke();
-      }
-      for(const p of pts){
-        ctx.beginPath();ctx.arc(...p,6,0,Math.PI*2);ctx.fill();
-      }
-      ctx.restore();
-    }
-    function framingCue(ref,now){
-      if(!ref||!now)return null;
-      const dx=now.x-ref.x,dy=now.y-ref.y;
-      if(Math.max(Math.abs(dx),Math.abs(dy))<=.03)return {ok:true,text:'くるぶし位置OK'};
-      const move=Math.abs(dx)>=Math.abs(dy)?(dx>0?'左':'右'):(dy>0?'上':'下');
-      return {ok:false,text:'緑の点が黄色の点に向かうよう、画面上で少し'+move+'へ'};
-    }
-    const ankleCache=new WeakMap();
-    function comparisonAnkle(r,d){
-      const saved=ankleSample(r.points,d);
-      if(saved)return Promise.resolve(saved);
-      const key=r.canvas||r.plain;
-      if(!key)return Promise.resolve(null);
-      if(!ankleCache.has(key)){
-        const task=(async()=>{
-          const detector=await limit(pose(),30000);
-          const input=r.canvas||await load(url(r,'plain'));
-          return ankleSample(pointsFrom(detector.detect(input)),d);
-        })().then(value=>{
-          if(!value)ankleCache.delete(key);
-          return value;
-        },()=>{
-          ankleCache.delete(key);
-          return null;
-        });
-        ankleCache.set(key,task);
-      }
-      return ankleCache.get(key);
-    }
-    async function alignAnkles(a,b,d,layer,photo,caption){
-      const [ref,now]=await Promise.all([comparisonAnkle(a,d),comparisonAnkle(b,d)]);
-      if(!layer.isConnected)return;
-      if(!ref||!now){
-        caption.textContent='くるぶしの点が取れなかったため、位置合わせなし';
-        return;
-      }
-      const dx=ref.x-now.x,dy=ref.y-now.y;
-      if(Math.hypot(dx,dy)>.18){
-        caption.textContent='足元のずれが大きいため、位置合わせなし';
-        return;
-      }
-      photo.style.transform='translate('+(dx*100)+'%,'+(dy*100)+'%)';
-      caption.textContent='くるぶし基準で位置合わせ済み（拡大・縮小なし）';
-    }
+  // 体幹の中心で位置を、肩の中点から腰の中点までの距離で大きさを比べる。
+  // 傾きの角度や左右の高さの差は比較しない。
+  function framingSample(points,w,h){
+    if(!w||!h||!anchors.every(i=>valid(points[i])))return null;
+    const [a,b,c,d]=anchors.map(i=>points[i]);
+    const sx=(a.x+b.x)/2,sy=(a.y+b.y)/2;
+    const hx=(c.x+d.x)/2,hy=(c.y+d.y)/2;
+    const size=Math.hypot((sx-hx)*w,(sy-hy)*h)/Math.min(w,h);
+    return size>=.045?{x:(sx+hx)/2,y:(sy+hy)/2,size}:null;
+  }
+  function framingCue(ref,now){
+    if(!ref||!now)return null;
+    const dx=now.x-ref.x,dy=now.y-ref.y,scale=now.size/ref.size;
+    const x=Math.abs(dx)/.055,y=Math.abs(dy)/.065,s=Math.abs(Math.log(scale))/.15;
+    if(Math.max(x,y,s)<=1)return {ok:true,text:'構図OK'};
+    if(s>=x&&s>=y)return {ok:false,text:scale<1?'少し近づいて':'少し離れて'};
+    if(x>=y)return {ok:false,text:dx>0?'人物が画面の少し左に来るように':'人物が画面の少し右に来るように'};
+    return {ok:false,text:dy>0?'カメラを少し下に向けて':'カメラを少し上に向けて'};
+  }
 
-    function drawLive(points,refAnkles,liveAnkles){
+  function drawLive(points){
   const v=$('live'),c=$('overlay');if(!c.clientWidth||!c.clientHeight||!v.videoWidth||!v.videoHeight)return;
   const dpr=Math.min(devicePixelRatio||1,2),cw=Math.round(c.clientWidth*dpr),ch=Math.round(c.clientHeight*dpr);
   if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch;}
@@ -444,10 +397,8 @@ async function analyze(source){
   if(ghost){
     const k=Math.min(w/ghost.naturalWidth,h/ghost.naturalHeight),gw=ghost.naturalWidth*k,gh=ghost.naturalHeight*k;
     ctx.save();ctx.globalAlpha=.45;ctx.drawImage(ghost,x+(w-gw)/2,y+(h-gh)/2,gw,gh);ctx.restore();
-    drawAnkles(ctx,refAnkles,x+(w-gw)/2,y+(h-gh)/2,gw,gh,'#ffdc59');
   }
   drawPoints(ctx,points,x,y,w,h,'dots');
-  drawAnkles(ctx,liveAnkles,x,y,w,h,'#71f3a0');
 }
 async function openCamera(d,b){
   if(!db||busy||writing||!$('camera').hidden)return;
@@ -482,7 +433,7 @@ async function openCamera(d,b){
           const k=Math.min(1,480/Math.max(gw,gh));
           const sample=cv(Math.max(1,Math.round(gw*k)),Math.max(1,Math.round(gh*k)));
           sample.getContext('2d').drawImage(ghost,0,0,sample.width,sample.height);
-          guideReference=ankleSample(pointsFrom(tracker.detect(sample)),d);
+          guideReference=framingSample(pointsFrom(tracker.detect(sample)),gw,gh);
           guideAspect=gw/gh;
         }catch(e){console.warn('構図ガイドの基準を取得できませんでした',e);}
       }
@@ -492,7 +443,7 @@ async function openCamera(d,b){
         input.getContext('2d').drawImage(v,0,0,w,h);points=pointsFrom(tracker.detect(input));
         // 画面の向きやカメラの縦横比が違う場合は、半透明表示だけを使う。
         guideNow=guideReference&&Math.abs(Math.log((v.videoWidth/v.videoHeight)/guideAspect))<.06
-          ?ankleSample(points,d):null;
+          ?framingSample(points,v.videoWidth,v.videoHeight):null;
         const next=framingCue(guideReference,guideNow);
         if(next){
           guideLastSeen=t;
@@ -504,10 +455,7 @@ async function openCamera(d,b){
       catch(e){console.warn(e);tracker=null;points=[];error='画像解析';}
     }
     if(!busy){
-      const refVisible=guideReference&&v.videoWidth&&v.videoHeight
-        &&Math.abs(Math.log((v.videoWidth/v.videoHeight)/guideAspect))<.06;
-      drawLive(points,refVisible?guideReference:null,
-        refVisible&&!error&&t-guideLastSeen<750?guideNow:null);
+      drawLive(points);
       const text=error?`ライブ解析不可（${error}）。撮影はできます。`:tracker?(points.some(Boolean)?'':'全身が入る位置で撮影してください。'):'姿勢解析を読み込んでいます…';
       const isAfter=!!before(d)||savingHere()?.dir===d;
       const activeCue=!error&&t-guideLastSeen<750?cue:null;
@@ -837,32 +785,19 @@ function renderPlay(){
       const box=node('div',undefined,'wipe'),front=comparisonPhoto(a,k,'ビフォー'),back=comparisonPhoto(b,k,'アフター');
       const divider=node('div',undefined,'divider'),slider=node('input');
       slider.type='range';slider.min=0;slider.max=100;slider.setAttribute('aria-label',`${name}のビフォー表示割合`);
-      const layer=node('div',undefined,'ankle-layer');
-    const caption=node('p','くるぶしの位置を確認中…','fine');
-    layer.append(back);box.append(layer,front,divider);
-    alignAnkles(a,b,d,layer,back,caption);
+      box.append(back,front,divider);
       const slide=v=>{
         v=Math.round(Math.max(0,Math.min(100,v)));
         wipePositions.set(d,v);slider.value=v;front.style.clipPath=`inset(0 ${100-v}% 0 0)`;divider.style.left=`${v}%`;
       };
       slide(wipePositions.get(d)??50);slider.oninput=()=>slide(Number(slider.value));bindPhotoGesture(box,d,slide);
-      card.append(node('p','左：B ／ 右：A','fine'),box,slider,caption);
+      card.append(node('p','左：B ／ 右：A','fine'),box,slider);
     }else{
       const line=node('div',undefined,a&&b?'grid':'');
       for(const [r,title] of [[a,'B'],[b,'A']]){
         if(!r)continue;
         const cell=node('div');const box=node('div',undefined,'pairPhoto');
-        const photo=comparisonPhoto(r,k,title);
-      if(a&&b&&title==='A'){
-        const layer=node('div',undefined,'ankle-layer');
-        const caption=node('p','くるぶしの位置を確認中…','fine');
-        layer.append(photo);box.append(layer);
-        alignAnkles(a,b,d,layer,photo,caption);
-        cell.append(node('p',title,'fine'),box,caption);line.append(cell);
-        bindPhotoGesture(box,d);
-        continue;
-      }
-      box.append(photo);bindPhotoGesture(box,d);
+        box.append(comparisonPhoto(r,k,title));bindPhotoGesture(box,d);
         cell.append(node('p',title,'fine'),box);line.append(cell);
       }
       card.append(line);
