@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>姿勢カメラ V46.15</title>
+<title>姿勢カメラ V46.16</title>
 <style>
 :root{color-scheme:dark;--bg:#10151d;--panel:#1c2634;--ink:#f2f6fc;--green:#a9e6bc}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -91,11 +91,22 @@ input[type=range]{display:block;width:min(100%,520px);margin:10px auto}
   .a4615-guide::before{content:'';position:absolute;top:50%;left:0;right:0;
     border-top:2px dashed #ffdb59;filter:drop-shadow(0 1px 1px #000)}
 
+
+  .a4615-dialog{height:var(--vh,100dvh);max-height:var(--vh,100dvh)}
+  .a4615-stage{grid-template-columns:minmax(0,1fr);min-height:0}
+  .a4615-active-photo{-webkit-touch-callout:none}
+  .a4616-controls{position:absolute;inset:0;z-index:5;pointer-events:none}
+  .a4616-controls button{position:absolute;pointer-events:auto;touch-action:manipulation}
+  .a4616-controls button[data-key="left"]{top:4px;right:52px}
+  .a4616-controls button[data-key="right"]{top:4px;right:4px}
+  .a4616-controls button[data-key="up"]{top:52px;right:4px}
+  .a4616-controls button[data-key="down"]{bottom:4px;right:4px}
+  .a4616-hint{margin:0;font-size:12px;line-height:1.3}
 </style>
 </head>
 <body>
 <div id="app">
-  <header><button id="menuButton" aria-haspopup="dialog">姿勢カメラ V46.15 ▾</button><button id="helpButton" aria-haspopup="dialog">使い方</button></header>
+  <header><button id="menuButton" aria-haspopup="dialog">姿勢カメラ V46.16 ▾</button><button id="helpButton" aria-haspopup="dialog">使い方</button></header>
   <main id="scroll"><div class="page">
     <p id="notice" role="status" hidden></p>
     <section id="home"><h1>最後の撮影</h1><div id="homePhoto"></div></section>
@@ -151,7 +162,7 @@ input[type=range]{display:block;width:min(100%,520px);margin:10px auto}
 <dialog id="exportDialog" aria-label="ファイル書き出し"><h2>ファイルに書き出す</h2><div id="exportBody"></div><form method="dialog"><button>閉じる</button></form></dialog>
 <script type="module">
 const $=id=>document.getElementById(id);
-const VERSION='46.15',W=900,H=1200;
+const VERSION='46.16',W=900,H=1200;
 const dirs=['正面','右側面','左側面','背面'],views=['home','setup','shoot','review','analysis','play'];
 const types=[['plain','点なし'],['dots','基準点のみ'],['marked','点・線・計測値']];
 const anchors=[11,12,23,24],anchorNames=['左肩','右肩','左腰','右腰'];
@@ -773,7 +784,12 @@ function showComparison(d,from,reset,selected=null){
   if(reset){$('mode').value='wipe';$('playType').value='plain';wipePositions.set(d,50);}
   go('play');$('comparison').querySelector(`[data-dir="${d}"]`)?.scrollIntoView({block:'start'});
 }
+let alignmentRefreshPending=false;
 function refreshPlay(){
+  if($('comparison').querySelector('.a4615-dialog[open]')){
+    alignmentRefreshPending=true;
+    return;
+  }
   const y=$('scroll').scrollTop;renderPlay();$('scroll').scrollTop=y;
 }
 function bindPhotoGesture(box,d,onSlide){
@@ -812,7 +828,7 @@ function comparisonPhoto(r,k,alt){
   }
   return image(r,r[k]?k:'plain',alt);
 }
-function attachAlignment4614(box, afterPhoto, beforePhoto, a, b) {
+function attachAlignment4614(box, afterPhoto, beforePhoto, a, b, slide, getBoundary) {
   if (a.canvas || b.canvas || !a.id || !b.id) return null;
 
   const key = 'posture-camera:alignment:v1:' + JSON.stringify([a.id,b.id]);
@@ -861,6 +877,22 @@ function attachAlignment4614(box, afterPhoto, beforePhoto, a, b) {
   status.hidden = true;
   fine.hidden = true;
 
+  const overlay = el('div',null,'a4616-controls');
+  overlay.hidden = true;
+  const hint = el('p','Aを長押しして上下に移動。横スワイプで前後を比較。','a4616-hint');
+  hint.setAttribute('role','status');
+  for (const [key,mark,label,axis,dir] of [
+    ['left','◀','Aを少し左へ','x',-1],
+    ['right','▶','Aを少し右へ','x',1],
+    ['up','▲','Aを少し上へ','y',-1],
+    ['down','▼','Aを少し下へ','y',1]
+  ]) {
+    const control = button(mark,() => nudge(axis,dir),label);
+    control.dataset.key = key;
+    overlay.append(control);
+  }
+  box.append(overlay);
+
   const guide = el('button',null,'a4615-guide');
   guide.type = 'button';
   guide.setAttribute('aria-label','黄色い基準線。上下にドラッグして移動');
@@ -878,15 +910,9 @@ function attachAlignment4614(box, afterPhoto, beforePhoto, a, b) {
   });
   guideButton.setAttribute('aria-pressed','false');
   fineButton.setAttribute('aria-expanded','false');
-  top.append(
-    button('◀',() => nudge('x',-1),'Aを少し左へ'),
-    button('▶',() => nudge('x',1),'Aを少し右へ'),
-    guideButton,fineButton,button('完了',() => dialog.close())
-  );
-  side.append(
-    button('▲',() => nudge('zoom',1),'Aを少し拡大'),
-    button('▼',() => nudge('zoom',-1),'Aを少し縮小')
-  );
+  fineButton.textContent = '拡大・縮小';
+  mode = 'zoom';
+  top.append(fineButton,button('完了',() => dialog.close()));
 
   const choices = {};
   for (const [name,label] of Object.entries(labels)) {
@@ -903,9 +929,9 @@ function attachAlignment4614(box, afterPhoto, beforePhoto, a, b) {
     button('＋',() => nudge(mode,1),'選択した項目を少し増やす'),
     output
   );
-  fine.append(tabs,control);
-  stage.append(slot,side);
-  frame.append(top,stage,fine,status);
+  fine.append(control);
+  stage.append(slot);
+  frame.append(top,hint,stage,fine,status);
   dialog.append(frame);
   launcher.append(dialog);
 
@@ -999,6 +1025,78 @@ function attachAlignment4614(box, afterPhoto, beforePhoto, a, b) {
     save();
   });
 
+  let touch = null;
+  const idleHint = hint.textContent;
+
+  function finishTouch(e) {
+    if (!touch || (e && e.pointerId !== touch.id)) return;
+    const old = touch;
+    touch = null;
+    clearTimeout(old.timer);
+    hint.textContent = idleHint;
+    if (box.hasPointerCapture(old.id)) box.releasePointerCapture(old.id);
+    if (old.changed) save();
+  }
+  function handleDown(e) {
+    if (!dialog.open || overlay.contains(e.target)) return;
+    e.stopImmediatePropagation();
+    if (!e.isPrimary || e.button !== 0 || touch) return;
+    const rect = box.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const fromAfter = (e.clientX - rect.left) / rect.width * 100 >= getBoundary();
+    const attempt = {id:e.pointerId,x:e.clientX,y:e.clientY,mode:'wait',changed:false};
+    touch = attempt;
+    try { box.setPointerCapture(e.pointerId); }
+    catch { touch = null; return; }
+    if (fromAfter) attempt.timer = setTimeout(() => {
+      if (touch !== attempt || !dialog.open || attempt.mode !== 'wait') return;
+      attempt.mode = 'vertical';
+      attempt.base = state.y;
+      hint.textContent = 'Aを上下に移動中。指を離すと止まります。';
+    },1200);
+  }
+  function handleMove(e) {
+    if (touch?.id !== e.pointerId) return;
+    e.stopImmediatePropagation();
+    const rect = box.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
+    if (touch.mode === 'wait' && Math.hypot(dx,dy) > 8) {
+      clearTimeout(touch.timer);
+      touch.mode = 'moved';
+    }
+    if (touch.mode === 'moved' && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+      touch.mode = 'swipe';
+    }
+    if (touch.mode === 'swipe') slide((e.clientX - rect.left) / rect.width * 100);
+    if (touch.mode === 'vertical') {
+      const scaledHeight = rect.height * state.zoom / 100;
+      const next = clamp(touch.base + dy / scaledHeight * 100,limits.y[0],limits.y[1]);
+      if (next !== state.y) {
+        state.y = next;
+        touch.changed = true;
+        draw();
+      }
+    }
+  }
+  box.addEventListener('pointerdown',handleDown,true);
+  box.addEventListener('pointermove',handleMove,true);
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    box.addEventListener(type,e => {
+      if (touch?.id !== e.pointerId) return;
+      e.stopImmediatePropagation();
+      finishTouch(e);
+    },true);
+  }
+  box.addEventListener('contextmenu',e => {
+    if (dialog.open) e.preventDefault();
+  });
+  box.addEventListener('keydown',e => {
+    if (!dialog.open || e.target !== box || e.key !== 'Enter') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  },true);
+
   function fit() {
     if (!session || !dialog.open) return;
     const w = Math.floor(Math.min(slot.clientWidth,slot.clientHeight*session.ratio));
@@ -1012,11 +1110,13 @@ function attachAlignment4614(box, afterPhoto, beforePhoto, a, b) {
     if (!rect.width || !rect.height) return;
     const marker = document.createComment('比較写真の元の位置');
     box.before(marker);
-    session = {marker,ratio:rect.width/rect.height,style:box.getAttribute('style')};
+    session = {marker,ratio:rect.width/rect.height,style:box.getAttribute('style'),aria:box.getAttribute('aria-label')};
     slot.append(box);
     box.classList.add('a4615-active-photo');
     try { dialog.showModal(); }
     catch { restore(); return; }
+    overlay.hidden = false;
+    box.setAttribute('aria-label','比較写真。横スワイプで比較、Aの長押しから上下に移動。');
     window.addEventListener('resize',fit);
     window.visualViewport?.addEventListener('resize',fit);
     fit();
@@ -1026,6 +1126,9 @@ function attachAlignment4614(box, afterPhoto, beforePhoto, a, b) {
     if (!session) return;
     window.removeEventListener('resize',fit);
     window.visualViewport?.removeEventListener('resize',fit);
+    finishTouch();
+    overlay.hidden = true;
+    box.setAttribute('aria-label',session.aria);
     box.classList.remove('a4615-active-photo');
     if (session.style === null) box.removeAttribute('style');
     else box.setAttribute('style',session.style);
@@ -1039,7 +1142,13 @@ function attachAlignment4614(box, afterPhoto, beforePhoto, a, b) {
     draw();
     if (openButton.isConnected) openButton.focus({preventScroll:true});
   }
-  dialog.addEventListener('close',restore);
+  dialog.addEventListener('close',() => {
+    restore();
+    if (alignmentRefreshPending && view === 'play') {
+      alignmentRefreshPending = false;
+      refreshPlay();
+    }
+  });
   draw();
   return launcher;
 }
@@ -1068,7 +1177,7 @@ function renderPlay(){
       };
       slide(wipePositions.get(d)??50);slider.oninput=()=>slide(Number(slider.value));bindPhotoGesture(box,d,slide);
       card.append(node('p','左：B ／ 右：A','fine'),box,slider);
-      const alignment = attachAlignment4614(box,back,front,a,b);
+      const alignment = attachAlignment4614(box,back,front,a,b,slide,() => Number(slider.value));
       if (alignment) card.append(alignment);
     }else{
       const line=node('div',undefined,a&&b?'grid':'');
