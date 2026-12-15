@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>姿勢カメラ V46.19</title>
+<title>姿勢カメラ V46.20</title>
 <style>
 :root{color-scheme:dark;--bg:#10151d;--panel:#1c2634;--ink:#f2f6fc;--green:#a9e6bc}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -217,7 +217,7 @@ input[type=range]{display:block;width:min(100%,520px);margin:10px auto}
 </head>
 <body>
 <div id="app">
-  <header><button id="menuButton" aria-haspopup="dialog">姿勢カメラ V46.19 ▾</button><button id="helpButton" aria-haspopup="dialog">使い方</button></header>
+  <header><button id="menuButton" aria-haspopup="dialog">姿勢カメラ V46.20 ▾</button><button id="helpButton" aria-haspopup="dialog">使い方</button></header>
   <main id="scroll"><div class="page">
     <p id="notice" role="status" hidden></p>
     <section id="home"><h1>最後の撮影</h1><div id="homePhoto"></div></section>
@@ -273,7 +273,7 @@ input[type=range]{display:block;width:min(100%,520px);margin:10px auto}
 <dialog id="exportDialog" aria-label="ファイル書き出し"><h2>ファイルに書き出す</h2><div id="exportBody"></div><form method="dialog"><button>閉じる</button></form></dialog>
 <script type="module">
 const $=id=>document.getElementById(id);
-const VERSION='46.19',W=900,H=1200;
+const VERSION='46.20',W=900,H=1200;
 const dirs=['正面','右側面','左側面','背面'],views=['home','setup','shoot','review','analysis','play'];
 const types=[['plain','点なし'],['dots','基準点のみ'],['marked','点・線・計測値']];
 const anchors=[11,12,23,24],anchorNames=['左肩','右肩','左腰','右腰'];
@@ -645,10 +645,10 @@ function closeCamera(){
 }
 $('closeCamera').onclick=closeCamera;
 document.addEventListener('keydown',e=>{
-  if($('camera').hidden)return;
+  if($('camera').hidden||$('helpDialog4620')?.open)return;
   if(e.key==='Escape')closeCamera();
   if(e.key==='Tab'){
-    const list=[$('shot'),$('closeCamera')].filter(b=>!b.disabled);e.preventDefault();
+    const list=[$('cameraHelp4620'),$('shot'),$('closeCamera')].filter(b=>b&&!b.disabled&&!b.hidden);e.preventDefault();
     if(list.length){const i=list.indexOf(document.activeElement);list[i<0?0:(i+(e.shiftKey?-1:1)+list.length)%list.length].focus();}
   }
 });
@@ -1622,11 +1622,12 @@ const rotation4613=(function installRotation4613() {
       camStatus('保存される向きです。合っていれば「この向きで保存」を押してください。');
     }
     function keys(e) {
+      if ($('helpDialog4620')?.open) return;
       if (e.key === 'Escape') {
         e.preventDefault(); e.stopImmediatePropagation(); finish(null);
       } else if (e.key === 'Tab') {
         e.preventDefault(); e.stopImmediatePropagation();
-        const controls = [...rotate.querySelectorAll('button'), reset, preview, retry];
+        const controls = [$('cameraHelp4620'), ...rotate.querySelectorAll('button'), reset, preview, retry].filter(Boolean);
         const i = controls.indexOf(document.activeElement);
         controls[(i + (e.shiftKey ? -1 : 1) + controls.length) % controls.length].focus();
       }
@@ -1817,6 +1818,183 @@ for(const bar of [...$('play').children].filter(e=>e.classList.contains('bar')))
   playOptions4619.append(bar);
 }
 $('help').insertBefore(playOptions4619,$('help').querySelector('ol'));
+
+(function installHelp4620() {
+  const operations = $('help');
+  const originalList = operations.querySelector('ol');
+  const original = Array.from(originalList.children, li => li.textContent.trim());
+  const license = operations.querySelector('details:not(#playOptions4619)');
+  const playOptions = $('playOptions4619');
+
+  // 元のヘルプから使える説明を取り出し、画面・表示条件で分類する。
+  const source = node('template');
+  const add = (screen, text, condition = '') => {
+    const li = node('li', text);
+    li.dataset.guide = screen;
+    li.dataset.when = condition;
+    source.content.append(li);
+  };
+  add('home', '［新規撮影］から撮影を始めます。');
+  add('home', '最後の写真をタップすると、前回の撮影を続けられます。', 'latest');
+  add('home', '左上のメニューから［撮影履歴］を開けます。');
+  add('setup', original[0]);
+  add('shoot', original[1]);
+  add('shoot', '同じ方向の2枚目以降はアフターとして撮り、保存時に比較画面が開きます。');
+  add('camera', '全身が入るように構図を確認し、［シャッター］を押します。', 'live');
+  add('camera', original[3], 'after');
+  add('camera', '用紙の名前・番号を大きく映して［シャッター］を押します。読み取った内容は新規撮影画面で直せます。', 'scan');
+  add('camera', '読み取りが終わると新規撮影画面に戻ります。', 'reading');
+  add('camera', '必要なら90°ずつ回転し、向きを確認して［この向きで保存］を押します。撮り直す場合は［撮り直す］を押します。', 'preview');
+  add('review', '写真と表示形式を選びます。前後がそろった方向では［B / A を比較］を開けます。');
+  add('review', '［解析・ファイル書き出し］から基準点の補正やZIP書き出しができます。原本がある写真は［無補正の原本］を選べます。');
+  add('analysis', '未設定の基準点は画面の案内に従って写真をタップし、既存の点はドラッグして直します。変更後は［補正を保存］を押します。');
+  add('play', '写真を横にスワイプするか、下のスライダーを動かすと、左のビフォーと右のアフターの境界が動きます。', 'wipe');
+  add('play', '並列表示では、ビフォー（B）とアフター（A）を横に並べて確認できます。', 'side');
+  add('play', 'この方向は写真が1枚です。前後の写真がそろうと比較できます。', 'single');
+  add('play', '写真をダブルタップすると、同じ方向の撮影に戻ります。', 'photo');
+  add('play', '［位置合わせ］を押すと、アフターだけを移動・拡大縮小できます。', 'alignment');
+  add('play', '表示切り替え・写真保存・一括回転は、右上の［⋯］から開けます。');
+  add('play', '比較する写真がありません。撮影一覧から写真を撮ってください。', 'empty');
+  add('alignment', 'ビフォー（B）は固定し、アフター（A）だけを調整します。');
+  add('alignment', '右上の ◀ ▶ は左右移動です。［上下移動］では ▲ で上へ、▼ で下へ動かします。');
+  add('alignment', '［拡大・縮小］では ▲ で拡大、▼ で縮小します。横スワイプは比較の境界を動かします。調整を終えるときは［完了］を押します。');
+
+  const titles = {
+    home:'ホーム', setup:'新規撮影', shoot:'撮影一覧', camera:'撮影カメラ',
+    review:'写真を見る', analysis:'基準点の補正', play:'B/A比較',
+    alignment:'位置合わせ'
+  };
+
+  const guide = node('dialog', undefined, 'help4620');
+  guide.id = 'helpDialog4620';
+  const title = node('h2');
+  title.id = 'helpTitle4620';
+  guide.setAttribute('aria-labelledby', title.id);
+  const list = node('ol');
+  const close = btn('閉じる', () => guide.close());
+  close.autofocus = true;
+  guide.append(title, list);
+  if (license) guide.append(license);
+  guide.append(close);
+  document.body.append(guide);
+
+  operations.setAttribute('aria-label', '比較の表示・写真操作');
+  operations.querySelector('h2').textContent = '比較の表示・写真操作';
+  originalList.remove();
+  playOptions.open = true;
+  playOptions.querySelector('summary').textContent = '表示切り替え・保存・回転';
+
+  const style = node('style');
+  style.textContent = `
+    .help4620{padding:16px;max-height:min(85dvh,var(--vh,85dvh))}
+    .help4620 h2{margin:0 0 8px}
+    .help4620 ol{padding-inline-start:1.6em}
+    .help4620 li+li{margin-top:8px}
+    .help4620 details{margin-bottom:12px}
+    #cameraTop{padding-inline-end:60px}
+    #cameraHelp4620{
+      position:absolute;z-index:6;top:calc(4px + env(safe-area-inset-top));
+      right:max(6px,env(safe-area-inset-right));min-width:44px;padding-inline:0
+    }
+    .a4615-dialog .a4619-align-actions .help4620-trigger,
+    .a4619-heading .more4620{min-width:44px;padding-inline:0;flex:none}
+    @media(max-width:340px){
+      .a4619-heading{gap:3px}
+      .a4619-heading button{padding-inline:4px}
+      .a4615-top .a4619-align-actions{gap:2px}
+    }
+  `;
+  document.head.append(style);
+
+  let returnTo = null;
+  function show(screen, conditions, button, parent, heading) {
+    if (guide.open) return;
+    const enabled = new Set(conditions);
+    title.textContent = (heading || titles[screen]) + 'の使い方';
+    list.replaceChildren(...Array.from(source.content.children)
+      .filter(li => li.dataset.guide === screen &&
+        (!li.dataset.when || enabled.has(li.dataset.when)))
+      .map(li => li.cloneNode(true)));
+    if (license) {
+      license.hidden = screen !== 'home';
+      license.open = false;
+    }
+    returnTo = button;
+    (parent || document.body).append(guide);
+    guide.showModal();
+  }
+  guide.addEventListener('close', () => {
+    if (returnTo?.isConnected && !returnTo.closest('[hidden]')) {
+      returnTo.focus({preventScroll:true});
+    }
+    returnTo = null;
+    document.body.append(guide);
+  });
+
+  $('helpButton').onclick = e => {
+    show(view, view === 'home' && latest() ? ['latest'] : [], e.currentTarget);
+  };
+
+  const cameraHelp = btn('？', () => {
+    const conditions = direction < 0 ? [busy ? 'reading' : 'scan']
+      : $('shot').hidden && !$('captured').hidden ? ['preview']
+      : ['live', ...(before(direction) ? ['after'] : [])];
+    show('camera', conditions, cameraHelp, $('camera'));
+  });
+  cameraHelp.id = 'cameraHelp4620';
+  cameraHelp.setAttribute('aria-label', '撮影カメラの使い方');
+  cameraHelp.setAttribute('aria-haspopup', 'dialog');
+  $('camera').append(cameraHelp);
+
+  // OCR完了など、ヘルプを開いている間にカメラが閉じた場合の後片付け。
+  new MutationObserver(() => {
+    if ($('camera').hidden && guide.open && $('camera').contains(guide)) {
+      guide.close();
+    }
+  }).observe($('camera'), {attributes:true, attributeFilter:['hidden']});
+
+  const comparison = $('comparison');
+  function bindComparisonHelp() {
+    for (const button of comparison.querySelectorAll('button.a4619-help:not([data-help4620])')) {
+      button.dataset.help4620 = 'true';
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.onclick = () => {
+        const card = button.closest('section[data-dir]');
+        const conditions = [];
+        if (!card) conditions.push('empty');
+        else {
+          conditions.push('photo');
+          if (card.querySelector('.wipe')) conditions.push('wipe');
+          else if (card.querySelectorAll('.pairPhoto').length > 1) conditions.push('side');
+          else conditions.push('single');
+          if (card.querySelector('.a4615-launch > button:not([disabled])')) {
+            conditions.push('alignment');
+          }
+        }
+        show('play', conditions, button, null,
+          card ? dirs[Number(card.dataset.dir)] + 'の比較' : '');
+      };
+      const more = btn('⋯', () => {
+        playOptions.open = true;
+        if (!operations.open) operations.showModal();
+      }, 'more4620');
+      more.setAttribute('aria-label', '比較の表示・写真操作');
+      more.setAttribute('aria-haspopup', 'dialog');
+      button.after(more);
+    }
+    for (const actions of comparison.querySelectorAll('.a4619-align-actions:not([data-help4620])')) {
+      actions.dataset.help4620 = 'true';
+      const help = btn('？', () => {
+        show('alignment', [], help, actions.closest('.a4615-dialog'));
+      }, 'help4620-trigger');
+      help.setAttribute('aria-label', '位置合わせの使い方');
+      help.setAttribute('aria-haspopup', 'dialog');
+      actions.prepend(help);
+    }
+  }
+  new MutationObserver(bindComparisonHelp).observe(comparison, {childList:true});
+  bindComparisonHelp();
+})();
 
 renderHome();
 try{db=await openDB();rows=await io('readonly',s=>s.getAll());renderHome();}
